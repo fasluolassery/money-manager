@@ -3,7 +3,7 @@ import {
   groupRupeesInput,
   type Paise,
   parseSignedRupees,
-} from "@money-manager/shared";
+} from "@money-manager/shared/money";
 import * as React from "react";
 import { FieldChrome, fieldAriaProps, useFieldIds } from "@/components/field-chrome.js";
 import { Input } from "@/components/ui/input.js";

@@ -1,4 +1,5 @@
-import { ERROR_MESSAGES, type MeResponse, type PatchMeBody } from "@money-manager/shared";
+import type { MeResponse, PatchMeBody } from "@money-manager/shared";
+import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest, type FieldError } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";

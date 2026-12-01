@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@money-manager/shared";
+import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 
 const BASE_URL = "/api/v1";
 const TIMEOUT_MS = 15_000;
