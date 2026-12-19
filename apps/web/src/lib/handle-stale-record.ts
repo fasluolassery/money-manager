@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES } from "@money-manager/shared";
+import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { isStaleRecordError } from "./api-client.js";
