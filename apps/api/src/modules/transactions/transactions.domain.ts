@@ -10,6 +10,7 @@ import {
   type TransactionResponse,
   type TransactionSourceKind,
   type TransactionType,
+  type TrashedTransactionResponse,
   type UpdateTransactionBody,
   VALIDATION_MESSAGES,
 } from "@money-manager/shared";
@@ -72,6 +73,15 @@ export function assertManual(transaction: Pick<Transaction, "source">): void {
   }
 }
 
+/** Restore and permanent delete work only on what's in the Trash (FR-9.26). */
+export function assertInTrash(
+  transaction: Pick<Transaction, "deletedAt">,
+): asserts transaction is Pick<Transaction, "deletedAt"> & { deletedAt: Date } {
+  if (transaction.deletedAt === null) {
+    throw new RuleViolationError(RULE_MESSAGES.transactionNotInTrash);
+  }
+}
+
 /** A new manual transaction from a validated `POST` body (FR-4.5, FR-9.6). */
 export function buildNewTransaction(
   userId: string,
@@ -131,4 +141,11 @@ export function toTransactionResponse(transaction: Transaction): TransactionResp
     source: { kind: transaction.source.kind },
     version: transaction.version,
   };
+}
+
+/** The API shape of a transaction in the Trash: the usual fields plus when it was deleted. */
+export function toTrashedTransactionResponse(
+  transaction: Transaction & { deletedAt: Date },
+): TrashedTransactionResponse {
+  return { ...toTransactionResponse(transaction), deletedAt: transaction.deletedAt.toISOString() };
 }

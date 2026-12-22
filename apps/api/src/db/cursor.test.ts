@@ -1,7 +1,13 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ValidationError } from "../errors.js";
-import { type DateCursor, decodeDateCursor, encodeDateCursor } from "./cursor.js";
+import {
+  type DateCursor,
+  decodeDateCursor,
+  decodeDeletedAtCursor,
+  encodeDateCursor,
+  encodeDeletedAtCursor,
+} from "./cursor.js";
 
 const cursor = { date: "2026-11-24", id: "6730f1a2b3c4d5e6f7a8b9c0" } as DateCursor;
 
@@ -28,5 +34,16 @@ describe("date cursors", () => {
     for (const value of ["not-a-cursor", forged, Buffer.from("[]").toString("base64url")]) {
       expect(() => decodeDateCursor(value), value).toThrow(ValidationError);
     }
+  });
+});
+
+describe("Trash cursors", () => {
+  it("[FR-9.26] round-trips the deletion time and id of the last item on a page", () => {
+    const value = { deletedAt: new Date("2026-11-24T10:00:00.000Z"), id: cursor.id };
+    expect(decodeDeletedAtCursor(encodeDeletedAtCursor(value))).toEqual(value);
+  });
+
+  it("refuses a transactions cursor in place of a Trash cursor", () => {
+    expect(() => decodeDeletedAtCursor(encodeDateCursor(cursor))).toThrow(ValidationError);
   });
 });

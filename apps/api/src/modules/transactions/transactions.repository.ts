@@ -1,13 +1,18 @@
 import type { CalendarDate, CategoryId, Id, Paise } from "@money-manager/shared";
 import { type Collection, type Db, type Filter, ObjectId, type WithId } from "mongodb";
-import { type DateCursor, decodeDateCursor, encodeDateCursor } from "../../db/cursor.js";
+import {
+  decodeDateCursor,
+  decodeDeletedAtCursor,
+  encodeDateCursor,
+  encodeDeletedAtCursor,
+} from "../../db/cursor.js";
 import {
   duplicateKeyIndexName,
   isDuplicateKeyError,
   translateDriverError,
 } from "../../db/errors.js";
 import type { DbSession } from "../../db/transaction.js";
-import { updateOwnedVersioned } from "../../db/versioned-write.js";
+import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
 import {
   TRANSACTIONS_COLLECTION,
   TRANSACTIONS_IDEMPOTENCY_INDEX,
@@ -18,6 +23,9 @@ import type { NewTransaction, Transaction, TransactionChanges } from "./transact
 export type TransactionsRepository = ReturnType<typeof createTransactionsRepository>;
 
 export type TransactionPage = { items: Transaction[]; nextCursor: string | null };
+type PageRequest = { limit: number; cursor?: string | undefined };
+type Transactions = Collection<TransactionDocument>;
+type Owned = Pick<Transaction, "id" | "userId">;
 
 function toTransaction(document: WithId<TransactionDocument>): Transaction {
   return {
@@ -36,115 +44,161 @@ function toTransaction(document: WithId<TransactionDocument>): Transaction {
   };
 }
 
-/** Transactions sort newest date first, then newest `_id` (DESIGN 6.3). */
-const LIST_SORT = { date: -1, _id: -1 } as const;
-
-/** Everything after the cursor in `LIST_SORT` order, so new items never shift a page. */
-function afterCursor(cursor: DateCursor): Filter<TransactionDocument> {
-  return {
-    $or: [
-      { date: { $lt: cursor.date } },
-      { date: cursor.date, _id: { $lt: new ObjectId(cursor.id) } },
-    ],
-  };
+async function findOne(
+  transactions: Transactions,
+  filter: Filter<TransactionDocument>,
+  session?: DbSession,
+): Promise<Transaction | null> {
+  const document = await transactions.findOne(filter, { session });
+  return document === null ? null : toTransaction(document);
 }
 
-type PageRequest = { limit: number; cursor?: string | undefined };
-
-async function listPage(
-  transactions: Collection<TransactionDocument>,
-  userId: string,
-  page: PageRequest,
+/**
+ * Reads one page of `filter` in `sort` order, one extra item telling whether more follow
+ * (DESIGN 6.3). `cursorOf` turns the page's last item into the next cursor.
+ */
+async function readPage(
+  transactions: Transactions,
+  query: { filter: Filter<TransactionDocument>; sort: Record<string, 1 | -1>; limit: number },
+  cursorOf: (last: Transaction) => string,
 ): Promise<TransactionPage> {
-  const after = page.cursor === undefined ? {} : afterCursor(decodeDateCursor(page.cursor));
   const documents = await transactions
-    .find({ userId, deletedAt: null, ...after })
-    .sort(LIST_SORT)
-    .limit(page.limit + 1)
+    .find(query.filter)
+    .sort(query.sort)
+    .limit(query.limit + 1)
     .toArray();
-  const items = documents.slice(0, page.limit).map(toTransaction);
+  const items = documents.slice(0, query.limit).map(toTransaction);
   const last = items.at(-1);
-  const hasMore = documents.length > page.limit && last !== undefined;
-  return {
-    items,
-    nextCursor: hasMore ? encodeDateCursor({ date: last.date, id: last.id }) : null,
-  };
+  const hasMore = documents.length > query.limit && last !== undefined;
+  return { items, nextCursor: hasMore ? cursorOf(last) : null };
 }
 
-/** Whether an insert failed only because a retry with the same key was saved first. */
-function isRetriedCreate(error: unknown, transaction: NewTransaction): boolean {
-  return (
-    transaction.idempotencyKey !== null &&
-    isDuplicateKeyError(error) &&
-    duplicateKeyIndexName(error) === TRANSACTIONS_IDEMPOTENCY_INDEX
+/** Transactions: newest date first, then newest `_id`; new items never shift a page (6.3). */
+function listPage(transactions: Transactions, userId: string, page: PageRequest) {
+  const cursor = page.cursor === undefined ? undefined : decodeDateCursor(page.cursor);
+  const after: Filter<TransactionDocument> =
+    cursor === undefined
+      ? {}
+      : {
+          $or: [
+            { date: { $lt: cursor.date } },
+            { date: cursor.date, _id: { $lt: new ObjectId(cursor.id) } },
+          ],
+        };
+  const filter = { userId, deletedAt: null, ...after };
+  return readPage(
+    transactions,
+    { filter, sort: { date: -1, _id: -1 }, limit: page.limit },
+    (last) => encodeDateCursor({ date: last.date, id: last.id }),
   );
 }
 
-function toCategoryObjectId(changes: TransactionChanges) {
+/** Every item of a Trash page has a deletion time; one without is an impossible state. */
+function trashedAt(transaction: Transaction): Date {
+  if (transaction.deletedAt === null)
+    throw new Error("A Trash page held a transaction not in the Trash");
+  return transaction.deletedAt;
+}
+
+/** The Trash: newest deletion first, then newest `_id` (DESIGN 6.3, 5.4). */
+function listTrashPage(transactions: Transactions, userId: string, page: PageRequest) {
+  const cursor = page.cursor === undefined ? undefined : decodeDeletedAtCursor(page.cursor);
+  const after: Filter<TransactionDocument> =
+    cursor === undefined
+      ? { deletedAt: { $ne: null } }
+      : {
+          $or: [
+            { deletedAt: { $ne: null, $lt: cursor.deletedAt } },
+            { deletedAt: cursor.deletedAt, _id: { $lt: new ObjectId(cursor.id) } },
+          ],
+        };
+  const sort = { deletedAt: -1, _id: -1 } as const;
+  return readPage(transactions, { filter: { userId, ...after }, sort, limit: page.limit }, (last) =>
+    encodeDeletedAtCursor({ deletedAt: trashedAt(last), id: last.id }),
+  );
+}
+
+/**
+ * Saves a new transaction. If one with the same retry key was saved first (a parallel retry),
+ * the unique index refuses this one and the saved one comes back instead (DESIGN 6.4, 9.6).
+ */
+async function insertTransaction(
+  transactions: Transactions,
+  transaction: NewTransaction,
+): Promise<{ transaction: Transaction; created: boolean }> {
+  const document = { ...transaction, categoryId: new ObjectId(transaction.categoryId) };
+  try {
+    const { insertedId } = await transactions.insertOne(document);
+    return { transaction: toTransaction({ ...document, _id: insertedId }), created: true };
+  } catch (error) {
+    const key = transaction.idempotencyKey;
+    const retried =
+      key !== null &&
+      isDuplicateKeyError(error) &&
+      duplicateKeyIndexName(error) === TRANSACTIONS_IDEMPOTENCY_INDEX;
+    const existing = retried
+      ? await findOne(transactions, { userId: transaction.userId, idempotencyKey: key })
+      : null;
+    if (existing !== null) return { transaction: existing, created: false };
+    return translateDriverError(error);
+  }
+}
+
+/** Sets `fields` when `version` still matches; stale → `StaleRecordError` (DESIGN 4.7). */
+async function updateVersioned(
+  db: Db,
+  transaction: Owned & { version: number },
+  fields: Partial<TransactionDocument>,
+): Promise<Transaction> {
+  const updated = await updateOwnedVersioned(
+    db.collection(TRANSACTIONS_COLLECTION),
+    transaction,
+    fields,
+  );
+  return toTransaction(updated as WithId<TransactionDocument>);
+}
+
+function toDocumentChanges(changes: TransactionChanges): Partial<TransactionDocument> {
   const { categoryId, ...rest } = changes;
   return categoryId === undefined ? rest : { ...rest, categoryId: new ObjectId(categoryId) };
 }
 
+const objectId = (id: Id) => new ObjectId(id);
+
 /**
- * Transactions collection access (DESIGN 5.3). Every query filters by `userId` (DESIGN 4.5),
- * and only the Trash (#21) reads trashed ones. Documents leave as plain `Transaction` objects.
+ * Transactions collection access (DESIGN 5.3). Every query filters by `userId` (DESIGN 4.5);
+ * only the Trash functions see trashed ones. Documents leave as plain `Transaction` objects.
  */
 export function createTransactionsRepository({ db }: { db: Db }) {
   const transactions = db.collection<TransactionDocument>(TRANSACTIONS_COLLECTION);
-
-  async function findByIdempotencyKey(userId: string, key: string): Promise<Transaction | null> {
-    const document = await transactions.findOne({ userId, idempotencyKey: key });
-    return document === null ? null : toTransaction(document);
-  }
+  const at = (owned: Owned, version: number) => ({ ...owned, version });
 
   return {
-    findByIdempotencyKey,
-
+    findByIdempotencyKey: (userId: string, key: string) =>
+      findOne(transactions, { userId, idempotencyKey: key }),
     /** A transaction of this user that isn't in the Trash, or null (FR-9.25). */
-    async findById(userId: string, id: Id, session?: DbSession): Promise<Transaction | null> {
-      const document = await transactions.findOne(
-        { _id: new ObjectId(id), userId, deletedAt: null },
-        { session },
-      );
-      return document === null ? null : toTransaction(document);
-    },
-
-    /**
-     * Saves a new transaction. If one with the same retry key was saved first (a parallel retry),
-     * the unique index refuses this one and the saved one comes back instead (DESIGN 6.4, 9.6).
-     */
-    async insertTransaction(
-      transaction: NewTransaction,
-    ): Promise<{ transaction: Transaction; created: boolean }> {
-      const document = { ...transaction, categoryId: new ObjectId(transaction.categoryId) };
-      try {
-        const { insertedId } = await transactions.insertOne(document);
-        return { transaction: toTransaction({ ...document, _id: insertedId }), created: true };
-      } catch (error) {
-        const existing =
-          isRetriedCreate(error, transaction) && transaction.idempotencyKey !== null
-            ? await findByIdempotencyKey(transaction.userId, transaction.idempotencyKey)
-            : null;
-        if (existing !== null) return { transaction: existing, created: false };
-        return translateDriverError(error);
-      }
-    },
-
-    /** One page of the user's transactions, excluding the Trash (DESIGN 6.3, FR-9.25). */
+    findById: (userId: string, id: Id, session?: DbSession) =>
+      findOne(transactions, { _id: objectId(id), userId, deletedAt: null }, session),
+    /** A transaction of this user, in the Trash or not, or null. */
+    findIncludingTrash: (userId: string, id: Id) =>
+      findOne(transactions, { _id: objectId(id), userId }),
+    insertTransaction: (transaction: NewTransaction) =>
+      insertTransaction(transactions, transaction),
     listPage: (userId: string, page: PageRequest) => listPage(transactions, userId, page),
-
-    /** Applies `changes` when `version` still matches; stale → `StaleRecordError` (DESIGN 4.7). */
-    async updateTransaction(
-      transaction: Pick<Transaction, "id" | "userId">,
+    listTrashPage: (userId: string, page: PageRequest) => listTrashPage(transactions, userId, page),
+    updateTransaction: (transaction: Owned, version: number, changes: TransactionChanges) =>
+      updateVersioned(db, at(transaction, version), toDocumentChanges(changes)),
+    /** Moves to the Trash (`deletedAt` = now) or back out of it (`null`), FR-9.25, FR-9.26. */
+    setDeletedAt: (
+      transaction: Owned,
       version: number,
-      changes: TransactionChanges,
-    ): Promise<Transaction> {
-      const updated = await updateOwnedVersioned(
-        db.collection(TRANSACTIONS_COLLECTION),
-        { id: transaction.id, userId: transaction.userId, version },
-        toCategoryObjectId(changes),
-      );
-      return toTransaction(updated as WithId<TransactionDocument>);
-    },
+      change: { deletedAt: Date | null; now: Date },
+    ) =>
+      updateVersioned(db, at(transaction, version), {
+        deletedAt: change.deletedAt,
+        updatedAt: change.now,
+      }),
+    deletePermanently: (transaction: Owned, version: number) =>
+      deleteOwnedVersioned(db.collection(TRANSACTIONS_COLLECTION), at(transaction, version)),
   };
 }

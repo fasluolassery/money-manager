@@ -9,7 +9,10 @@ import { registerCategoriesModule } from "./modules/categories/categories.regist
 import type { CategoriesRepository } from "./modules/categories/categories.repository.js";
 import { registerTransactionsModule } from "./modules/transactions/transactions.register.js";
 import type { TransactionsRepository } from "./modules/transactions/transactions.repository.js";
-import type { TransactionsService } from "./modules/transactions/transactions.service.js";
+import type {
+  TransactionsService,
+  TransactionsTrashService,
+} from "./modules/transactions/transactions.service.js";
 import { registerUsersModule } from "./modules/users/users.register.js";
 import type { UsersRepository } from "./modules/users/users.repository.js";
 import type { UsersService } from "./modules/users/users.service.js";
@@ -25,6 +28,7 @@ export type AppCradle = {
   categoriesRepository: CategoriesRepository;
   transactionsRepository: TransactionsRepository;
   transactionsService: TransactionsService;
+  transactionsTrashService: TransactionsTrashService;
   usersRepository: UsersRepository;
   usersService: UsersService;
 };

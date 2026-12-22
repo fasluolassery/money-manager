@@ -57,6 +57,9 @@ export const updateTransactionBodySchema = z
   })
   .strict();
 
+/** Body of the Trash actions: delete, restore and delete permanently all send `version` (DESIGN 4.7). */
+export const transactionVersionBodySchema = z.object({ version: versionSchema }).strict();
+
 export const transactionParamsSchema = z.object({ id: idSchema }).strict();
 
 /** `GET /transactions` query: page size and the opaque cursor from the previous page (DESIGN 6.3). */
@@ -92,8 +95,26 @@ export const transactionListResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/** A transaction in the Trash, with when it was moved there (FR-9.25). */
+export const trashedTransactionResponseSchema = transactionResponseSchema.extend({
+  deletedAt: z.iso.datetime(),
+});
+
+/** A page of the Trash, newest deletion first; `nextCursor` is null on the last page (DESIGN 6.3). */
+export const trashListResponseSchema = z.object({
+  items: z.array(trashedTransactionResponseSchema),
+  nextCursor: z.string().nullable(),
+});
+
+/** What a permanent delete returns: the id that's gone (FR-9.26). */
+export const deletedTransactionResponseSchema = z.object({ id: idSchema });
+
 export type CreateTransactionBody = z.infer<typeof createTransactionBodySchema>;
 export type UpdateTransactionBody = z.infer<typeof updateTransactionBodySchema>;
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
 export type TransactionResponse = z.infer<typeof transactionResponseSchema>;
 export type TransactionListResponse = z.infer<typeof transactionListResponseSchema>;
+export type TransactionVersionBody = z.infer<typeof transactionVersionBodySchema>;
+export type TrashedTransactionResponse = z.infer<typeof trashedTransactionResponseSchema>;
+export type TrashListResponse = z.infer<typeof trashListResponseSchema>;
+export type DeletedTransactionResponse = z.infer<typeof deletedTransactionResponseSchema>;
