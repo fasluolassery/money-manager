@@ -59,7 +59,7 @@ export function BillsDueCard({ bills, today }: BillsDueCardProps) {
           ))}
         </ul>
       </Card>
-      <PayBillSheet bill={paying} onOpenChange={(open) => !open && setPaying(null)} />
+      <PayBillSheet bill={paying} today={today} onOpenChange={(open) => !open && setPaying(null)} />
     </section>
   );
 }
