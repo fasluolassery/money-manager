@@ -8,5 +8,6 @@ export * from "./errors.js";
 export * from "./money.js";
 export * from "./schemas/categories.js";
 export * from "./schemas/common.js";
+export * from "./schemas/home.js";
 export * from "./schemas/me.js";
 export * from "./schemas/transactions.js";

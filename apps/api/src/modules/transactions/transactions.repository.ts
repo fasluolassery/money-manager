@@ -1,5 +1,6 @@
 import type { CalendarDate, CategoryId, Id, Paise } from "@money-manager/shared";
 import { type Collection, type Db, type Filter, ObjectId, type WithId } from "mongodb";
+import { AGGREGATION_MAX_TIME_MS } from "../../db/client.js";
 import {
   decodeDateCursor,
   decodeDeletedAtCursor,
@@ -165,6 +166,29 @@ function toDocumentChanges(changes: TransactionChanges): Partial<TransactionDocu
 
 const objectId = (id: Id) => new ObjectId(id);
 
+/**
+ * Income and expense totals of the transactions that count toward the balance: not trashed and
+ * dated on or after the opening balance date (FR-9.13, FR-9.15, FR-9.17), added up by MongoDB.
+ */
+async function balanceTotals(
+  transactions: Transactions,
+  userId: string,
+  openingDate: CalendarDate,
+) {
+  const groups = await transactions
+    .aggregate<{ _id: "income" | "expense"; total: number }>(
+      [
+        { $match: { userId, deletedAt: null, date: { $gte: openingDate } } },
+        { $group: { _id: "$type", total: { $sum: "$amount" } } },
+      ],
+      { maxTimeMS: AGGREGATION_MAX_TIME_MS },
+    )
+    .toArray();
+  const totalOf = (type: "income" | "expense") =>
+    (groups.find((group) => group._id === type)?.total ?? 0) as Paise;
+  return { income: totalOf("income"), expense: totalOf("expense") };
+}
+
 /** Moves every transaction of one category to another, trashed ones too (FR-5.8). */
 type CategoryMove = { from: CategoryId; to: CategoryId; now: Date };
 
@@ -223,6 +247,8 @@ export function createTransactionsRepository({ db }: { db: Db }) {
       )) > 0,
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
+    balanceTotals: (userId: string, openingDate: CalendarDate) =>
+      balanceTotals(transactions, userId, openingDate),
     deletePermanently: (transaction: Owned, version: number) =>
       deleteOwnedVersioned(db.collection(TRANSACTIONS_COLLECTION), at(transaction, version)),
   };

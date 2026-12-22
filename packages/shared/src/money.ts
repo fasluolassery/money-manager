@@ -110,3 +110,13 @@ export function formatRupeesCompact(paise: Paise): string {
   const decimal = tenths % 10 ? `.${tenths % 10}` : "";
   return `${sign}₹${whole}${decimal}${suffix}`;
 }
+
+/** The sum of whole-paise amounts; 0 for none. The one place totals are added (DESIGN 5.1). */
+export function sumPaise(amounts: readonly Paise[]): Paise {
+  return amounts.reduce((total, amount) => total + amount, 0) as Paise;
+}
+
+/** `a − b` in paise; may be negative, e.g. a balance or "left over" (Spec Rule 9). */
+export function subtractPaise(a: Paise, b: Paise): Paise {
+  return (a - b) as Paise;
+}

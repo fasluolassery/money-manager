@@ -10,6 +10,8 @@ import {
   type Paise,
   parseRupees,
   parseSignedRupees,
+  subtractPaise,
+  sumPaise,
 } from "./money.js";
 
 const paise = (value: number) => value as Paise;
@@ -168,6 +170,27 @@ describe("formatRupeesCompact", () => {
           expect(shown).toMatch(/^−?₹[\d,]+(?:\.[1-9])?(?:K|L|Cr)?$/);
         },
       ),
+    );
+  });
+});
+
+describe("sumPaise and subtractPaise", () => {
+  it("[FR-9.1] adds whole paise exactly, with 0 for no amounts", () => {
+    expect(sumPaise([])).toBe(0);
+    expect(sumPaise([paise(12550), paise(1), paise(99)])).toBe(12650);
+  });
+
+  it("[FR-9.16] subtracts into negative amounts", () => {
+    expect(subtractPaise(paise(100), paise(350))).toBe(-250);
+  });
+
+  it("[FR-9.1] stays a whole number for any whole amounts", () => {
+    fc.assert(
+      fc.property(fc.array(fc.integer({ min: 1, max: MAX_AMOUNT_PAISE })), (amounts) => {
+        const total = sumPaise(amounts.map(paise));
+        expect(Number.isInteger(total)).toBe(true);
+        expect(subtractPaise(total, total)).toBe(0);
+      }),
     );
   });
 });
