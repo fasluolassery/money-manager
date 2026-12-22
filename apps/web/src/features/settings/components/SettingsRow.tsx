@@ -7,7 +7,7 @@ type SettingsRowProps = { label: string; value?: ReactNode } & (
   | { onClick: () => void; to?: never }
 );
 
-const ROW =
+export const SETTINGS_ROW_CLASS =
   "flex min-h-12 w-full items-center justify-between gap-3 rounded-md px-2 text-left text-body text-text hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /** One Settings row: its name, the current value and a chevron (UI.md 3.7). */
@@ -23,13 +23,13 @@ export function SettingsRow({ label, value, to, onClick }: SettingsRowProps) {
   );
   if (to !== undefined) {
     return (
-      <Link to={to} className={ROW}>
+      <Link to={to} className={SETTINGS_ROW_CLASS}>
         {content}
       </Link>
     );
   }
   return (
-    <button type="button" onClick={onClick} className={ROW}>
+    <button type="button" onClick={onClick} className={SETTINGS_ROW_CLASS}>
       {content}
     </button>
   );

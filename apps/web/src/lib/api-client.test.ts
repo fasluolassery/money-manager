@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest, isStaleRecordError } from "./api-client.js";
+import { ApiError, apiDownload, apiRequest, isStaleRecordError } from "./api-client.js";
 
 describe("isStaleRecordError", () => {
   it("[FR-9.10] recognises a STALE_RECORD ApiError", () => {
@@ -163,5 +163,47 @@ describe("apiRequest — network and parse errors", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).code).toBe("INTERNAL_ERROR");
     expect((error as ApiError).message).not.toContain("Unexpected token");
+  });
+});
+
+describe("apiDownload", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("[FR-10.3] returns the file and the name the server gives it", async () => {
+    const blob = new Blob(['{"formatVersion":1}'], { type: "application/json" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({
+          "Content-Disposition": 'attachment; filename="outgo-backup-2026-11-25.json"',
+        }),
+        blob: async () => blob,
+      }),
+    );
+    const file = await apiDownload("/me/backup", "backup.json");
+    expect(file).toEqual({ blob, fileName: "outgo-backup-2026-11-25.json" });
+  });
+
+  it("[FR-10.10] throws the envelope's error, such as a rate limit", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        headers: new Headers(),
+        json: async () => ({
+          success: false,
+          error: { code: "RATE_LIMITED", message: "Too many requests.", requestId: "r1" },
+        }),
+      }),
+    );
+    await expect(apiDownload("/me/backup", "backup.json")).rejects.toMatchObject({
+      code: "RATE_LIMITED",
+      message: "Too many requests.",
+    });
   });
 });

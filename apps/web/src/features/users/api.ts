@@ -1,10 +1,11 @@
-import type { MeResponse, PatchMeBody } from "@money-manager/shared";
+import { backupFileName, type MeResponse, type PatchMeBody } from "@money-manager/shared";
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ApiError, apiRequest, type FieldError } from "@/lib/api-client.js";
+import { ApiError, apiDownload, apiRequest, type FieldError } from "@/lib/api-client.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
+import { saveFile } from "@/lib/save-file.js";
 
 /** The signed-in user's name, email and profile settings (DESIGN 6.5). */
 export function useMe() {
@@ -35,6 +36,29 @@ export function useUpdateMe() {
           queryKeys.goals.all(),
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       );
+    },
+  });
+}
+
+/**
+ * Downloads the backup file and saves it to the device (FR-10.3). The server records the
+ * download, so `me` and Home refresh to show the new last-backup date (FR-10.5).
+ */
+export function useDownloadBackup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiDownload("/me/backup", backupFileName("latest")),
+    onSuccess: async ({ blob, fileName }) => {
+      saveFile(blob, fileName);
+      toast.success("Backup downloaded");
+      await Promise.all(
+        [queryKeys.me(), queryKeys.home()].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+    },
+    onError: (error) => {
+      toast.error(saveErrorMessage(error));
     },
   });
 }

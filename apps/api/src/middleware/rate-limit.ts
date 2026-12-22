@@ -3,6 +3,8 @@ import { ipKeyGenerator, type RateLimitRequestHandler, rateLimit } from "express
 import { RateLimitedError } from "../errors.js";
 
 export const API_RATE_LIMIT_WINDOW_MS = 5 * 60 * 1000;
+/** The window for the tighter per-user limits on expensive actions (DESIGN 7.4). */
+export const HOURLY_RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
 export type RateLimitOptions = {
   windowMs: number;

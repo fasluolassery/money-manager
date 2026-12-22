@@ -99,11 +99,17 @@ describe("loadConfig", () => {
 });
 
 describe("loadConfig: auth and rate limits", () => {
-  it("[FR-10.10] defaults the rate limits to 300 per user and 30 per IP", () => {
-    withEnv({ ...VALID_ENV, RATE_LIMIT_API: undefined, RATE_LIMIT_AUTH: undefined }, () => {
+  it("[FR-10.10] defaults the rate limits to 300 per user, 30 per IP and 10 backups an hour", () => {
+    const unset = {
+      RATE_LIMIT_API: undefined,
+      RATE_LIMIT_AUTH: undefined,
+      RATE_LIMIT_BACKUP: undefined,
+    };
+    withEnv({ ...VALID_ENV, ...unset }, () => {
       const config = loadConfig();
       expect(config.RATE_LIMIT_API).toBe(300);
       expect(config.RATE_LIMIT_AUTH).toBe(30);
+      expect(config.RATE_LIMIT_BACKUP).toBe(10);
     });
   });
 

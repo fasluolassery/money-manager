@@ -867,6 +867,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 | Add, edit or delete a repayment                  | toast "Repayment saved" / "Repayment updated" / "Repayment deleted" |
 | Add, edit or delete a contribution               | toast "Added to Goa trip" / "Contribution updated" / "Contribution deleted" |
 | Change a setting (opening balance, timezone, theme) | toast "Settings saved"                  |
+| Download backup                                  | toast "Backup downloaded"                  |
 | **Delete permanently** from the Trash            | **ConfirmDialog**                          |
 | **Delete a bill, goal or lending record**        | **ConfirmDialog**, saying what else is removed or kept |
 | **Delete a category** that is in use             | **ConfirmDialog** with the "move to" picker |

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MongoClient } from "./db/client.js";
 import type { CategoriesRepository } from "./modules/categories/categories.repository.js";
+import type { BackupRepository } from "./modules/users/backup.repository.js";
 import type { Profile } from "./modules/users/users.domain.js";
 import type { UsersRepository } from "./modules/users/users.repository.js";
 import { createUsersRoutes } from "./modules/users/users.routes.js";
@@ -25,6 +26,11 @@ function fakeRepositories(findByUserId: UsersRepository["findByUserId"]) {
       deleteCategory: vi.fn(),
       insertDefaultCategories: vi.fn(),
     } satisfies CategoriesRepository,
+    backupRepository: {
+      readProfile: vi.fn(),
+      readData: vi.fn(),
+      setLastBackupAt: vi.fn(),
+    } satisfies BackupRepository,
     mongoClient: {} as MongoClient,
   };
 }

@@ -12,4 +12,5 @@ export const TEST_CONFIG: Config = {
   GOOGLE_CLIENT_SECRET: "test-google-client-secret",
   RATE_LIMIT_API: 300,
   RATE_LIMIT_AUTH: 30,
+  RATE_LIMIT_BACKUP: 10,
 };
