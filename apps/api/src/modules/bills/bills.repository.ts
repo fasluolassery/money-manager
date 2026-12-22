@@ -39,7 +39,8 @@ function toCycle(document: WithId<BillCycleDocument>): BillCycle {
     dueDate: document.dueDate as CalendarDate,
     status: document.status,
     amount: document.amount as Paise | null,
-    transactionId: document.transactionId?.toHexString() as Id | null,
+    transactionId:
+      document.transactionId === null ? null : (document.transactionId.toHexString() as Id),
   };
 }
 
