@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 88 |
+| With at least one test | 89 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -56,7 +56,7 @@
 | FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-5.12 | Must | Spent, income and left over: the chosen month's totals, as defined in Rule 9, Counting money. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-5.13 | Must | Which months: Reports can show any month from the earliest month with data (the month of my first transacti… | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
-| FR-5.14 | Must | Pie chart of spending by category for the chosen month. | #31, #32 | reports | apps/web/src/features/reports/chart-data.test.ts |
+| FR-5.14 | Must | Pie chart of spending by category for the chosen month. | #31, #32 | reports | apps/web/src/features/reports/chart-data.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-5.15 | Must | Bar chart of total spending per month for the last 6 months. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/features/reports/chart-data.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-5.16 | Must | Month comparison: spending per category, chosen month against the month before, over the same date range. I… | #30, #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx<br>packages/shared/src/dates.test.ts |
 | FR-6.1 | Must | A goal has: | #48, #49 | goals | not yet |
@@ -153,7 +153,7 @@
 | FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | not yet |
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
-| FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | not yet |
+| FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | apps/web/src/pages/ReportsPage.test.tsx |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | not yet |
 | FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | apps/web/src/lib/theme.test.ts<br>apps/web/src/pages/SettingsPage.test.tsx |
 | FR-13.1 | Must | On first sign-in, my account is created with the default categories (Rule 5), the built-in Lending category… | #18 | users | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |

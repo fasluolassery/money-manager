@@ -96,7 +96,7 @@ function renderReports(path = "/reports") {
 }
 
 describe("ReportsPage", () => {
-  it("[FR-5.11] [FR-5.12] [FR-5.16] shows the API's numbers for the month", async () => {
+  it("[FR-12.5] [FR-5.11] [FR-5.12] [FR-5.16] shows the API's numbers for the month", async () => {
     renderReports("/reports?month=2026-11");
 
     expect(await screen.findByText("₹15,800")).toBeTruthy();
@@ -108,7 +108,7 @@ describe("ReportsPage", () => {
     expect(within(list).getByText("Same as last month")).toBeTruthy();
   });
 
-  it("[FR-5.15] gives the trend chart a text version", async () => {
+  it("[FR-5.14] [FR-5.15] gives the trend chart a text version", async () => {
     renderReports("/reports?month=2026-11");
 
     expect(await screen.findByText("November 2026: ₹5,000")).toBeTruthy();
