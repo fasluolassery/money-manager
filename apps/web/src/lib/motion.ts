@@ -11,6 +11,10 @@ export const duration = {
   base: 0.2,
   moderate: 0.25,
   slow: 0.5,
+  /** The check mark drawing itself in a toast (UI.md 6.4). */
+  check: 0.4,
+  /** A confetti burst for a big moment (UI.md 6.4). */
+  confetti: 1.2,
 } as const;
 
 // ─── Easing tokens (UI.md 6.2) ───────────────────────────────────────────────

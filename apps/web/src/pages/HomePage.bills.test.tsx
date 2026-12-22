@@ -135,7 +135,24 @@ describe("HomePage bills due", () => {
       method: "POST",
       body: { version: 1, amount: 175_000 },
     });
-    expect(toast.success).toHaveBeenCalledWith("Electricity paid", expect.anything());
+    expect(toast.success).toHaveBeenCalledWith(
+      "Electricity paid",
+      expect.objectContaining({ icon: expect.anything() }),
+    );
     expect(screen.getByText("Internet")).toBeTruthy();
+  });
+
+  it("[FR-7.11] paying an overdue bill toasts without the check mark (UI.md 6.4)", async () => {
+    renderHome();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Pay Internet" }));
+    const dialog = await screen.findByRole("dialog", { name: "Pay Internet" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Pay bill" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith(
+      "Internet paid",
+      expect.not.objectContaining({ icon: expect.anything() }),
+    );
   });
 });
