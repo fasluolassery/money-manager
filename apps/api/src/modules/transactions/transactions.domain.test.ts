@@ -14,12 +14,14 @@ import { RuleViolationError, ValidationError } from "../../errors.js";
 import {
   assertCategoryFits,
   assertDateNotInFuture,
+  assertInTrash,
   assertManual,
   buildNewTransaction,
   buildTransactionChanges,
   changesCategoryOrType,
   type Transaction,
   toTransactionResponse,
+  toTrashedTransactionResponse,
 } from "./transactions.domain.js";
 
 const NOW = new Date("2026-11-24T10:00:00.000Z");
@@ -219,5 +221,25 @@ describe("toTransactionResponse", () => {
       source: { kind: "manual" },
       version: 1,
     });
+  });
+});
+
+describe("assertInTrash", () => {
+  it("[FR-9.26] lets trashed transactions be restored or deleted, and refuses the rest", () => {
+    expect(ruleMessage(() => assertInTrash({ deletedAt: NOW }))).toBeUndefined();
+    expect(ruleMessage(() => assertInTrash({ deletedAt: null }))).toBe(
+      RULE_MESSAGES.transactionNotInTrash,
+    );
+  });
+});
+
+describe("toTrashedTransactionResponse", () => {
+  it("[FR-9.25] adds the deletion time as an ISO string", () => {
+    const response = toTrashedTransactionResponse({ ...buildTransaction(), deletedAt: NOW });
+    expect(response).toMatchObject({
+      id: "6730f1a2b3c4d5e6f7a8b9c1",
+      deletedAt: NOW.toISOString(),
+    });
+    expect(Object.keys(response)).not.toContain("userId");
   });
 });

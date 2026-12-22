@@ -14,6 +14,22 @@ export function transactionRequests(app: Application, appUrl: string) {
     get: (cookie: string, id: string) => request(app).get(`${base}/${id}`).set("Cookie", cookie),
     update: (cookie: string, id: string, body: object) =>
       request(app).patch(`${base}/${id}`).set("Cookie", cookie).set("Origin", origin).send(body),
+    trash: (cookie: string, query: Record<string, string> = {}) =>
+      request(app).get(`${base}/trash`).query(query).set("Cookie", cookie),
+    moveToTrash: (cookie: string, id: string, body: object) =>
+      request(app).delete(`${base}/${id}`).set("Cookie", cookie).set("Origin", origin).send(body),
+    restore: (cookie: string, id: string, body: object) =>
+      request(app)
+        .post(`${base}/${id}/restore`)
+        .set("Cookie", cookie)
+        .set("Origin", origin)
+        .send(body),
+    deletePermanently: (cookie: string, id: string, body: object) =>
+      request(app)
+        .delete(`${base}/${id}/permanent`)
+        .set("Cookie", cookie)
+        .set("Origin", origin)
+        .send(body),
   };
 }
 

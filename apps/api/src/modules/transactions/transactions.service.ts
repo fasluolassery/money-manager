@@ -1,9 +1,12 @@
 import {
   type CreateTransactionBody,
+  type DeletedTransactionResponse,
   type Id,
   type ListTransactionsQuery,
   type TransactionListResponse,
   type TransactionResponse,
+  type TrashedTransactionResponse,
+  type TrashListResponse,
   todayIn,
   type UpdateTransactionBody,
 } from "@money-manager/shared";
@@ -14,6 +17,7 @@ import type { UsersRepository } from "../users/users.repository.js";
 import {
   assertCategoryFits,
   assertDateNotInFuture,
+  assertInTrash,
   assertManual,
   buildNewTransaction,
   buildTransactionChanges,
@@ -21,6 +25,7 @@ import {
   type Transaction,
   type TransactionChanges,
   toTransactionResponse,
+  toTrashedTransactionResponse,
 } from "./transactions.domain.js";
 import type { TransactionsRepository } from "./transactions.repository.js";
 
@@ -132,6 +137,67 @@ export function createTransactionsService({
         changes,
       );
       return toTransactionResponse(updated);
+    },
+  };
+}
+
+export type TransactionsTrashService = ReturnType<typeof createTransactionsTrashService>;
+
+/**
+ * The Trash (FR-9.25–FR-9.27, D-15): delete moves a manual transaction there, restore brings it
+ * back unchanged, permanent delete removes it. MongoDB empties it after 30 days (TTL index).
+ */
+export function createTransactionsTrashService({
+  transactionsRepository,
+  clock,
+}: Pick<TransactionsServiceDeps, "transactionsRepository" | "clock">) {
+  async function loadTrashed(userId: string, id: Id) {
+    const transaction = await transactionsRepository.findIncludingTrash(userId, id);
+    if (transaction === null) throw new NotFoundError();
+    assertInTrash(transaction);
+    return transaction;
+  }
+
+  return {
+    async moveToTrash(
+      userId: string,
+      id: Id,
+      version: number,
+    ): Promise<TrashedTransactionResponse> {
+      const transaction = await transactionsRepository.findById(userId, id);
+      if (transaction === null) throw new NotFoundError();
+      assertManual(transaction);
+      const now = clock.now();
+      const change = { deletedAt: now, now };
+      const trashed = await transactionsRepository.setDeletedAt(transaction, version, change);
+      return toTrashedTransactionResponse({ ...trashed, deletedAt: now });
+    },
+
+    async listTrash(userId: string, query: ListTransactionsQuery): Promise<TrashListResponse> {
+      const page = await transactionsRepository.listTrashPage(userId, query);
+      const items = page.items.map((item) => {
+        assertInTrash(item);
+        return toTrashedTransactionResponse(item);
+      });
+      return { items, nextCursor: page.nextCursor };
+    },
+
+    async restore(userId: string, id: Id, version: number): Promise<TransactionResponse> {
+      const transaction = await loadTrashed(userId, id);
+      const change = { deletedAt: null, now: clock.now() };
+      return toTransactionResponse(
+        await transactionsRepository.setDeletedAt(transaction, version, change),
+      );
+    },
+
+    async deletePermanently(
+      userId: string,
+      id: Id,
+      version: number,
+    ): Promise<DeletedTransactionResponse> {
+      const transaction = await loadTrashed(userId, id);
+      await transactionsRepository.deletePermanently(transaction, version);
+      return { id };
     },
   };
 }

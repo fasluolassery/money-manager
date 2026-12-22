@@ -6,6 +6,8 @@ import {
   listTransactionsQuerySchema,
   TRANSACTION_PAGE_SIZE,
   transactionResponseSchema,
+  transactionVersionBodySchema,
+  trashedTransactionResponseSchema,
   updateTransactionBodySchema,
 } from "./transactions.js";
 
@@ -107,5 +109,21 @@ describe("transactionResponseSchema", () => {
     for (const internal of ["userId", "idempotencyKey", "_id", "deletedAt"]) {
       expect(keys).not.toContain(internal);
     }
+  });
+});
+
+describe("transactionVersionBodySchema", () => {
+  it("[FR-9.25] [FR-9.26] needs the record's version and nothing else", () => {
+    expect(transactionVersionBodySchema.safeParse({ version: 3 }).success).toBe(true);
+    expect(transactionVersionBodySchema.safeParse({}).success).toBe(false);
+    expect(transactionVersionBodySchema.safeParse({ version: 3, deletedAt: null }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("trashedTransactionResponseSchema", () => {
+  it("[FR-9.25] adds when the transaction was moved to the Trash", () => {
+    expect(Object.keys(trashedTransactionResponseSchema.shape)).toContain("deletedAt");
   });
 });
