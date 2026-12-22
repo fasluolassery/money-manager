@@ -71,14 +71,14 @@
 | FR-6.10 | Must | If editing or deleting contributions brings the saved amount back below the target, the goal becomes active… | #47, #48 | goals | not yet |
 | FR-6.11 | Must | If I raise the target of a completed goal above the saved amount, it becomes active again. Completed goals … | #47, #48 | goals | not yet |
 | FR-6.12 | Must | Deleting a goal deletes it and its contributions permanently, after confirmation. | #48, #49 | goals | not yet |
-| FR-7.1 | Must | A bill has: | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts |
+| FR-7.1 | Must | A bill has: | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.2 | Must | Frequency: Monthly or every 3 months. | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts |
-| FR-7.3 | Must | A bill remembers the day of the month from its first due date (e.g. the 31st). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.3 | Must | A bill remembers the day of the month from its first due date (e.g. the 31st). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.4 | Must | Each next due date is one or three months later, on that same day. If the month is shorter, it falls on the… | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.5 | Must | The next due date always moves forward from the due date, never from the date I paid. Paying late does not … | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
-| FR-7.6 | Must | If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month b… | #35, #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.6 | Must | If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month b… | #35, #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.7 | Must | Reminders appear inside the app only. Push notifications and emails are not part of the first version. | #39 | bills | not yet |
-| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>packages/shared/src/dates.test.ts |
+| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-7.9 | Must | A bill past its due date that hasn't been paid or skipped shows as "overdue". | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.10 | Must | "Today" is calculated in my timezone (Rule 9). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | not yet |
@@ -88,7 +88,7 @@
 | FR-7.15 | Must | Skip this cycle: moves the next due date forward without creating a transaction (e.g. a subscription I didn… | #37, #38 | bills | not yet |
 | FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.17 | Must | Delete: deletes the bill permanently, after confirmation. Its past payment transactions are kept and become… | #36, #38 | bills | apps/api/src/modules/bills/bills.delete.api.test.ts |
-| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.collection.api.test.ts |
+| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.19 | Must | I can undo the most recent cycle only. Undoing a payment permanently removes its transaction and moves the … | #37, #38 | bills | not yet |
 | FR-8.1 | Must | A record has: | #42 | lending | not yet |
 | FR-8.2 | Must | The person field suggests names I've used before. | #42, #44 | lending | not yet |
