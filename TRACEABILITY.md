@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 98 |
+| With at least one test | 103 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -50,7 +50,7 @@
 | FR-5.5 | Must | I can add, rename and delete categories. | #22, #27 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.6 | Must | Category names are unique per user, ignoring upper/lower case. | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
 | FR-5.7 | Must | A category's type cannot be changed once it has transactions. | #22 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
-| FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
+| FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/bills/bills.delete.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.9 | Must | all views work on calendar months (Rule 14). | #30 | reports | apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-5.10 | Must | Transaction list: filter by date range and category, search by note or payee. | #29 | transactions | not yet |
 | FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
@@ -71,14 +71,14 @@
 | FR-6.10 | Must | If editing or deleting contributions brings the saved amount back below the target, the goal becomes active… | #47, #48 | goals | not yet |
 | FR-6.11 | Must | If I raise the target of a completed goal above the saved amount, it becomes active again. Completed goals … | #47, #48 | goals | not yet |
 | FR-6.12 | Must | Deleting a goal deletes it and its contributions permanently, after confirmation. | #48, #49 | goals | not yet |
-| FR-7.1 | Must | A bill has: | #36 | bills | not yet |
-| FR-7.2 | Must | Frequency: Monthly or every 3 months. | #36 | bills | not yet |
-| FR-7.3 | Must | A bill remembers the day of the month from its first due date (e.g. the 31st). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.1 | Must | A bill has: | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.2 | Must | Frequency: Monthly or every 3 months. | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts |
+| FR-7.3 | Must | A bill remembers the day of the month from its first due date (e.g. the 31st). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.4 | Must | Each next due date is one or three months later, on that same day. If the month is shorter, it falls on the… | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.5 | Must | The next due date always moves forward from the due date, never from the date I paid. Paying late does not … | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
-| FR-7.6 | Must | If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month b… | #35, #36 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.6 | Must | If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month b… | #35, #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.7 | Must | Reminders appear inside the app only. Push notifications and emails are not part of the first version. | #39 | bills | not yet |
-| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>packages/shared/src/dates.test.ts |
+| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-7.9 | Must | A bill past its due date that hasn't been paid or skipped shows as "overdue". | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.10 | Must | "Today" is calculated in my timezone (Rule 9). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | not yet |
@@ -87,8 +87,8 @@
 | FR-7.14 | Must | The bill's next due date moves forward by its frequency. | #37 | bills | not yet |
 | FR-7.15 | Must | Skip this cycle: moves the next due date forward without creating a transaction (e.g. a subscription I didn… | #37, #38 | bills | not yet |
 | FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
-| FR-7.17 | Must | Delete: deletes the bill permanently, after confirmation. Its past payment transactions are kept and become… | #36, #38 | bills | not yet |
-| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | not yet |
+| FR-7.17 | Must | Delete: deletes the bill permanently, after confirmation. Its past payment transactions are kept and become… | #36, #38 | bills | apps/api/src/modules/bills/bills.delete.api.test.ts |
+| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.19 | Must | I can undo the most recent cycle only. Undoing a payment permanently removes its transaction and moves the … | #37, #38 | bills | not yet |
 | FR-8.1 | Must | A record has: | #42 | lending | not yet |
 | FR-8.2 | Must | The person field suggests names I've used before. | #42, #44 | lending | not yet |
@@ -109,7 +109,7 @@
 | FR-9.1 | Must | Money is stored as an integer number of the smallest unit (paise), never as a floating-point number. ₹125.5… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.2 | Must | Amounts: every amount (transactions, bills, goal targets, contributions, lending records, repayments) follo… | #7 | packages/shared | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/me.test.ts |
 | FR-9.3 | Must | Dates of money events (transactions, contributions, lending records, repayments, the opening balance date) … | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/common.test.ts |
-| FR-9.4 | Must | Due dates and deadlines can be in the future, with these limits: | #7, #36, #42, #48 | packages/shared | packages/shared/src/schemas/common.test.ts |
+| FR-9.4 | Must | Due dates and deadlines can be in the future, with these limits: | #7, #36, #42, #48 | packages/shared | apps/api/src/modules/bills/bills.api.test.ts<br>packages/shared/src/schemas/common.test.ts |
 | FR-9.5 | Must | Text limits: | #7 | packages/shared, **Normalize input once**, at the boundary: trim text and apply Unicode **NFC** normalization before any check or comparison (SPEC FR-9.5), so "Café" typed two ways is one name. | apps/api/src/modules/categories/categories.api.test.ts<br>packages/shared/src/schemas/categories.test.ts<br>packages/shared/src/schemas/common.test.ts |
 | FR-9.6 | Must | Currency: Every amount is stored with a currency code. The first version only supports INR. Contributions, … | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.7 | Must | Dates: Transaction, contribution, repayment and due dates are calendar dates (no time of day), in the user'… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
@@ -133,7 +133,7 @@
 | FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.26 | Must | From the Trash, I can restore a transaction or delete it permanently. | #21 | transactions | apps/api/src/db/cursor.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.27 | Must | Transactions in the Trash for more than 30 days are deleted permanently. | #21 | transactions | apps/api/src/modules/transactions/transactions.collection.api.test.ts |
-| FR-9.28 | Must | Goals, bills and lending records have no Trash. Deleting them is permanent and always asks for confirmation. | #36, #42, #48 | bills, lending, goals | not yet |
+| FR-9.28 | Must | Goals, bills and lending records have no Trash. Deleting them is permanent and always asks for confirmation. | #36, #42, #48 | bills, lending, goals | apps/api/src/modules/bills/bills.delete.api.test.ts |
 | FR-10.1 | Must | Storage: All data is stored in a cloud database, so it syncs across my devices (Rule 2). | #15, #115 | Deployment (Section 11) | not yet |
 | FR-10.2 | Must | Hosting cost: The app server runs on a paid managed platform, at most ₹500/month. Everything else (database… | #15, #115 | Deployment (Section 11) | not yet |
 | FR-10.3 | Must | The app has a Download backup button that downloads all my data as one JSON file. | #51 | users | apps/api/src/modules/users/users.api.test.ts |

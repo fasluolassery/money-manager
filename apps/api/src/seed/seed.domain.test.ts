@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertSafeToSeed,
   databaseNameInUri,
+  sampleBills,
   sampleTransactions,
   seededRandom,
   seedOpeningBalance,
@@ -105,5 +106,17 @@ describe("seed helpers", () => {
       amount: 2_500_000,
       date: "2026-09-01",
     });
+  });
+});
+
+describe("sampleBills", () => {
+  it("has a bill in every status around today", () => {
+    const bills = sampleBills(date("2026-12-22"));
+    expect(bills.map((b) => [b.name, b.nextDueDate])).toEqual([
+      ["Electricity", "2026-12-24"],
+      ["Broadband", "2026-12-19"],
+      ["Netflix", "2027-01-15"],
+      ["Health insurance", "2027-01-28"],
+    ]);
   });
 });

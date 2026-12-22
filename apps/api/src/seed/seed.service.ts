@@ -1,16 +1,16 @@
 import { type CalendarDate, type CategoryId, todayIn } from "@money-manager/shared";
 import type { AppCradle } from "../container.js";
-import { sampleTransactions, seedOpeningBalance } from "./seed.domain.js";
+import { sampleBills, sampleTransactions, seedOpeningBalance } from "./seed.domain.js";
 import { clearUserData, type SeedUser } from "./seed.repository.js";
 
 type SeedDeps = Pick<
   AppCradle,
-  "db" | "clock" | "categoriesRepository" | "transactionsService" | "usersService"
+  "db" | "clock" | "categoriesRepository" | "transactionsService" | "usersService" | "billsService"
 >;
 
 /**
- * Resets the user's data and loads the default categories, an opening balance and about three
- * months of transactions through the same services the API uses, so every record is valid
+ * Resets the user's data and loads the default categories, an opening balance, a few bills and
+ * about three months of transactions through the same services the API uses, so every record is valid
  * (DESIGN 11.8). Running it again gives the same data, with no duplicates. Returns how many
  * transactions it created.
  */
@@ -36,6 +36,10 @@ export async function seedDevData(deps: SeedDeps, user: SeedUser): Promise<numbe
   for (const { category, ...body } of samples) {
     const categoryId = idOf.get(category) as CategoryId;
     await transactionsService.createTransaction(user.userId, { ...body, categoryId });
+  }
+  for (const { category, ...bill } of sampleBills(today)) {
+    const categoryId = idOf.get(category) as CategoryId;
+    await deps.billsService.createBill(user.userId, { ...bill, categoryId });
   }
   return samples.length;
 }

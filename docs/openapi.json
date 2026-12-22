@@ -6,6 +6,627 @@
     "description": "Personal finance tracker API. All /api/v1 endpoints require a valid session cookie."
   },
   "paths": {
+    "/api/v1/bills": {
+      "get": {
+        "summary": "All of the user's bills, next due first, each with its status today",
+        "operationId": "getv1_bills",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{24}$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "amount": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000000
+                          },
+                          "currency": {
+                            "type": "string",
+                            "const": "INR"
+                          },
+                          "categoryId": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{24}$"
+                          },
+                          "frequency": {
+                            "type": "string",
+                            "enum": ["monthly", "quarterly"]
+                          },
+                          "dueDay": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 31
+                          },
+                          "nextDueDate": {
+                            "type": "string",
+                            "format": "date",
+                            "description": "YYYY-MM-DD"
+                          },
+                          "paused": {
+                            "type": "boolean"
+                          },
+                          "note": {
+                            "type": ["string", "null"]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["paused", "overdue", "upcoming", "later"]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "amount",
+                          "currency",
+                          "categoryId",
+                          "frequency",
+                          "dueDay",
+                          "nextDueDate",
+                          "paused",
+                          "note",
+                          "status",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a bill; no categoryId means Bills; a retry with the same idempotencyKey returns the first one with 200",
+        "operationId": "postv1_bills",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "frequency": {
+                          "type": "string",
+                          "enum": ["monthly", "quarterly"]
+                        },
+                        "dueDay": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 31
+                        },
+                        "nextDueDate": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "paused": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["paused", "overdue", "upcoming", "later"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "frequency",
+                        "dueDay",
+                        "nextDueDate",
+                        "paused",
+                        "note",
+                        "status",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created; the body is the same as for 200"
+          },
+          "400": {
+            "description": "Invalid fields, or no categoryId while Bills was deleted (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "422": {
+            "description": "Category missing, Lending, or not an expense one (RULE_VIOLATION)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "frequency": {
+                    "default": "monthly",
+                    "type": "string",
+                    "enum": ["monthly", "quarterly"]
+                  },
+                  "nextDueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "note": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": ["name", "amount", "frequency", "nextDueDate"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bills/{id}": {
+      "get": {
+        "summary": "One bill with its cycle history, newest first",
+        "operationId": "getv1_bills_id",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "frequency": {
+                          "type": "string",
+                          "enum": ["monthly", "quarterly"]
+                        },
+                        "dueDay": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 31
+                        },
+                        "nextDueDate": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "paused": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["paused", "overdue", "upcoming", "later"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "cycles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "dueDate": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["paid", "skipped"]
+                              },
+                              "amount": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000000000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "transactionId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{24}$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["id", "dueDate", "status", "amount", "transactionId"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "frequency",
+                        "dueDay",
+                        "nextDueDate",
+                        "paused",
+                        "note",
+                        "status",
+                        "version",
+                        "cycles"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "404": {
+            "description": "No such bill for this user (NOT_FOUND)"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Edit a bill; a new nextDueDate also becomes the remembered day of the month",
+        "operationId": "patchv1_bills_id",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "frequency": {
+                          "type": "string",
+                          "enum": ["monthly", "quarterly"]
+                        },
+                        "dueDay": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 31
+                        },
+                        "nextDueDate": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "paused": {
+                          "type": "boolean"
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["paused", "overdue", "upcoming", "later"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "frequency",
+                        "dueDay",
+                        "nextDueDate",
+                        "paused",
+                        "note",
+                        "status",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid name, amount, date, frequency or note (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "404": {
+            "description": "No such bill for this user (NOT_FOUND)"
+          },
+          "409": {
+            "description": "The bill changed on another device (STALE_RECORD)"
+          },
+          "422": {
+            "description": "Category missing, Lending, or not an expense one (RULE_VIOLATION)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "frequency": {
+                    "type": "string",
+                    "enum": ["monthly", "quarterly"]
+                  },
+                  "nextDueDate": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "note": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["version"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a bill for good; its payment transactions become manual ones",
+        "operationId": "deletev1_bills_id",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        }
+                      },
+                      "required": ["id"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "404": {
+            "description": "No such bill for this user (NOT_FOUND)"
+          },
+          "409": {
+            "description": "The bill changed on another device (STALE_RECORD)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["version"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "summary": "All of the user's categories, Lending included",

@@ -1,4 +1,5 @@
 import type { Db } from "mongodb";
+import { BILL_CYCLES_COLLECTION, BILLS_COLLECTION } from "../modules/bills/bills.collection.js";
 import { CATEGORIES_COLLECTION } from "../modules/categories/categories.collection.js";
 import { TRANSACTIONS_COLLECTION } from "../modules/transactions/transactions.collection.js";
 
@@ -22,8 +23,10 @@ export async function findSeedUser(db: Db, email?: string): Promise<SeedUser | n
   return { userId: String(user._id), name: user.name, email: user.email };
 }
 
-/** Removes the user's transactions (Trash included) and categories, so the seed starts clean. */
+/** Removes the user's transactions (Trash included), bills and categories, so the seed starts clean. */
 export async function clearUserData(db: Db, userId: string): Promise<void> {
+  await db.collection(BILL_CYCLES_COLLECTION).deleteMany({ userId });
+  await db.collection(BILLS_COLLECTION).deleteMany({ userId });
   await db.collection(TRANSACTIONS_COLLECTION).deleteMany({ userId });
   await db.collection(CATEGORIES_COLLECTION).deleteMany({ userId });
 }
