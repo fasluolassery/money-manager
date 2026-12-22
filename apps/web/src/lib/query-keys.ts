@@ -29,6 +29,8 @@ export const queryKeys = {
   },
   goals: {
     all: () => ["goals"] as const,
+    list: (status: string | undefined) => ["goals", "list", status ?? "all"] as const,
+    detail: (id: string) => ["goals", "detail", id] as const,
   },
   lending: {
     all: () => ["lending"] as const,
