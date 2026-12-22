@@ -10,6 +10,7 @@ export * from "./schemas/bills.js";
 export * from "./schemas/categories.js";
 export * from "./schemas/common.js";
 export * from "./schemas/home.js";
+export * from "./schemas/lending.js";
 export * from "./schemas/me.js";
 export * from "./schemas/reports.js";
 export * from "./schemas/transactions.js";
