@@ -8,6 +8,7 @@
     "typecheck": "tsc -b tsconfig.build.json && tsc -p tsconfig.json",
     "dev": "tsx watch --env-file-if-exists=.env src/main.ts",
     "test:api": "vitest run --config vitest.api.config.ts",
+    "seed:dev": "tsx --env-file-if-exists=.env scripts/seed-dev.ts",
     "gen:openapi": "tsx --tsconfig tsconfig.json src/gen-openapi.ts && pnpm exec biome format --write ../../docs/openapi.json"
   },
   "dependencies": {
