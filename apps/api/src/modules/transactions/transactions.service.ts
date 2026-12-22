@@ -3,6 +3,7 @@ import {
   type DeletedTransactionResponse,
   type Id,
   type ListTransactionsQuery,
+  type PayeeSuggestionsResponse,
   type TransactionListResponse,
   type TransactionResponse,
   type TrashedTransactionResponse,
@@ -111,6 +112,11 @@ export function createTransactionsService({
     ): Promise<TransactionListResponse> {
       const page = await transactionsRepository.listPage(userId, query);
       return { items: page.items.map(toTransactionResponse), nextCursor: page.nextCursor };
+    },
+
+    /** Payees used before that start with `q`, most recently used first (FR-4.13). */
+    async suggestPayees(userId: string, q: string): Promise<PayeeSuggestionsResponse> {
+      return { payees: await transactionsRepository.findPayees(userId, q) };
     },
 
     async getTransaction(userId: string, id: Id): Promise<TransactionResponse> {

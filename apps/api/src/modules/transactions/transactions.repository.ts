@@ -14,6 +14,7 @@ import {
 } from "../../db/errors.js";
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
+import { findPayees } from "./payees.repository.js";
 import {
   TRANSACTIONS_COLLECTION,
   TRANSACTIONS_IDEMPOTENCY_INDEX,
@@ -247,6 +248,7 @@ export function createTransactionsRepository({ db }: { db: Db }) {
       )) > 0,
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
+    findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),
     balanceTotals: (userId: string, openingDate: CalendarDate) =>
       balanceTotals(transactions, userId, openingDate),
     deletePermanently: (transaction: Owned, version: number) =>
