@@ -2440,3 +2440,31 @@ DESIGN 11.4 says local values live in `apps/api/.env`. {{deploy}} made `pnpm sta
 ## Out of scope
 
 - Loading `.env` files anywhere other than local development and `pnpm start`.
+
+@@@ issue
+key: deps-advisories
+title: Patch the mongodb and parse5 security advisories
+milestone: m2
+labels: type: bug | area: api | area: web | size: S
+implements: none
+decisions: none
+
+## Context
+
+CI's security audit (`pnpm audit --prod --audit-level=high`, DESIGN 10.2) started failing on every branch, `main` included, after two advisories were published: a critical one in the MongoDB Node.js driver (GHSA-qmhq-mh7j-xr7c, SRV validation can redirect database traffic, fixed in 7.8.0) and a high one in `parse5` (GHSA-wp8c-jm64-5g84, fixed in 8.1.1), which reaches the audit through `jsdom` 26. Until both are patched, no pull request can pass every CI gate.
+
+## Scope
+
+- Upgrade `mongodb` in `apps/api` to a 7.x release that has the fix (the Better Auth MongoDB adapter supports 7.x).
+- Upgrade `jsdom` in `apps/web` to a release that depends on a patched `parse5`.
+- Keep every existing test passing without changing what it checks.
+
+## Acceptance criteria
+
+- [ ] `pnpm audit --prod --audit-level=high` reports no vulnerabilities.
+- [ ] The API tests pass against the upgraded driver, including transactions and the database error translation.
+- [ ] The web unit tests pass on the upgraded `jsdom`.
+
+## Out of scope
+
+- Other dependency updates; Dependabot proposes those separately.

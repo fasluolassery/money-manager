@@ -77,5 +77,6 @@
   "commit-msg-hook": 98,
   "deploy-railway": 115,
   "agents-signoff-note": 117,
-  "dev-env-file": 118
+  "dev-env-file": 118,
+  "deps-advisories": 132
 }
