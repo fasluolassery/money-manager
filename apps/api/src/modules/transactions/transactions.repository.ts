@@ -15,6 +15,11 @@ import {
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
 import {
+  insertBillPayment,
+  type NewBillPayment,
+  removeBillPayment,
+} from "./bill-payments.repository.js";
+import {
   earliestTransactionDate,
   type FigureScope,
   spentByCategory,
@@ -262,6 +267,10 @@ export function createTransactionsRepository({ db }: { db: Db }) {
         { session },
       );
     },
+    insertBillPayment: (payment: NewBillPayment, session: DbSession) =>
+      insertBillPayment(transactions, payment, session),
+    removeBillPayment: (owned: { userId: string; id: Id }, session: DbSession) =>
+      removeBillPayment(transactions, owned, session),
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
     findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),

@@ -694,11 +694,11 @@ Editing or deleting a bill or lending transaction directly returns `422 RULE_VIO
 | GET    | `/bills/:id`          | one bill with its cycle history                    |
 | PATCH  | `/bills/:id`          | edit                                               |
 | DELETE | `/bills/:id`          | delete; past transactions become manual            |
-| POST   | `/bills/:id/pay`      | pay the current cycle; body `{ amount }`           |
+| POST   | `/bills/:id/pay`      | pay the current cycle; body `{ version, amount }`  |
 | POST   | `/bills/:id/skip`     | skip the current cycle                             |
 | POST   | `/bills/:id/undo`     | undo the most recent cycle                         |
 | POST   | `/bills/:id/pause`    | pause                                              |
-| POST   | `/bills/:id/resume`   | resume; body `{ nextDueDate }`                     |
+| POST   | `/bills/:id/resume`   | resume; body `{ version, nextDueDate }`            |
 
 **Lending**
 

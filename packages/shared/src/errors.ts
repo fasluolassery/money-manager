@@ -56,6 +56,9 @@ export const RULE_MESSAGES = {
   moveTargetRequired: "This category has transactions. Choose a category to move them to.",
   moveTargetSame: "Choose a different category to move the transactions to.",
   moveTargetType: "Choose a category of the same type to move the transactions to.",
+  billPaused: "This bill is paused. Resume it first.",
+  billNotPaused: "This bill isn't paused.",
+  billNothingToUndo: "This bill has no paid or skipped cycle to undo.",
 } as const;
 
 /** Messages for `409 CONFLICT` on a unique name (DESIGN 9.6). */

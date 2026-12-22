@@ -28,7 +28,8 @@ export type TransactionDocument = {
   date: string;
   payee: string | null;
   note: string | null;
-  source: { kind: TransactionSourceKind };
+  /** Where it came from; a bill payment also names its cycle (DESIGN 5.3). */
+  source: { kind: TransactionSourceKind; billCycleId?: ObjectId };
   deletedAt: Date | null;
   idempotencyKey: string | null;
   createdAt: Date;
@@ -66,7 +67,10 @@ const transactionsValidator = {
     source: {
       bsonType: "object",
       required: ["kind"],
-      properties: { kind: { enum: [...TRANSACTION_SOURCE_KINDS] } },
+      properties: {
+        kind: { enum: [...TRANSACTION_SOURCE_KINDS] },
+        billCycleId: { bsonType: "objectId" },
+      },
     },
     deletedAt: { bsonType: ["date", "null"] },
     ...RECORD_PROPERTIES,

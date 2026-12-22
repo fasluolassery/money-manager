@@ -3,6 +3,7 @@ import { type Collection, type Db, type Filter, ObjectId, type WithId } from "mo
 import { duplicateKeyIndexName, isDuplicateKeyError } from "../../db/errors.js";
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
+import { StaleRecordError } from "../../errors.js";
 import {
   BILL_CYCLES_COLLECTION,
   BILLS_COLLECTION,
@@ -10,7 +11,7 @@ import {
   type BillCycleDocument,
   type BillDocument,
 } from "./bills.collection.js";
-import type { Bill, BillChanges, BillCycle, NewBill } from "./bills.domain.js";
+import type { Bill, BillChanges, BillCycle, NewBill, NewBillCycle } from "./bills.domain.js";
 
 export type BillsRepository = ReturnType<typeof createBillsRepository>;
 type Bills = Collection<BillDocument>;
@@ -44,8 +45,12 @@ function toCycle(document: WithId<BillCycleDocument>): BillCycle {
   };
 }
 
-async function findOne(bills: Bills, filter: Filter<BillDocument>): Promise<Bill | null> {
-  const document = await bills.findOne(filter);
+async function findOne(
+  bills: Bills,
+  filter: Filter<BillDocument>,
+  session?: DbSession,
+): Promise<Bill | null> {
+  const document = await bills.findOne(filter, { session });
   return document === null ? null : toBill(document);
 }
 
@@ -70,6 +75,29 @@ async function insertBill(bills: Bills, bill: NewBill): Promise<{ bill: Bill; cr
   }
 }
 
+/**
+ * Saves a closed cycle. The unique `{ billId, dueDate }` index refuses a second close of the same
+ * cycle, such as paying it from two devices at once, so the whole action rolls back with `409`
+ * (DESIGN 4.7, 5.4).
+ */
+async function insertCycle(cycles: Cycles, cycle: NewBillCycle, session: DbSession) {
+  const { id, billId, transactionId, ...rest } = cycle;
+  try {
+    await cycles.insertOne(
+      {
+        ...rest,
+        _id: new ObjectId(id),
+        billId: new ObjectId(billId),
+        transactionId: transactionId === null ? null : new ObjectId(transactionId),
+      },
+      { session },
+    );
+  } catch (error) {
+    if (isDuplicateKeyError(error)) throw new StaleRecordError();
+    throw error;
+  }
+}
+
 function toDocumentChanges(changes: BillChanges): Partial<BillDocument> {
   const { categoryId, ...rest } = changes;
   return categoryId === undefined ? rest : { ...rest, categoryId: new ObjectId(categoryId) };
@@ -85,19 +113,21 @@ export function createBillsRepository({ db }: { db: Db }) {
   const at = (owned: Owned, version: number) => ({ ...owned, version });
 
   return {
-    findById: (userId: string, id: Id) => findOne(bills, { _id: new ObjectId(id), userId }),
+    findById: (userId: string, id: Id, session?: DbSession) =>
+      findOne(bills, { _id: new ObjectId(id), userId }, session),
     findByIdempotencyKey: (userId: string, key: string) =>
       findOne(bills, { userId, idempotencyKey: key }),
     /** Every bill of the user, next due first (DESIGN 5.4). */
     listByUser: async (userId: string) =>
       (await bills.find({ userId }).sort({ nextDueDate: 1, _id: 1 }).toArray()).map(toBill),
     insertBill: (bill: NewBill) => insertBill(bills, bill),
-    updateBill: async (bill: Owned, version: number, changes: BillChanges) =>
+    updateBill: async (bill: Owned, version: number, changes: BillChanges, session?: DbSession) =>
       toBill(
         (await updateOwnedVersioned(
           db.collection(BILLS_COLLECTION),
           at(bill, version),
           toDocumentChanges(changes),
+          { session },
         )) as WithId<BillDocument>,
       ),
     deleteBill: (bill: Owned, version: number, session?: DbSession) =>
@@ -110,6 +140,19 @@ export function createBillsRepository({ db }: { db: Db }) {
           .sort({ dueDate: -1 })
           .toArray()
       ).map(toCycle),
+    /** A fresh id for a cycle, so its payment can name it before it's saved (DESIGN 5.3). */
+    newCycleId: () => new ObjectId().toHexString() as Id,
+    insertCycle: (cycle: NewBillCycle, session: DbSession) => insertCycle(cycles, cycle, session),
+    /** The cycle with the latest due date, the only one that can be undone (FR-7.19). */
+    latestCycle: async (userId: string, billId: Id, session: DbSession) => {
+      const document = await cycles.findOne(
+        { userId, billId: new ObjectId(billId) },
+        { sort: { dueDate: -1 }, session },
+      );
+      return document === null ? null : toCycle(document);
+    },
+    deleteCycle: (cycle: Owned, session: DbSession) =>
+      cycles.deleteOne({ _id: new ObjectId(cycle.id), userId: cycle.userId }, { session }),
     deleteCycles: (userId: string, billId: Id, session?: DbSession) =>
       cycles.deleteMany({ userId, billId: new ObjectId(billId) }, { session }),
     /** Whether any bill uses the category (FR-5.8). */

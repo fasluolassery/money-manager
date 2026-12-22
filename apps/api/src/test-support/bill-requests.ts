@@ -15,5 +15,8 @@ export function billRequests(app: Application, appUrl: string) {
       write("patch", `${base}/${id}`, cookie, body),
     remove: (cookie: string, id: string, body: object) =>
       write("delete", `${base}/${id}`, cookie, body),
+    /** `POST /bills/:id/{pay,skip,undo,pause,resume}` (DESIGN 6.5). */
+    act: (cookie: string, id: string, action: string, body: object) =>
+      write("post", `${base}/${id}/${action}`, cookie, body),
   };
 }
