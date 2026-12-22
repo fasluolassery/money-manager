@@ -17,6 +17,9 @@ export const queryKeys = {
     all: () => ["reports"] as const,
     summary: (month: string, includeLending: boolean) =>
       ["reports", "summary", month, includeLending] as const,
+    trend: (includeLending: boolean) => ["reports", "trend", includeLending] as const,
+    comparison: (month: string, includeLending: boolean) =>
+      ["reports", "comparison", month, includeLending] as const,
   },
   categories: {
     all: () => ["categories"] as const,

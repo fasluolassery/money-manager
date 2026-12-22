@@ -1,6 +1,137 @@
+import type { ReportsSummaryResponse } from "@money-manager/shared";
+import { lazy, Suspense, useEffect, useId } from "react";
+import { EmptyState } from "@/components/EmptyState.js";
+import { ErrorState } from "@/components/ErrorState.js";
+import { Card } from "@/components/ui/card.js";
+import { Skeleton } from "@/components/ui/skeleton.js";
+import { Switch } from "@/components/ui/switch.js";
+import {
+  useReportsComparison,
+  useReportsSummary,
+  useReportsTrend,
+} from "@/features/reports/api.js";
+import { CategoryBreakdown } from "@/features/reports/components/CategoryBreakdown.js";
+import { MonthPicker, monthLabel } from "@/features/reports/components/MonthPicker.js";
+import { SummaryTotals } from "@/features/reports/components/SummaryTotals.js";
+import { useReportParams } from "@/features/reports/use-report-params.js";
+import { ApiError } from "@/lib/api-client.js";
+import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
+// Recharts loads with the charts, after the numbers (DESIGN 8.10).
+const SpendingPie = lazy(async () => ({
+  default: (await import("@/features/reports/components/SpendingPie.js")).SpendingPie,
+}));
+const TrendBars = lazy(async () => ({
+  default: (await import("@/features/reports/components/TrendBars.js")).TrendBars,
+}));
+
+const chartFallback = <Skeleton className="h-48 w-full" aria-label="Loading chart" />;
+
+function LendingToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor={id} className="text-label text-text">
+        Lending
+      </label>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+function MonthSections({ summary }: { summary: ReportsSummaryResponse }) {
+  const { month, includeLending } = useReportParams();
+  const comparison = useReportsComparison(month, includeLending);
+  const spentNothing = summary.categories.length === 0;
+  return (
+    <>
+      <SummaryTotals summary={summary} />
+      {spentNothing ? (
+        <EmptyState message={`No spending in ${monthLabel(month)}.`} />
+      ) : (
+        <>
+          <Card className="p-4 md:p-5">
+            <Suspense fallback={chartFallback}>
+              <SpendingPie categories={summary.categories} />
+            </Suspense>
+          </Card>
+          <CategoryBreakdown summary={summary} comparison={comparison.data} />
+        </>
+      )}
+    </>
+  );
+}
+
+function TrendSection() {
+  const { includeLending } = useReportParams();
+  const trend = useReportsTrend(includeLending);
+  const months = trend.data?.months ?? [];
+  if (months.length > 0 && months.every((m) => m.spent === 0)) return null;
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="trend">
+      <h2 id="trend" className="text-heading text-text">
+        Last 6 months
+      </h2>
+      <Card className="p-4 md:p-5">
+        {trend.data ? (
+          <Suspense fallback={chartFallback}>
+            <TrendBars months={months} />
+          </Suspense>
+        ) : (
+          chartFallback
+        )}
+      </Card>
+    </section>
+  );
+}
+
+/** Reports (UI.md 3.4): where the money went, by month (Spec Rules 5, 8 and 12). */
 export default function ReportsPage() {
   usePageTitle("Reports");
-  return <div>Reports</div>;
+  const { month, thisMonth, includeLending, setMonth, setIncludeLending } = useReportParams();
+  const summary = useReportsSummary(month, includeLending);
+  const showSkeleton = useDelayedLoading(summary.isPending);
+  const outOfRange = summary.error instanceof ApiError && summary.error.code === "VALIDATION_ERROR";
+
+  // A month the picker can't show (an old link, say) falls back to this month (FR-5.13).
+  useEffect(() => {
+    if (outOfRange && month !== thisMonth) setMonth(thisMonth);
+  }, [outOfRange, month, thisMonth, setMonth]);
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-title text-text">Reports</h1>
+        {summary.data && (
+          <MonthPicker
+            month={month}
+            firstMonth={summary.data.firstMonth}
+            lastMonth={summary.data.lastMonth}
+            onChange={setMonth}
+          />
+        )}
+      </div>
+      <div className="flex justify-end">
+        <LendingToggle checked={includeLending} onChange={setIncludeLending} />
+      </div>
+      {summary.data ? (
+        <MonthSections summary={summary.data} />
+      ) : summary.isPending ? (
+        showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />
+      ) : (
+        <ErrorState
+          requestId={summary.error instanceof ApiError ? summary.error.requestId : undefined}
+          onRetry={() => void summary.refetch()}
+        />
+      )}
+      <TrendSection />
+    </div>
+  );
 }

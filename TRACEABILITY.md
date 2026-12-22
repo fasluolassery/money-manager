@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 96 |
+| With at least one test | 98 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -53,12 +53,12 @@
 | FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.9 | Must | all views work on calendar months (Rule 14). | #30 | reports | apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-5.10 | Must | Transaction list: filter by date range and category, search by note or payee. | #29 | transactions | not yet |
-| FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts |
-| FR-5.12 | Must | Spent, income and left over: the chosen month's totals, as defined in Rule 9, Counting money. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts |
-| FR-5.13 | Must | Which months: Reports can show any month from the earliest month with data (the month of my first transacti… | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
-| FR-5.14 | Must | Pie chart of spending by category for the chosen month. | #31, #32 | reports | not yet |
-| FR-5.15 | Must | Bar chart of total spending per month for the last 6 months. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
-| FR-5.16 | Must | Month comparison: spending per category, chosen month against the month before, over the same date range. I… | #30, #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
+| FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
+| FR-5.12 | Must | Spent, income and left over: the chosen month's totals, as defined in Rule 9, Counting money. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
+| FR-5.13 | Must | Which months: Reports can show any month from the earliest month with data (the month of my first transacti… | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
+| FR-5.14 | Must | Pie chart of spending by category for the chosen month. | #31, #32 | reports | apps/web/src/features/reports/chart-data.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
+| FR-5.15 | Must | Bar chart of total spending per month for the last 6 months. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/features/reports/chart-data.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
+| FR-5.16 | Must | Month comparison: spending per category, chosen month against the month before, over the same date range. I… | #30, #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx<br>packages/shared/src/dates.test.ts |
 | FR-6.1 | Must | A goal has: | #48, #49 | goals | not yet |
 | FR-6.2 | Must | I add money to a goal manually (e.g. "added ₹2,000 today"). Each contribution has an amount and a date, wit… | #48 | goals | not yet |
 | FR-6.3 | Must | Contributions are tracked only inside the goal. They do not create transactions and do not appear in spendi… | #48 | goals | not yet |
@@ -104,7 +104,7 @@
 | FR-8.12 | Must | The direction (lent or borrowed) can be changed only while the record has no repayments. | #42 | lending | not yet |
 | FR-8.13 | Must | Deleting a repayment removes its transaction. | #43 | lending | not yet |
 | FR-8.14 | Must | Deleting a record permanently deletes it, its repayments and all their transactions, after confirmation. | #42 | lending | not yet |
-| FR-8.15 | Must | In spending views: The monthly summary, spent, income and left over, charts and month comparison include Le… | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts |
+| FR-8.15 | Must | In spending views: The monthly summary, spent, income and left over, charts and month comparison include Le… | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-8.16 | Must | View: A single list of records, filterable by direction and by open or settled. A per-person summary is not… | #42, #44 | lending | not yet |
 | FR-9.1 | Must | Money is stored as an integer number of the smallest unit (paise), never as a floating-point number. ₹125.5… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.2 | Must | Amounts: every amount (transactions, bills, goal targets, contributions, lending records, repayments) follo… | #7 | packages/shared | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/me.test.ts |
@@ -127,7 +127,7 @@
 | FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts |
 | FR-9.20 | Must | Always excluded: trashed transactions and savings goal contributions. | #30, #31 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts |
 | FR-9.21 | Must | Transactions before the opening balance date count in day and month figures, but not in the balance. | #30 | reports | not yet |
-| FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/reports.figures.api.test.ts |
+| FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/web/src/pages/ReportsPage.test.tsx |
 | FR-9.23 | Must | Month comparison uses the same "spent" definition, over the date ranges in Rule 5. | #30 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
 | FR-9.24 | Must | Percentages (a category's share of spending) are rounded to whole numbers, so they may not add up to exactl… | #30 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>packages/shared/src/money.test.ts |
 | FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
@@ -153,7 +153,7 @@
 | FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | apps/api/src/modules/reports/home.api.test.ts<br>apps/web/src/lib/use-count-up.test.ts<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
-| FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | not yet |
+| FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | apps/web/src/pages/ReportsPage.test.tsx |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | not yet |
 | FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | apps/web/src/lib/theme.test.ts<br>apps/web/src/pages/SettingsPage.test.tsx |
 | FR-13.1 | Must | On first sign-in, my account is created with the default categories (Rule 5), the built-in Lending category… | #18 | users | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |
