@@ -49,9 +49,17 @@ async function userWithData(name: string) {
     date: "2026-11-20",
   });
   const transactions = transactionRequests(ctx.app, APP_URL);
-  const [first] = (await transactions.list(user.cookie)).body.data.items;
-  const trashed = await transactions.moveToTrash(user.cookie, first.id, { version: first.version });
-  expect([paid.status, repaid.status, trashed.status].every((status) => status < 300)).toBe(true);
+  const { items } = (await transactions.list(user.cookie)).body.data;
+  // Bill and lending transactions are removed through their bill or record, so trash a manual one.
+  const manual = items.find((t: { source: { kind: string } }) => t.source.kind === "manual");
+  const trashed = await transactions.moveToTrash(user.cookie, manual.id, {
+    version: manual.version,
+  });
+  expect({ paid: paid.status, repaid: repaid.status, trashed: trashed.status }).toEqual({
+    paid: 200,
+    repaid: 201,
+    trashed: 200,
+  });
   return user;
 }
 
