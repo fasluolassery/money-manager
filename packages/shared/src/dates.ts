@@ -99,6 +99,24 @@ export function monthBounds(month: Month): { first: CalendarDate; last: Calendar
   };
 }
 
+/** The month `delta` months after `month`; a negative `delta` goes back (Spec Rule 14). */
+export function addMonths(month: Month, delta: number): Month {
+  const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + delta;
+  const year = Math.floor(index / 12);
+  return `${String(year).padStart(4, "0")}-${padTwoDigits(index - year * 12 + 1)}` as Month;
+}
+
+/** The day of the month a date falls on, 1–31. */
+export function dayOfMonth(date: CalendarDate): number {
+  return Number(date.slice(8, 10));
+}
+
+/** A day of a month, or the month's last day if the month is shorter (Spec Rule 5). */
+export function dayInMonth(month: Month, day: number): CalendarDate {
+  const lastDay = dayOfMonth(monthBounds(month).last);
+  return `${month}-${padTwoDigits(Math.min(day, lastDay))}` as CalendarDate;
+}
+
 function splitDate(date: CalendarDate) {
   const [year = "", month = "", day = ""] = date.split("-");
   return { year, month, day };

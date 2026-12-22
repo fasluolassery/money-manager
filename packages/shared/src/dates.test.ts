@@ -1,7 +1,10 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  addMonths,
   type CalendarDate,
+  dayInMonth,
+  dayOfMonth,
   formatFormDate,
   formatListDate,
   fromLocalDate,
@@ -114,6 +117,35 @@ describe("months", () => {
         expect(isCalendarDate(last)).toBe(true);
       }),
     );
+  });
+});
+
+describe("month arithmetic", () => {
+  it("[FR-5.9] steps across year ends in both directions", () => {
+    expect(addMonths(month("2026-11"), 1)).toBe("2026-12");
+    expect(addMonths(month("2026-12"), 1)).toBe("2027-01");
+    expect(addMonths(month("2027-01"), -1)).toBe("2026-12");
+    expect(addMonths(month("2026-11"), -23)).toBe("2024-12");
+    expect(addMonths(month("2026-11"), 0)).toBe("2026-11");
+  });
+
+  it("[FR-5.9] adding then taking away the same number of months is a no-op", () => {
+    fc.assert(
+      fc.property(anyDate, fc.integer({ min: -240, max: 240 }), (d, delta) => {
+        const start = monthOf(d);
+        const moved = addMonths(start, delta);
+        expect(isMonth(moved)).toBe(true);
+        expect(addMonths(moved, -delta)).toBe(start);
+      }),
+    );
+  });
+
+  it("[FR-5.16] keeps a day that fits and stops at the last day of a shorter month", () => {
+    expect(dayOfMonth(date("2026-11-10"))).toBe(10);
+    expect(dayInMonth(month("2026-10"), 10)).toBe("2026-10-10");
+    expect(dayInMonth(month("2026-02"), 31)).toBe("2026-02-28");
+    expect(dayInMonth(month("2028-02"), 30)).toBe("2028-02-29");
+    expect(dayInMonth(month("2026-04"), 31)).toBe("2026-04-30");
   });
 });
 
