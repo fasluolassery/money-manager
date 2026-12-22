@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   addMonths,
   type CalendarDate,
   dayInMonth,
@@ -186,5 +187,24 @@ describe("month names", () => {
   it("[FR-14.5] names a calendar month in full, for headings", () => {
     expect(formatMonthName(month("2026-11"))).toBe("November");
     expect(formatMonthName(month("2027-01"))).toBe("January");
+  });
+});
+
+describe("addDays", () => {
+  it("[FR-7.8] moves across month and year ends and leap days", () => {
+    expect(addDays(date("2026-11-10"), -3)).toBe("2026-11-07");
+    expect(addDays(date("2026-03-02"), -3)).toBe("2026-02-27");
+    expect(addDays(date("2028-03-01"), -1)).toBe("2028-02-29");
+    expect(addDays(date("2026-12-30"), 3)).toBe("2027-01-02");
+  });
+
+  it("[FR-7.8] adding then taking away the same days is a no-op", () => {
+    fc.assert(
+      fc.property(anyDate, fc.integer({ min: -400, max: 400 }), (d, days) => {
+        const moved = addDays(d, days);
+        expect(isCalendarDate(moved)).toBe(true);
+        expect(addDays(moved, -days)).toBe(d);
+      }),
+    );
   });
 });
