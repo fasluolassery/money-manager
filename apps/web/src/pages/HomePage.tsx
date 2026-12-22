@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton.js";
 import { useHome } from "@/features/home/api.js";
 import { BillsDueCard } from "@/features/home/components/BillsDueCard.js";
 import { HomeSummaryCard } from "@/features/home/components/HomeSummaryCard.js";
+import { OverdueLendingCard } from "@/features/home/components/OverdueLendingCard.js";
 import { RecentCard } from "@/features/home/components/RecentCard.js";
 import { TopCategoriesCard } from "@/features/home/components/TopCategoriesCard.js";
 import { useMe } from "@/features/users/api.js";
@@ -49,6 +50,7 @@ export default function HomePage() {
       <TopCategoriesCard categories={home.topCategories} />
       <RecentCard transactions={home.recent} today={today} />
       <BillsDueCard bills={home.billsDue} today={today} />
+      <OverdueLendingCard records={home.overdueLending} today={today} />
     </div>
   );
 }

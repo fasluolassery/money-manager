@@ -145,6 +145,14 @@ export function createLendingRepository({ db }: { db: Db }) {
     findByIdempotencyKey: (userId: string, key: string) =>
       findOne(records, { userId, idempotencyKey: key }),
     list: (userId: string, filter: LendingFilter) => listRecords(records, userId, filter),
+    /** Records not settled whose due date is before `today`, longest overdue first (FR-8.7). */
+    listOverdue: async (userId: string, today: CalendarDate) =>
+      (
+        await records
+          .find({ userId, settledAt: null, dueDate: { $ne: null, $lt: today } })
+          .sort({ dueDate: 1, _id: 1 })
+          .toArray()
+      ).map(toRecord),
     findPeople: (userId: string, prefix: string) => findPeople(records, userId, prefix),
     insertRecord: (record: NewLendingRecord, session: DbSession) =>
       insertRecord(records, record, session),
