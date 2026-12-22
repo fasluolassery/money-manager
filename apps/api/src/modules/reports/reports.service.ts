@@ -1,6 +1,7 @@
 import {
   type CalendarDate,
   type CategoryId,
+  HOME_LIMITS,
   type HomeResponse,
   monthBounds,
   monthOf,
@@ -16,6 +17,7 @@ import {
 import type { Clock } from "../../clock.js";
 import { NotFoundError, ValidationError } from "../../errors.js";
 import type { CategoriesRepository } from "../categories/categories.repository.js";
+import { toTransactionResponse } from "../transactions/transactions.domain.js";
 import type { TransactionsRepository } from "../transactions/transactions.repository.js";
 import type { UsersRepository } from "../users/users.repository.js";
 import {
@@ -64,14 +66,33 @@ async function labelled<T extends { categoryId: string }>(
   });
 }
 
-/** Home's figures; for now the overall balance (FR-9.13). */
+/**
+ * Home (Spec Rule 12): the balance, and this month's spent, income, top 3 categories and 5 newest
+ * transactions in the user's timezone. Home always includes Lending (FR-9.22), and its totals are
+ * the Reports summary's for the current month.
+ */
 async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeResponse> {
+  const { transactionsRepository } = deps;
   const profile = await loadProfile(deps, userId);
-  const totals = await deps.transactionsRepository.balanceTotals(
-    userId,
-    profile.openingBalanceDate,
-  );
-  return { balance: balanceFromTotals(profile.openingBalance, totals) };
+  const month = monthOf(profile.today);
+  const { first, last } = monthBounds(month);
+  const scope = { userId, from: first, to: last, includeLending: true };
+  const [balanceTotals, totals, byCategory, recent] = await Promise.all([
+    transactionsRepository.balanceTotals(userId, profile.openingBalanceDate),
+    transactionsRepository.totalsIn(scope),
+    transactionsRepository.spentByCategory(scope),
+    transactionsRepository.listPage(userId, { limit: HOME_LIMITS.recent }),
+  ]);
+  const top = spendingByCategory(byCategory).slice(0, HOME_LIMITS.topCategories);
+  const { spent, income } = monthTotals(totals);
+  return {
+    balance: balanceFromTotals(profile.openingBalance, balanceTotals),
+    month,
+    spent,
+    income,
+    topCategories: await labelled(deps, userId, top),
+    recent: recent.items.map(toTransactionResponse),
+  };
 }
 
 /** A month's spent, income, left over and categories; a month off the picker → 400 (FR-5.13). */
