@@ -636,6 +636,50 @@
         }
       }
     },
+    "/api/v1/transactions/payees": {
+      "get": {
+        "summary": "Up to 10 distinct payees used before that start with q (ignoring case), most recently used first",
+        "operationId": "getv1_transactions_payees",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "payees": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": ["payees"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "q missing or too long (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      }
+    },
     "/api/v1/transactions/{id}": {
       "get": {
         "summary": "One transaction",

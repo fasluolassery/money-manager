@@ -14,6 +14,8 @@ export function transactionRequests(app: Application, appUrl: string) {
     get: (cookie: string, id: string) => request(app).get(`${base}/${id}`).set("Cookie", cookie),
     update: (cookie: string, id: string, body: object) =>
       request(app).patch(`${base}/${id}`).set("Cookie", cookie).set("Origin", origin).send(body),
+    payees: (cookie: string, query: Record<string, string>) =>
+      request(app).get(`${base}/payees`).query(query).set("Cookie", cookie),
     trash: (cookie: string, query: Record<string, string> = {}) =>
       request(app).get(`${base}/trash`).query(query).set("Cookie", cookie),
     moveToTrash: (cookie: string, id: string, body: object) =>

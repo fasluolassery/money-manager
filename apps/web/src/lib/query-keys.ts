@@ -8,6 +8,7 @@ export const queryKeys = {
   me: () => ["me"] as const,
   home: () => ["home"] as const,
   payees: () => ["payees"] as const,
+  payeeSearch: (q: string) => ["payees", q] as const,
   transactions: {
     all: () => ["transactions"] as const,
     list: (filters: unknown) => ["transactions", "list", filters] as const,
