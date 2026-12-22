@@ -11,6 +11,11 @@ import { BottomNav } from "./BottomNav.js";
 import { Sidebar } from "./Sidebar.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: vi.fn() }));
+// The real drawer preloads the form with a dynamic import that can finish after a test ends.
+vi.mock("./AddTransactionDrawer.js", () => ({
+  AddTransactionDrawer: () => null,
+  preloadAddTransactionForm: () => undefined,
+}));
 
 afterEach(() => {
   vi.restoreAllMocks();
