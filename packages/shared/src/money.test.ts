@@ -10,6 +10,7 @@ import {
   type Paise,
   parseRupees,
   parseSignedRupees,
+  sharePercent,
   subtractPaise,
   sumPaise,
 } from "./money.js";
@@ -191,6 +192,36 @@ describe("sumPaise and subtractPaise", () => {
         expect(Number.isInteger(total)).toBe(true);
         expect(subtractPaise(total, total)).toBe(0);
       }),
+    );
+  });
+});
+
+describe("sharePercent", () => {
+  it("[FR-9.24] rounds a share of spending to a whole percent", () => {
+    expect(sharePercent(paise(620_000), paise(1_845_000))).toBe(34);
+    expect(sharePercent(paise(1), paise(3))).toBe(33);
+    expect(sharePercent(paise(2), paise(3))).toBe(67);
+    expect(sharePercent(paise(1), paise(8))).toBe(13);
+    expect(sharePercent(paise(500), paise(500))).toBe(100);
+  });
+
+  it("[FR-9.24] is 0 when there is nothing to share", () => {
+    expect(sharePercent(paise(0), paise(0))).toBe(0);
+  });
+
+  it("[FR-9.24] stays between 0 and 100 for a part of the total", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: MAX_AMOUNT_PAISE }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (total, fraction) => {
+          const part = Math.floor(total * fraction);
+          const share = sharePercent(paise(part), paise(total));
+          expect(Number.isInteger(share)).toBe(true);
+          expect(share).toBeGreaterThanOrEqual(0);
+          expect(share).toBeLessThanOrEqual(100);
+        },
+      ),
     );
   });
 });

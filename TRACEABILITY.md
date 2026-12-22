@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 73 |
+| With at least one test | 81 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -51,14 +51,14 @@
 | FR-5.6 | Must | Category names are unique per user, ignoring upper/lower case. | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
 | FR-5.7 | Must | A category's type cannot be changed once it has transactions. | #22 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
 | FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |
-| FR-5.9 | Must | all views work on calendar months (Rule 14). | #30 | reports | not yet |
+| FR-5.9 | Must | all views work on calendar months (Rule 14). | #30 | reports | apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-5.10 | Must | Transaction list: filter by date range and category, search by note or payee. | #29 | transactions | not yet |
-| FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | not yet |
-| FR-5.12 | Must | Spent, income and left over: the chosen month's totals, as defined in Rule 9, Counting money. | #31, #32 | reports | not yet |
+| FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.test.ts |
+| FR-5.12 | Must | Spent, income and left over: the chosen month's totals, as defined in Rule 9, Counting money. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.test.ts |
 | FR-5.13 | Must | Which months: Reports can show any month from the earliest month with data (the month of my first transacti… | #31, #32 | reports | not yet |
 | FR-5.14 | Must | Pie chart of spending by category for the chosen month. | #31, #32 | reports | not yet |
-| FR-5.15 | Must | Bar chart of total spending per month for the last 6 months. | #31, #32 | reports | not yet |
-| FR-5.16 | Must | Month comparison: spending per category, chosen month against the month before, over the same date range. I… | #30, #31, #32 | reports | not yet |
+| FR-5.15 | Must | Bar chart of total spending per month for the last 6 months. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
+| FR-5.16 | Must | Month comparison: spending per category, chosen month against the month before, over the same date range. I… | #30, #31, #32 | reports | apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-6.1 | Must | A goal has: | #48, #49 | goals | not yet |
 | FR-6.2 | Must | I add money to a goal manually (e.g. "added ₹2,000 today"). Each contribution has an amount and a date, wit… | #48 | goals | not yet |
 | FR-6.3 | Must | Contributions are tracked only inside the goal. They do not create transactions and do not appear in spendi… | #48 | goals | not yet |
@@ -124,12 +124,12 @@
 | FR-9.16 | Must | The balance can be negative. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx<br>packages/shared/src/money.test.ts |
 | FR-9.17 | Must | Trashed transactions do not count. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
 | FR-9.18 | Must | Savings goal contributions do not change the balance (Rule 6), so the balance includes money set aside for … | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts |
-| FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | not yet |
+| FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | apps/api/src/modules/reports/reports.figures.test.ts |
 | FR-9.20 | Must | Always excluded: trashed transactions and savings goal contributions. | #30, #31 | reports | not yet |
 | FR-9.21 | Must | Transactions before the opening balance date count in day and month figures, but not in the balance. | #30 | reports | not yet |
 | FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | not yet |
-| FR-9.23 | Must | Month comparison uses the same "spent" definition, over the date ranges in Rule 5. | #30 | reports | not yet |
-| FR-9.24 | Must | Percentages (a category's share of spending) are rounded to whole numbers, so they may not add up to exactl… | #30 | reports | not yet |
+| FR-9.23 | Must | Month comparison uses the same "spent" definition, over the date ranges in Rule 5. | #30 | reports | apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
+| FR-9.24 | Must | Percentages (a category's share of spending) are rounded to whole numbers, so they may not add up to exactl… | #30 | reports | apps/api/src/modules/reports/reports.figures.test.ts<br>packages/shared/src/money.test.ts |
 | FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.26 | Must | From the Trash, I can restore a transaction or delete it permanently. | #21 | transactions | apps/api/src/db/cursor.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.27 | Must | Transactions in the Trash for more than 30 days are deleted permanently. | #21 | transactions | apps/api/src/modules/transactions/transactions.collection.api.test.ts |
