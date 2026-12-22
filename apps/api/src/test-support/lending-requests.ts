@@ -18,5 +18,11 @@ export function lendingRequests(app: Application, appUrl: string) {
       write("patch", `${base}/${id}`, cookie, body),
     remove: (cookie: string, id: string, body: object) =>
       write("delete", `${base}/${id}`, cookie, body),
+    repay: (cookie: string, id: string, body: object) =>
+      write("post", `${base}/${id}/repayments`, cookie, body),
+    editRepayment: (cookie: string, path: { id: string; repaymentId: string }, body: object) =>
+      write("patch", `${base}/${path.id}/repayments/${path.repaymentId}`, cookie, body),
+    deleteRepayment: (cookie: string, path: { id: string; repaymentId: string }, body: object) =>
+      write("delete", `${base}/${path.id}/repayments/${path.repaymentId}`, cookie, body),
   };
 }

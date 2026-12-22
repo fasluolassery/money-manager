@@ -1,5 +1,6 @@
 import {
   createLendingBodySchema,
+  createRepaymentBodySchema,
   deletedLendingResponseSchema,
   lendingListQuerySchema,
   lendingListResponseSchema,
@@ -8,7 +9,9 @@ import {
   lendingPeopleResponseSchema,
   lendingResponseSchema,
   lendingVersionBodySchema,
+  repaymentParamsSchema,
   updateLendingBodySchema,
+  updateRepaymentBodySchema,
 } from "@money-manager/shared";
 import { type Request, Router } from "express";
 import type { AppCradle } from "../../container.js";
@@ -86,6 +89,47 @@ registerRoute({
   additionalResponses: { 404: notFound, 409: stale },
 });
 
+const repaymentAnswers = {
+  400: { description: "Invalid amount or a future date (VALIDATION_ERROR)" },
+  404: { description: "No such record or repayment for this user (NOT_FOUND)" },
+  409: stale,
+  422: { description: "More than the amount remaining (RULE_VIOLATION)" },
+};
+
+registerRoute({
+  method: "POST",
+  path: "/api/v1/lending/{id}/repayments",
+  summary:
+    "Add a repayment and its transaction; repaying the rest settles the record; a retry with the same idempotencyKey returns the record with 200",
+  auth: true,
+  requestSchema: createRepaymentBodySchema,
+  responseSchema: lendingResponseSchema,
+  additionalResponses: {
+    201: { description: "Added; the body is the record" },
+    ...repaymentAnswers,
+  },
+});
+
+registerRoute({
+  method: "PATCH",
+  path: "/api/v1/lending/{id}/repayments/{repaymentId}",
+  summary: "Edit a repayment and its transaction; settled follows the new amount",
+  auth: true,
+  requestSchema: updateRepaymentBodySchema,
+  responseSchema: lendingResponseSchema,
+  additionalResponses: repaymentAnswers,
+});
+
+registerRoute({
+  method: "DELETE",
+  path: "/api/v1/lending/{id}/repayments/{repaymentId}",
+  summary: "Delete a repayment and its transaction; a settled record opens again",
+  auth: true,
+  requestSchema: lendingVersionBodySchema,
+  responseSchema: lendingResponseSchema,
+  additionalResponses: { 404: repaymentAnswers[404], 409: stale },
+});
+
 /** Lending HTTP routes under `/api/v1` (DESIGN 4.1, 6.5); `/lending/people` comes before `/:id`. */
 export function createLendingRoutes({ cradle }: { cradle: AppCradle }): Router {
   const router = Router();
@@ -125,6 +169,25 @@ export function createLendingRoutes({ cradle }: { cradle: AppCradle }): Router {
     const { version } = lendingVersionBodySchema.parse(req.body);
     const deleted = await lendingService.deleteRecord(userOf(req), idOf(req), version);
     respond(res, deletedLendingResponseSchema, deleted);
+  });
+
+  router.post("/lending/:id/repayments", async (req, res) => {
+    const body = createRepaymentBodySchema.parse(req.body);
+    const { record, created } = await lendingService.addRepayment(userOf(req), idOf(req), body);
+    respond(res, lendingResponseSchema, record, created ? 201 : 200);
+  });
+
+  router.patch("/lending/:id/repayments/:repaymentId", async (req, res) => {
+    const ids = repaymentParamsSchema.parse(req.params);
+    const body = updateRepaymentBodySchema.parse(req.body);
+    respond(res, lendingResponseSchema, await lendingService.editRepayment(userOf(req), ids, body));
+  });
+
+  router.delete("/lending/:id/repayments/:repaymentId", async (req, res) => {
+    const ids = repaymentParamsSchema.parse(req.params);
+    const { version } = lendingVersionBodySchema.parse(req.body);
+    const record = await lendingService.deleteRepayment(userOf(req), ids, version);
+    respond(res, lendingResponseSchema, record);
   });
 
   return router;

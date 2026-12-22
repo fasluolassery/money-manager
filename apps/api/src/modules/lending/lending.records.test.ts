@@ -30,7 +30,13 @@ const record: LendingRecord = {
   note: null,
   transactionId: id(2),
   repayments: [
-    { id: id(3), amount: 200_000 as Paise, date: date("2026-11-10"), transactionId: id(4) },
+    {
+      id: id(3),
+      amount: 200_000 as Paise,
+      date: date("2026-11-10"),
+      transactionId: id(4),
+      idempotencyKey: null,
+    },
   ],
   settledAt: null,
   version: 2,

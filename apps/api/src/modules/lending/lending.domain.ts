@@ -25,6 +25,8 @@ export type Repayment = {
   amount: Paise;
   date: CalendarDate;
   transactionId: Id;
+  /** The retry key it was added with, so a retried add returns it (DESIGN 6.4). */
+  idempotencyKey: string | null;
 };
 
 /** A lending record as the service works with it (DESIGN 5.3), FR-8.1. */
@@ -184,7 +186,10 @@ export function buildNewRecord(
 
 /** What an edit writes; the repository adds the version bump. */
 export type LendingChanges = Partial<
-  Pick<LendingRecord, "person" | "direction" | "amount" | "date" | "dueDate" | "note" | "settledAt">
+  Pick<
+    LendingRecord,
+    "person" | "direction" | "amount" | "date" | "dueDate" | "note" | "settledAt" | "repayments"
+  >
 > & { updatedAt: Date };
 
 /** The record as an edit leaves it, to check before saving (FR-8.11, FR-9.4). */
@@ -262,7 +267,12 @@ export function toLendingResponse(record: LendingRecord, today: CalendarDate): L
     remaining: remainingAmount(record),
     status: lendingStatus(record, today),
     settledAt: record.settledAt?.toISOString() ?? null,
-    repayments: record.repayments.map((r) => ({ ...r })),
+    repayments: record.repayments.map(({ id, amount, date, transactionId }) => ({
+      id,
+      amount,
+      date,
+      transactionId,
+    })),
     version: record.version,
   };
 }
