@@ -17,6 +17,7 @@ import { API_RATE_LIMIT_WINDOW_MS, createRateLimit } from "./middleware/rate-lim
 import { createLoadSession, createRequireAuth } from "./middleware/require-auth.js";
 import { createBillsRoutes } from "./modules/bills/bills.routes.js";
 import { createCategoriesRoutes } from "./modules/categories/categories.routes.js";
+import { createGoalsRoutes } from "./modules/goals/goals.routes.js";
 import { createLendingRoutes } from "./modules/lending/lending.routes.js";
 import { createReportsRoutes } from "./modules/reports/reports.routes.js";
 import { createTransactionsRoutes } from "./modules/transactions/transactions.routes.js";
@@ -155,6 +156,7 @@ function createApiV1Router(config: Config, container: AwilixContainer<AppCradle>
   router.use(createUsersRoutes(container));
   router.use(createBillsRoutes(container));
   router.use(createLendingRoutes(container));
+  router.use(createGoalsRoutes(container));
   router.use(createCategoriesRoutes(container));
   router.use(createTransactionsRoutes(container));
   router.use(createReportsRoutes(container));

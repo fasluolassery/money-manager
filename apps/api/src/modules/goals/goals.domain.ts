@@ -1,5 +1,6 @@
 import {
   type CalendarDate,
+  type GoalStatus,
   type Id,
   type Paise,
   progressPercent,
@@ -30,9 +31,6 @@ export type Goal = {
   completedAt: Date | null;
   version: number;
 };
-
-/** Where a goal stands today (FR-6.7). */
-export type GoalStatus = "active" | "overdue" | "completed";
 
 type Amounts = Pick<Goal, "targetAmount" | "contributions">;
 

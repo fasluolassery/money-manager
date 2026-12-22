@@ -29,7 +29,14 @@ const snapshot = async (userId: string) => {
     .find({ userId })
     .sort({ person: 1 })
     .toArray();
+  const goals = await ctx.db.db.collection("goals").find({ userId }).sort({ name: 1 }).toArray();
   return {
+    goals: goals.map((g) => [
+      g.name,
+      g.targetAmount,
+      g.contributions.length,
+      g.completedAt !== null,
+    ]),
     lending: lending.map((r) => [r.person, r.direction, r.amount, r.date, r.dueDate]),
     bills: bills.map((b) => [b.name, b.nextDueDate, nameOf.get(b.categoryId.toHexString())]),
     categories: categories.map((c) => c.name).sort(),
@@ -61,6 +68,11 @@ describe("seedDevData", () => {
     expect(first.categories).toHaveLength(11);
     expect(first.bills).toHaveLength(4);
     expect(first.lending).toHaveLength(3);
+    expect(first.goals).toEqual([
+      ["Emergency fund", 1_000_000, 2, true],
+      ["Goa trip", 2_000_000, 2, false],
+      ["New laptop", 8_000_000, 1, false],
+    ]);
     const me = await ctx.container.cradle.usersService.getMe(userId, user);
     expect(me).toMatchObject({ openingBalance: 2_500_000, openingBalanceDate: "2026-09-01" });
     expect(cookie).toBeTruthy();
