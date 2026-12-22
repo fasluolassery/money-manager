@@ -120,3 +120,12 @@ export function sumPaise(amounts: readonly Paise[]): Paise {
 export function subtractPaise(a: Paise, b: Paise): Paise {
   return (a - b) as Paise;
 }
+
+/**
+ * A part's share of a total as a whole percent, rounded to the nearest whole number; 0 when the
+ * total is not positive. Shares may not add up to exactly 100 (Spec Rule 9, FR-9.24).
+ */
+export function sharePercent(part: Paise, total: Paise): number {
+  if (total <= 0) return 0;
+  return Math.round((part * 100) / total);
+}
