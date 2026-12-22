@@ -372,6 +372,269 @@
         }
       }
     },
+    "/api/v1/reports/summary": {
+      "get": {
+        "summary": "A month's spent, income, left over and spending per category; ?month=YYYY-MM; includeLending=false leaves out Lending transactions (default true)",
+        "operationId": "getv1_reports_summary",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "month": {},
+                        "firstMonth": {},
+                        "lastMonth": {},
+                        "spent": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "income": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "leftOver": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "categoryId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "emoji": {
+                                "type": "string"
+                              },
+                              "spent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "share": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                              }
+                            },
+                            "required": ["categoryId", "name", "emoji", "spent", "share"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "month",
+                        "firstMonth",
+                        "lastMonth",
+                        "spent",
+                        "income",
+                        "leftOver",
+                        "categories"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Month missing, invalid or outside firstMonth–lastMonth (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/trend": {
+      "get": {
+        "summary": "Spending per month, oldest first, ending this month; ?months=1–12 (default 6); includeLending=false leaves out Lending transactions (default true)",
+        "operationId": "getv1_reports_trend",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "months": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "month": {},
+                              "spent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": ["month", "spent"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["months"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "months outside 1–12 (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      }
+    },
+    "/api/v1/reports/comparison": {
+      "get": {
+        "summary": "Per-category spending against the month before, same date range; ?month=YYYY-MM; includeLending=false leaves out Lending transactions (default true)",
+        "operationId": "getv1_reports_comparison",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "month": {},
+                        "current": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "YYYY-MM-DD"
+                            },
+                            "to": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "YYYY-MM-DD"
+                            }
+                          },
+                          "required": ["from", "to"],
+                          "additionalProperties": false
+                        },
+                        "previous": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "YYYY-MM-DD"
+                            },
+                            "to": {
+                              "type": "string",
+                              "format": "date",
+                              "description": "YYYY-MM-DD"
+                            }
+                          },
+                          "required": ["from", "to"],
+                          "additionalProperties": false
+                        },
+                        "categories": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "categoryId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "emoji": {
+                                "type": "string"
+                              },
+                              "spent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "previousSpent": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "change": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "categoryId",
+                              "name",
+                              "emoji",
+                              "spent",
+                              "previousSpent",
+                              "change"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["month", "current", "previous", "categories"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Month missing or invalid (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      }
+    },
     "/api/v1/transactions": {
       "get": {
         "summary": "The user's transactions, newest first, excluding the Trash; cursor-paginated",

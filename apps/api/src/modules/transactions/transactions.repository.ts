@@ -14,6 +14,13 @@ import {
 } from "../../db/errors.js";
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
+import {
+  earliestTransactionDate,
+  type FigureScope,
+  spentByCategory,
+  spentByMonth,
+  totalsIn,
+} from "./figures.repository.js";
 import { findPayees } from "./payees.repository.js";
 import {
   TRANSACTIONS_COLLECTION,
@@ -249,6 +256,10 @@ export function createTransactionsRepository({ db }: { db: Db }) {
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
     findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),
+    totalsIn: (scope: FigureScope) => totalsIn(transactions, scope),
+    spentByCategory: (scope: FigureScope) => spentByCategory(transactions, scope),
+    spentByMonth: (scope: FigureScope) => spentByMonth(transactions, scope),
+    earliestTransactionDate: (userId: string) => earliestTransactionDate(transactions, userId),
     balanceTotals: (userId: string, openingDate: CalendarDate) =>
       balanceTotals(transactions, userId, openingDate),
     deletePermanently: (transaction: Owned, version: number) =>

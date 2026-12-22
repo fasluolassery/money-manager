@@ -1,7 +1,12 @@
 import { addMonths, type CalendarDate, type Month, monthBounds } from "@money-manager/shared";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { comparisonRange, trendMonths } from "./reports.domain.js";
+import {
+  comparisonRange,
+  isMonthInRange,
+  reportMonthRange,
+  trendMonths,
+} from "./reports.domain.js";
 
 const date = (value: string) => value as CalendarDate;
 const month = (value: string) => value as Month;
@@ -108,5 +113,27 @@ describe("trendMonths", () => {
         expect(months.slice(1)).toEqual(months.slice(0, -1).map((m) => addMonths(m, 1)));
       }),
     );
+  });
+});
+
+describe("reportMonthRange", () => {
+  it("[FR-5.13] runs from the earlier of the first transaction and the opening date to now", () => {
+    const today = date("2026-11-24");
+    expect(reportMonthRange(date("2026-09-15"), date("2026-07-02"), today)).toEqual({
+      firstMonth: "2026-07",
+      lastMonth: "2026-11",
+    });
+    expect(reportMonthRange(date("2026-09-15"), date("2026-10-02"), today).firstMonth).toBe(
+      "2026-09",
+    );
+    expect(reportMonthRange(date("2026-11-01"), null, today).firstMonth).toBe("2026-11");
+  });
+
+  it("[FR-5.13] includes months inside the range and nothing outside it", () => {
+    const range = { firstMonth: month("2026-07"), lastMonth: month("2026-11") };
+    expect(isMonthInRange(month("2026-07"), range)).toBe(true);
+    expect(isMonthInRange(month("2026-11"), range)).toBe(true);
+    expect(isMonthInRange(month("2026-06"), range)).toBe(false);
+    expect(isMonthInRange(month("2026-12"), range)).toBe(false);
   });
 });

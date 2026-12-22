@@ -158,3 +158,29 @@ export function trendSpending(months: readonly Month[], rows: readonly MonthSpen
   const spent = new Map(rows.map((row) => [row.month, row.spent]));
   return months.map((month) => ({ month, spent: spent.get(month) ?? NOTHING }));
 }
+
+/** The months the Reports picker may show (FR-5.13, D-23). */
+export type MonthRange = { firstMonth: Month; lastMonth: Month };
+
+/**
+ * From the earliest month with data (the first transaction's or the opening balance date's,
+ * whichever is earlier) up to the current month (FR-5.13). Never starts after the current month.
+ */
+export function reportMonthRange(
+  openingDate: CalendarDate,
+  earliestTransaction: CalendarDate | null,
+  today: CalendarDate,
+): MonthRange {
+  const dates = [
+    openingDate,
+    today,
+    ...(earliestTransaction === null ? [] : [earliestTransaction]),
+  ];
+  const earliest = dates.reduce((a, b) => (b < a ? b : a));
+  return { firstMonth: monthOf(earliest), lastMonth: monthOf(today) };
+}
+
+/** Whether a month is one the picker may show (FR-5.13). */
+export function isMonthInRange(month: Month, range: MonthRange): boolean {
+  return month >= range.firstMonth && month <= range.lastMonth;
+}
