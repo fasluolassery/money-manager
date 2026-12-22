@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 80 |
+| With at least one test | 81 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -41,7 +41,7 @@
 | FR-4.10 | Must | Amount must be greater than 0, have at most 2 decimal places, and be at most ₹1,00,00,000 (one crore). | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.11 | Must | Date cannot be in the future. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts |
 | FR-4.12 | Must | Payee and note are at most 100 and 500 characters. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
-| FR-4.13 | Must | Payee autocomplete: The payee field suggests payees I've used before. | #26 | transactions | not yet |
+| FR-4.13 | Must | Payee autocomplete: The payee field suggests payees I've used before. | #26 | transactions | apps/api/src/db/regex.test.ts<br>apps/api/src/modules/transactions/payees.api.test.ts<br>apps/web/src/features/transactions/components/PayeeField.test.tsx<br>apps/web/src/lib/use-debounced-value.test.ts |
 | FR-4.14 | Must | Failed saves: If saving fails (e.g. the network drops), the form keeps everything I typed, shows an error a… | #20, #24 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/web/src/features/transactions/components/AddTransactionForm.test.tsx<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-5.1 | Must | Transactions: add, edit and delete income and expenses (see Rule 4). | #20, #25 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts |
 | FR-5.2 | Must | Every category is either an expense or an income category (except the built-in Lending category, see Rule 8). | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |

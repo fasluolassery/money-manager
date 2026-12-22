@@ -1,12 +1,20 @@
 import type {
   CreateTransactionBody,
+  PayeeSuggestionsResponse,
   TransactionListResponse,
   TransactionResponse,
   TrashedTransactionResponse,
 } from "@money-manager/shared";
-import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
+import { useDebouncedValue } from "@/lib/use-debounced-value.js";
 
 /** How many recent transactions decide the category order in the Add sheet (FR-4.8). */
 export const RECENT_FOR_ORDER = 100;
@@ -17,6 +25,25 @@ export function useRecentTransactions() {
     queryKey: queryKeys.transactions.list({ limit: RECENT_FOR_ORDER }),
     queryFn: () => apiRequest<TransactionListResponse>(`/transactions?limit=${RECENT_FOR_ORDER}`),
   });
+}
+
+/** How long typing pauses before payee suggestions are fetched. */
+const PAYEE_SEARCH_DELAY_MS = 200;
+
+/**
+ * Payees used before that start with what's typed, most recently used first (FR-4.13). Nothing
+ * is fetched for an empty field, and the last suggestions stay up while the next ones load.
+ */
+export function usePayeeSuggestions(typed: string): string[] {
+  const q = useDebouncedValue(typed.trim(), PAYEE_SEARCH_DELAY_MS);
+  const { data } = useQuery({
+    queryKey: queryKeys.payeeSearch(q),
+    queryFn: () =>
+      apiRequest<PayeeSuggestionsResponse>(`/transactions/payees?q=${encodeURIComponent(q)}`),
+    enabled: q !== "",
+    placeholderData: keepPreviousData,
+  });
+  return typed.trim() === "" ? [] : (data?.payees ?? []);
 }
 
 /**

@@ -2,6 +2,8 @@ import {
   createTransactionBodySchema,
   deletedTransactionResponseSchema,
   listTransactionsQuerySchema,
+  payeeSuggestionsQuerySchema,
+  payeeSuggestionsResponseSchema,
   type TransactionVersionBody,
   transactionListResponseSchema,
   transactionParamsSchema,
@@ -44,6 +46,16 @@ registerRoute({
     400: invalid,
     422: { description: "Category missing, Lending, or of the other type (RULE_VIOLATION)" },
   },
+});
+
+registerRoute({
+  method: "GET",
+  path: "/api/v1/transactions/payees",
+  summary:
+    "Up to 10 distinct payees used before that start with q (ignoring case), most recently used first",
+  auth: true,
+  responseSchema: payeeSuggestionsResponseSchema,
+  additionalResponses: { 400: { description: "q missing or too long (VALIDATION_ERROR)" } },
 });
 
 registerRoute({
@@ -193,6 +205,17 @@ export function createTransactionsRoutes(container: AwilixContainer<AppCradle>):
       respond(res, transactionResponseSchema, transaction, created ? 201 : 200);
     },
   );
+
+  // Before `/transactions/:id`, so "payees" is never read as an id (DESIGN 6.5).
+  router.get("/transactions/payees", async (req, res) => {
+    const { userId } = getSessionUser(req);
+    const { q } = payeeSuggestionsQuerySchema.parse(req.query);
+    respond(
+      res,
+      payeeSuggestionsResponseSchema,
+      await transactionsService.suggestPayees(userId, q),
+    );
+  });
 
   router.get("/transactions/:id", async (req, res) => {
     const { userId } = getSessionUser(req);

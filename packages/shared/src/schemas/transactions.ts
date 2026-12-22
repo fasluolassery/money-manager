@@ -8,6 +8,7 @@ import {
   idSchema,
   noteSchema,
   payeeSchema,
+  TEXT_LIMITS,
   VALIDATION_MESSAGES,
   versionSchema,
 } from "./common.js";
@@ -75,6 +76,20 @@ export const listTransactionsQuerySchema = z
   })
   .strict();
 
+/** `GET /transactions/payees` query: what has been typed in the payee field so far (FR-4.13). */
+export const payeeSuggestionsQuerySchema = z
+  .object({
+    q: z
+      .string({ error: VALIDATION_MESSAGES.invalid })
+      .trim()
+      .min(1, { error: VALIDATION_MESSAGES.invalid })
+      .max(TEXT_LIMITS.payee, { error: VALIDATION_MESSAGES.payee.tooLong }),
+  })
+  .strict();
+
+/** Payees used before that start with the typed text, most recently used first (FR-4.13). */
+export const payeeSuggestionsResponseSchema = z.object({ payees: z.array(z.string()) });
+
 /** One transaction as the API returns it (DESIGN 6.6): no `userId`, `idempotencyKey` or `_id`. */
 export const transactionResponseSchema = z.object({
   id: idSchema,
@@ -112,6 +127,8 @@ export const deletedTransactionResponseSchema = z.object({ id: idSchema });
 export type CreateTransactionBody = z.infer<typeof createTransactionBodySchema>;
 export type UpdateTransactionBody = z.infer<typeof updateTransactionBodySchema>;
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
+export type PayeeSuggestionsQuery = z.infer<typeof payeeSuggestionsQuerySchema>;
+export type PayeeSuggestionsResponse = z.infer<typeof payeeSuggestionsResponseSchema>;
 export type TransactionResponse = z.infer<typeof transactionResponseSchema>;
 export type TransactionListResponse = z.infer<typeof transactionListResponseSchema>;
 export type TransactionVersionBody = z.infer<typeof transactionVersionBodySchema>;

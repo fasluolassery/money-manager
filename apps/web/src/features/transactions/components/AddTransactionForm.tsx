@@ -7,12 +7,12 @@ import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
 import { TextArea } from "@/components/TextArea.js";
-import { TextField } from "@/components/TextField.js";
 import { Button } from "@/components/ui/button.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useRecentTransactions } from "../api.js";
 import { orderCategoriesForAdd } from "../category-order.js";
 import { useAddTransactionForm } from "../use-add-transaction-form.js";
+import { PayeeField } from "./PayeeField.js";
 
 const TYPE_OPTIONS = [
   { value: "expense", label: "Expense" },
@@ -56,9 +56,7 @@ function MoreFields({ form, today, disabled }: { form: AddForm; today: Date; dis
         control={control}
         name="payee"
         render={({ field }) => (
-          <TextField
-            label="Payee"
-            maxLength={TEXT_LIMITS.payee}
+          <PayeeField
             value={field.value}
             onChange={field.onChange}
             error={errors.payee?.message}

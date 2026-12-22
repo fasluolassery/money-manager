@@ -28,6 +28,9 @@ export interface AutocompleteProps {
   error?: string;
   disabled?: boolean;
   id?: string;
+  maxLength?: number;
+  /** Keep the list closed while nothing matches, instead of showing `emptyText`. */
+  hideWhenEmpty?: boolean;
 }
 
 function filterOptions(options: AutocompleteOption[], value: string) {
@@ -84,6 +87,7 @@ function FreeTextInput({
   placeholder,
   error,
   disabled,
+  maxLength,
   onChange,
   onOpen,
   onEscape,
@@ -96,6 +100,7 @@ function FreeTextInput({
   placeholder: string;
   error?: string;
   disabled?: boolean;
+  maxLength?: number;
   onChange: (value: string) => void;
   onOpen: () => void;
   onEscape: () => void;
@@ -110,6 +115,7 @@ function FreeTextInput({
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? errorId : undefined}
       disabled={disabled}
+      maxLength={maxLength}
       value={value}
       placeholder={placeholder}
       autoComplete="off"
@@ -137,27 +143,32 @@ export function Autocomplete({
   error,
   disabled,
   id,
+  maxLength,
+  hideWhenEmpty = false,
 }: AutocompleteProps) {
   const generatedId = React.useId();
   const fieldId = id ?? generatedId;
   const errorId = `${fieldId}-error`;
   const listId = `${fieldId}-list`;
   const [open, setOpen] = React.useState(false);
+  const matches = filterOptions(options, value);
+  const showList = open && !(hideWhenEmpty && matches.length === 0);
 
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={fieldId}>{label}</Label>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={showList} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <FreeTextInput
             fieldId={fieldId}
             listId={listId}
             errorId={errorId}
-            open={open}
+            open={showList}
             value={value}
             placeholder={placeholder}
             error={error}
             disabled={disabled}
+            maxLength={maxLength}
             onChange={onChange}
             onOpen={() => setOpen(true)}
             onEscape={() => setOpen(false)}
@@ -172,7 +183,7 @@ export function Autocomplete({
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
           <SuggestionList
-            options={filterOptions(options, value)}
+            options={matches}
             value={value}
             emptyText={emptyText}
             onSelect={(option) => {
