@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 87 |
+| With at least one test | 88 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -118,16 +118,16 @@
 | FR-9.10 | Must | Editing on two devices: if a record was changed on another device after I opened it, my save or delete is r… | #62 | transactions | apps/api/src/db/versioned-write.api.test.ts<br>apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/lib/handle-stale-record.test.tsx<br>packages/shared/src/schemas/categories.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.11 | Must | Timestamps: Every record has createdAt and updatedAt. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.12 | Must | The app stores exactly these entities; DESIGN 5 defines their fields and storage. | #10 | db/ | apps/api/src/db/db.api.test.ts |
-| FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx |
+| FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
 | FR-9.14 | Must | The opening balance and its date are set at signup (Rule 13) and can be edited later. | #18, #27 | users, reports | apps/web/src/pages/SettingsPage.test.tsx |
 | FR-9.15 | Must | Transactions dated before the opening balance date still appear in every view, but not in the balance. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
-| FR-9.16 | Must | The balance can be negative. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx<br>packages/shared/src/money.test.ts |
+| FR-9.16 | Must | The balance can be negative. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/pages/HomePage.test.tsx<br>packages/shared/src/money.test.ts |
 | FR-9.17 | Must | Trashed transactions do not count. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
 | FR-9.18 | Must | Savings goal contributions do not change the balance (Rule 6), so the balance includes money set aside for … | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts |
-| FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts |
+| FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts |
 | FR-9.20 | Must | Always excluded: trashed transactions and savings goal contributions. | #30, #31 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts |
 | FR-9.21 | Must | Transactions before the opening balance date count in day and month figures, but not in the balance. | #30 | reports | not yet |
-| FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts |
+| FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/reports.figures.api.test.ts |
 | FR-9.23 | Must | Month comparison uses the same "spent" definition, over the date ranges in Rule 5. | #30 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>apps/api/src/modules/reports/reports.ranges.test.ts |
 | FR-9.24 | Must | Percentages (a category's share of spending) are rounded to whole numbers, so they may not add up to exactl… | #30 | reports | apps/api/src/modules/reports/reports.figures.api.test.ts<br>apps/api/src/modules/reports/reports.figures.test.ts<br>packages/shared/src/money.test.ts |
 | FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
@@ -151,7 +151,7 @@
 | FR-11.3 | Must | The server must stay always on. A host that sleeps when idle is ruled out, because a slow first load breaks… | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-12.1 | Must | Navigation: a bottom tab bar on phones and a sidebar on laptops, with these sections: | #13 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |
 | FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
-| FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | not yet |
+| FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | apps/api/src/modules/reports/home.api.test.ts<br>apps/web/src/lib/use-count-up.test.ts<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
 | FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | not yet |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | not yet |

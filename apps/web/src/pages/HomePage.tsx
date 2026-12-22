@@ -1,16 +1,37 @@
+import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
 import { EmptyState } from "@/components/EmptyState.js";
-import { BalanceCard } from "@/features/home/components/BalanceCard.js";
-import { useRecentTransactions } from "@/features/transactions/api.js";
+import { ErrorState } from "@/components/ErrorState.js";
+import { Skeleton } from "@/components/ui/skeleton.js";
+import { useHome } from "@/features/home/api.js";
+import { HomeSummaryCard } from "@/features/home/components/HomeSummaryCard.js";
+import { RecentCard } from "@/features/home/components/RecentCard.js";
+import { TopCategoriesCard } from "@/features/home/components/TopCategoriesCard.js";
+import { useMe } from "@/features/users/api.js";
 import { useOpenAddTransaction } from "@/lib/add-transaction.js";
+import { ApiError } from "@/lib/api-client.js";
+import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
-/** Home (UI.md 3.1). Before the first transaction it's a friendly empty state (UI.md 2.3). */
+/** Home (UI.md 3.1, FR-12.3). Before the first transaction it's a friendly empty state (UI.md 2.3). */
 export default function HomePage() {
   usePageTitle();
   const openAdd = useOpenAddTransaction();
-  const recent = useRecentTransactions();
+  const { data: home, isPending, error, refetch } = useHome();
+  const { data: me } = useMe();
+  const showSkeleton = useDelayedLoading(isPending);
 
-  if (recent.data?.items.length === 0) {
+  if (home === undefined) {
+    if (isPending)
+      return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
+    return (
+      <ErrorState
+        requestId={error instanceof ApiError ? error.requestId : undefined}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (home.recent.length === 0) {
     return (
       <EmptyState
         message="Let's track your first expense"
@@ -20,9 +41,12 @@ export default function HomePage() {
     );
   }
 
+  const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <BalanceCard />
+      <HomeSummaryCard home={home} />
+      <TopCategoriesCard categories={home.topCategories} />
+      <RecentCard transactions={home.recent} today={today} />
     </div>
   );
 }

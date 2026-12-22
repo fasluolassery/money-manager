@@ -128,6 +128,14 @@ export function formatListDate(date: CalendarDate): string {
   return `${Number(day)} ${MONTH_NAMES[Number(month) - 1] ?? ""} ${year}`;
 }
 
+/** "November", for headings such as "Spent in November". */
+export function formatMonthName(month: Month): string {
+  return new Date(Date.UTC(2000, Number(month.slice(5, 7)) - 1, 1)).toLocaleString("en-IN", {
+    month: "long",
+    timeZone: "UTC",
+  });
+}
+
 /** "10/11/2026" (DD/MM/YYYY), for forms (Spec Rule 14). */
 export function formatFormDate(date: CalendarDate): string {
   const { year, month, day } = splitDate(date);
