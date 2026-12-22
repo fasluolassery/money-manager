@@ -73,7 +73,7 @@ describe("POST /bills", () => {
 });
 
 describe("GET /bills and /bills/:id", () => {
-  it("[FR-7.1] lists bills next due first, each with its status today", async () => {
+  it("[FR-7.1] [FR-9.4] lists bills next due first with their status; a past due date is overdue", async () => {
     const { cookie } = await ctx.signIn();
     await api().create(cookie, { ...electricity, name: "Later", nextDueDate: "2026-12-20" });
     await api().create(cookie, { ...electricity, name: "Overdue", nextDueDate: "2026-11-20" });
