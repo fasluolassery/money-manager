@@ -10,7 +10,12 @@ import {
   LENDING_IDEMPOTENCY_INDEX,
   type LendingRecordDocument,
 } from "./lending.collection.js";
-import type { LendingChanges, LendingRecord, NewLendingRecord } from "./lending.domain.js";
+import type {
+  LendingChanges,
+  LendingRecord,
+  NewLendingRecord,
+  Repayment,
+} from "./lending.domain.js";
 
 export type LendingRepository = ReturnType<typeof createLendingRepository>;
 type Records = Collection<LendingRecordDocument>;
@@ -35,6 +40,7 @@ function toRecord(document: WithId<LendingRecordDocument>): LendingRecord {
       amount: repayment.amount as Paise,
       date: repayment.date as CalendarDate,
       transactionId: repayment.transactionId.toHexString() as Id,
+      idempotencyKey: repayment.idempotencyKey,
     })),
     settledAt: document.settledAt,
     version: document.version,
@@ -71,6 +77,24 @@ async function insertRecord(records: Records, record: NewLendingRecord, session:
     if (retried) return false;
     throw error;
   }
+}
+
+function toRepaymentDocument(repayment: Repayment) {
+  return {
+    _id: new ObjectId(repayment.id),
+    amount: repayment.amount,
+    date: repayment.date,
+    transactionId: new ObjectId(repayment.transactionId),
+    idempotencyKey: repayment.idempotencyKey,
+  };
+}
+
+/** Changes as stored: embedded repayments keep ObjectIds (DESIGN 5.3). */
+function toDocumentChanges(changes: LendingChanges) {
+  const { repayments, ...rest } = changes;
+  return repayments === undefined
+    ? rest
+    : { ...rest, repayments: repayments.map(toRepaymentDocument) };
 }
 
 /** Filters for the list (FR-8.16): direction, and open (overdue included) or settled. */
@@ -131,9 +155,14 @@ export function createLendingRepository({ db }: { db: Db }) {
       session: DbSession,
     ) =>
       toRecord(
-        (await updateOwnedVersioned(versioned(), { ...record, version }, changes, {
-          session,
-        })) as WithId<LendingRecordDocument>,
+        (await updateOwnedVersioned(
+          versioned(),
+          { ...record, version },
+          toDocumentChanges(changes),
+          {
+            session,
+          },
+        )) as WithId<LendingRecordDocument>,
       ),
     deleteRecord: (record: Owned, version: number, session: DbSession) =>
       deleteOwnedVersioned(versioned(), { ...record, version }, { session }),

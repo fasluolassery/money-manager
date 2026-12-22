@@ -24,6 +24,7 @@ const repayment = (id: string, amount: number, on = "2026-11-10"): Repayment => 
   amount: paise(amount),
   date: date(on),
   transactionId: `${id}-tx` as Id,
+  idempotencyKey: null,
 });
 
 /** Rahul borrowed ₹5,000 on 1 Nov, due 20 Nov, and has paid back ₹2,000 so far. */

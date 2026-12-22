@@ -1,22 +1,20 @@
-import {
-  type CategoryId,
-  type CreateLendingBody,
-  type DeletedLendingResponse,
-  type Id,
-  type LendingListQuery,
-  type LendingResponse,
-  RULE_MESSAGES,
-  todayIn,
-  type UpdateLendingBody,
+import type {
+  CreateLendingBody,
+  DeletedLendingResponse,
+  Id,
+  LendingListQuery,
+  LendingResponse,
+  UpdateLendingBody,
 } from "@money-manager/shared";
-import type { Clock } from "../../clock.js";
-import type { MongoClient } from "../../db/client.js";
-import { type DbSession, withTransaction } from "../../db/transaction.js";
-import { NotFoundError, RuleViolationError } from "../../errors.js";
-import type { CategoriesRepository } from "../categories/categories.repository.js";
+import { withTransaction } from "../../db/transaction.js";
+import { NotFoundError } from "../../errors.js";
 import { assertDateNotInFuture } from "../transactions/transactions.domain.js";
-import type { TransactionsRepository } from "../transactions/transactions.repository.js";
-import type { UsersRepository } from "../users/users.repository.js";
+import {
+  type LendingServiceDeps,
+  lendingCategory,
+  loadRecord,
+  todayFor,
+} from "./lending.context.js";
 import {
   applyEdit,
   assertDirectionChangeable,
@@ -29,38 +27,11 @@ import {
   toLendingResponse,
   transactionIdsOf,
 } from "./lending.domain.js";
-import type { LendingRepository } from "./lending.repository.js";
+import { createRepaymentActions } from "./lending-repayments.js";
 
 export type LendingService = ReturnType<typeof createLendingService>;
 
-export type LendingServiceDeps = {
-  lendingRepository: LendingRepository;
-  categoriesRepository: CategoriesRepository;
-  transactionsRepository: TransactionsRepository;
-  usersRepository: UsersRepository;
-  mongoClient: MongoClient;
-  clock: Clock;
-};
-
-async function todayFor({ usersRepository, clock }: LendingServiceDeps, userId: string) {
-  const profile = await usersRepository.findByUserId(userId);
-  if (profile === null) throw new NotFoundError();
-  return todayIn(profile.timezone, clock.now());
-}
-
-async function loadRecord(deps: LendingServiceDeps, userId: string, id: Id, session?: DbSession) {
-  const record = await deps.lendingRepository.findById(userId, id, session);
-  if (record === null) throw new NotFoundError();
-  return record;
-}
-
-/** The built-in Lending category every record's transactions go in (FR-8.8, FR-8.9). */
-async function lendingCategory(deps: LendingServiceDeps, userId: string): Promise<CategoryId> {
-  const categories = await deps.categoriesRepository.listByUser(userId);
-  const lending = categories.find((category) => category.builtIn);
-  if (lending === undefined) throw new RuleViolationError(RULE_MESSAGES.categoryNotFound);
-  return lending.id;
-}
+export type { LendingServiceDeps } from "./lending.context.js";
 
 /**
  * Saves a record and its Lending transaction together (FR-8.8, FR-11.1). A retried
@@ -151,6 +122,7 @@ async function deleteRecord(deps: LendingServiceDeps, userId: string, id: Id, ve
 export function createLendingService(deps: LendingServiceDeps) {
   const { lendingRepository } = deps;
   return {
+    ...createRepaymentActions(deps),
     async listRecords(userId: string, query: LendingListQuery): Promise<LendingResponse[]> {
       const today = await todayFor(deps, userId);
       const settled = query.status === undefined ? undefined : query.status === "settled";

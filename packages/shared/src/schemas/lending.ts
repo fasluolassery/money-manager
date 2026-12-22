@@ -68,6 +68,27 @@ export const updateLendingBodySchema = z
 export const lendingVersionBodySchema = z.object({ version: versionSchema }).strict();
 export const lendingParamsSchema = z.object({ id: idSchema }).strict();
 
+/** `POST /lending/:id/repayments` body (FR-8.3); it changes the record, so it sends its version. */
+export const createRepaymentBodySchema = z
+  .object({
+    version: versionSchema,
+    amount: amountSchema,
+    date: calendarDateSchema,
+    idempotencyKey: idempotencyKeySchema.optional(),
+  })
+  .strict();
+
+/** `PATCH /lending/:id/repayments/:repaymentId` body: the record's version and what changes. */
+export const updateRepaymentBodySchema = z
+  .object({
+    version: versionSchema,
+    amount: amountSchema.optional(),
+    date: calendarDateSchema.optional(),
+  })
+  .strict();
+
+export const repaymentParamsSchema = z.object({ id: idSchema, repaymentId: idSchema }).strict();
+
 /** `GET /lending` filters (FR-8.16): by direction, and open (overdue included) or settled. */
 export const lendingListQuerySchema = z
   .object({
@@ -116,6 +137,8 @@ export const lendingListResponseSchema = z.array(lendingResponseSchema);
 export const deletedLendingResponseSchema = z.object({ id: idSchema });
 
 export type CreateLendingBody = z.infer<typeof createLendingBodySchema>;
+export type CreateRepaymentBody = z.infer<typeof createRepaymentBodySchema>;
+export type UpdateRepaymentBody = z.infer<typeof updateRepaymentBodySchema>;
 export type UpdateLendingBody = z.infer<typeof updateLendingBodySchema>;
 export type LendingListQuery = z.infer<typeof lendingListQuerySchema>;
 export type LendingResponse = z.infer<typeof lendingResponseSchema>;
