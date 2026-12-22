@@ -1,7 +1,6 @@
 import { type CategoryResponse, TEXT_LIMITS } from "@money-manager/shared";
-import { useState } from "react";
 import { Controller } from "react-hook-form";
-import { EmojiPicker } from "@/components/emoji-picker/index.js";
+import { EmojiField } from "@/components/EmojiField.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
 import { TextField } from "@/components/TextField.js";
@@ -12,34 +11,6 @@ const TYPE_OPTIONS = [
   { value: "expense", label: "Expense" },
   { value: "income", label: "Income" },
 ];
-
-interface EmojiFieldProps {
-  value: string;
-  onChange: (emoji: string) => void;
-  disabled: boolean;
-}
-
-/** The category's emoji; tapping it opens the emoji picker (UI.md 5.4). */
-function EmojiField({ value, onChange, disabled }: EmojiFieldProps) {
-  const [picking, setPicking] = useState(false);
-  return (
-    <div className="flex items-center gap-3">
-      <Button
-        type="button"
-        variant="secondary"
-        aria-label={`Emoji: ${value}. Change`}
-        onClick={() => setPicking(true)}
-        disabled={disabled}
-      >
-        <span className="text-heading" aria-hidden>
-          {value}
-        </span>
-      </Button>
-      <span className="text-body text-text-muted">Emoji</span>
-      <EmojiPicker open={picking} onOpenChange={setPicking} value={value} onChange={onChange} />
-    </div>
-  );
-}
 
 interface CategoryFormProps {
   category: CategoryResponse | null;
@@ -56,7 +27,12 @@ function CategoryForm({ category, onSaved, onDelete }: CategoryFormProps) {
         control={control}
         name="emoji"
         render={({ field }) => (
-          <EmojiField value={field.value} onChange={field.onChange} disabled={isSaving} />
+          <EmojiField
+            label="Emoji"
+            value={field.value}
+            onChange={field.onChange}
+            disabled={isSaving}
+          />
         )}
       />
       <Controller
