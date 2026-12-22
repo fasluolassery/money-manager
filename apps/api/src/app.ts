@@ -16,6 +16,7 @@ import { createOriginCheck } from "./middleware/origin-check.js";
 import { API_RATE_LIMIT_WINDOW_MS, createRateLimit } from "./middleware/rate-limit.js";
 import { createLoadSession, createRequireAuth } from "./middleware/require-auth.js";
 import { createCategoriesRoutes } from "./modules/categories/categories.routes.js";
+import { createReportsRoutes } from "./modules/reports/reports.routes.js";
 import { createTransactionsRoutes } from "./modules/transactions/transactions.routes.js";
 import { createUsersRoutes } from "./modules/users/users.routes.js";
 import { registerRoute } from "./route-registry.js";
@@ -152,6 +153,7 @@ function createApiV1Router(config: Config, container: AwilixContainer<AppCradle>
   router.use(createUsersRoutes(container));
   router.use(createCategoriesRoutes(container));
   router.use(createTransactionsRoutes(container));
+  router.use(createReportsRoutes(container));
   return router;
 }
 

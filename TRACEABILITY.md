@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 64 |
+| With at least one test | 69 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -114,16 +114,16 @@
 | FR-9.6 | Must | Currency: Every amount is stored with a currency code. The first version only supports INR. Contributions, … | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.7 | Must | Dates: Transaction, contribution, repayment and due dates are calendar dates (no time of day), in the user'… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.8 | Must | Timezone: Each user has a timezone (default Asia/Kolkata). The server uses it to decide what "today" is, fo… | #7, #18, #27 | users | apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts<br>apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/me.test.ts |
-| FR-9.9 | Must | Ownership: Every record belongs to exactly one user (Rule 2). | #10 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts |
+| FR-9.9 | Must | Ownership: Every record belongs to exactly one user (Rule 2). | #10 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts |
 | FR-9.10 | Must | Editing on two devices: if a record was changed on another device after I opened it, my save or delete is r… | #62 | transactions | apps/api/src/db/versioned-write.api.test.ts<br>apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.trash.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/lib/handle-stale-record.test.tsx<br>packages/shared/src/schemas/categories.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.11 | Must | Timestamps: Every record has createdAt and updatedAt. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.12 | Must | The app stores exactly these entities; DESIGN 5 defines their fields and storage. | #10 | db/ | apps/api/src/db/db.api.test.ts |
-| FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | not yet |
+| FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx |
 | FR-9.14 | Must | The opening balance and its date are set at signup (Rule 13) and can be edited later. | #18, #27 | users, reports | not yet |
-| FR-9.15 | Must | Transactions dated before the opening balance date still appear in every view, but not in the balance. | #23 | reports | not yet |
-| FR-9.16 | Must | The balance can be negative. | #23 | reports | not yet |
-| FR-9.17 | Must | Trashed transactions do not count. | #23 | reports | not yet |
-| FR-9.18 | Must | Savings goal contributions do not change the balance (Rule 6), so the balance includes money set aside for … | #23 | reports | not yet |
+| FR-9.15 | Must | Transactions dated before the opening balance date still appear in every view, but not in the balance. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
+| FR-9.16 | Must | The balance can be negative. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx<br>packages/shared/src/money.test.ts |
+| FR-9.17 | Must | Trashed transactions do not count. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
+| FR-9.18 | Must | Savings goal contributions do not change the balance (Rule 6), so the balance includes money set aside for … | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts |
 | FR-9.19 | Must | Every screen counts money the same way. These definitions are the single source; Home, Reports, the transac… | #30, #31, #33 | reports | not yet |
 | FR-9.20 | Must | Always excluded: trashed transactions and savings goal contributions. | #30, #31 | reports | not yet |
 | FR-9.21 | Must | Transactions before the opening balance date count in day and month figures, but not in the balance. | #30 | reports | not yet |
@@ -140,7 +140,7 @@
 | FR-10.4 | Must | The file includes a format version number and the export date, so a restore feature can be added later. | #51 | users | not yet |
 | FR-10.5 | Must | If I haven't downloaded a backup in 30 days, the Home screen shows a reminder. | #52 | users | not yet |
 | FR-10.6 | Must | All traffic uses HTTPS. | #8 | app.ts, main.ts | apps/api/src/app.test.ts<br>apps/api/src/config.test.ts |
-| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
+| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
 | FR-10.8 | Must | Sessions are stored in httpOnly, Secure, SameSite cookies, never in localStorage. A session expires after 3… | #16 | auth/ (adapter) | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | not yet |
 | FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |

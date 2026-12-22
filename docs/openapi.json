@@ -332,6 +332,46 @@
         }
       }
     },
+    "/api/v1/home": {
+      "get": {
+        "summary": "Home's figures: for now the overall balance",
+        "operationId": "getv1_home",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "balance": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["balance"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      }
+    },
     "/api/v1/transactions": {
       "get": {
         "summary": "The user's transactions, newest first, excluding the Trash; cursor-paginated",
