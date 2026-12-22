@@ -1,6 +1,10 @@
 import { ObjectId } from "mongodb";
 import type { BillCycleDocument, BillDocument } from "../modules/bills/bills.collection.js";
 import type { CategoryDocument } from "../modules/categories/categories.collection.js";
+import type {
+  LendingRecordDocument,
+  RepaymentDocument,
+} from "../modules/lending/lending.collection.js";
 import type { TransactionDocument } from "../modules/transactions/transactions.collection.js";
 import type { ProfileDocument } from "../modules/users/users.collection.js";
 
@@ -107,6 +111,44 @@ export function buildBillCycleDocument(
     amount: null,
     transactionId: null,
     createdAt: BUILT_AT,
+    ...overrides,
+  };
+}
+
+/** A valid lending record: Rahul borrowed ₹5,000 from me on 1 Nov 2026 (DESIGN 5.3). */
+export function buildLendingRecordDocument(
+  overrides: Partial<LendingRecordDocument> = {},
+): LendingRecordDocument {
+  return {
+    userId: buildUserId(),
+    person: "Rahul",
+    direction: "lent",
+    amount: 500_000,
+    currency: "INR",
+    date: "2026-11-01",
+    dueDate: null,
+    note: null,
+    transactionId: buildObjectId(),
+    repayments: [],
+    settledAt: null,
+    idempotencyKey: null,
+    createdAt: BUILT_AT,
+    updatedAt: BUILT_AT,
+    version: 1,
+    ...overrides,
+  };
+}
+
+/** A valid repayment to embed in a lending record (DESIGN 5.3). */
+export function buildRepaymentDocument(
+  overrides: Partial<RepaymentDocument> = {},
+): RepaymentDocument {
+  return {
+    _id: buildObjectId(),
+    amount: 100_000,
+    date: "2026-11-10",
+    transactionId: buildObjectId(),
+    idempotencyKey: null,
     ...overrides,
   };
 }

@@ -26,6 +26,7 @@ import {
   spentByMonth,
   totalsIn,
 } from "./figures.repository.js";
+import { lendingTransactionWrites } from "./lending-transactions.repository.js";
 import { findPayees } from "./payees.repository.js";
 import {
   TRANSACTIONS_COLLECTION,
@@ -271,6 +272,7 @@ export function createTransactionsRepository({ db }: { db: Db }) {
       insertBillPayment(transactions, payment, session),
     removeBillPayment: (owned: { userId: string; id: Id }, session: DbSession) =>
       removeBillPayment(transactions, owned, session),
+    ...lendingTransactionWrites(transactions),
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
     findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),

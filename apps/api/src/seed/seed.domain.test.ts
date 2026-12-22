@@ -5,6 +5,7 @@ import {
   assertSafeToSeed,
   databaseNameInUri,
   sampleBills,
+  sampleLending,
   sampleTransactions,
   seededRandom,
   seedOpeningBalance,
@@ -117,6 +118,17 @@ describe("sampleBills", () => {
       ["Broadband", "2026-12-19"],
       ["Netflix", "2027-01-15"],
       ["Health insurance", "2027-01-28"],
+    ]);
+  });
+});
+
+describe("sampleLending", () => {
+  it("has an overdue loan, an open one and a borrowed one, with valid dates", () => {
+    const records = sampleLending(date("2026-12-22"));
+    expect(records.map((r) => [r.person, r.direction, r.date, r.dueDate ?? null])).toEqual([
+      ["Rahul", "lent", "2026-11-12", "2026-12-12"],
+      ["Asha", "lent", "2026-12-16", null],
+      ["Vikram", "borrowed", "2026-12-02", "2027-01-31"],
     ]);
   });
 });
