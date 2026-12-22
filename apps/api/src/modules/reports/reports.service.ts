@@ -19,6 +19,8 @@ import { NotFoundError, ValidationError } from "../../errors.js";
 import { dueThrough, toBillResponse } from "../bills/bills.domain.js";
 import type { BillsRepository } from "../bills/bills.repository.js";
 import type { CategoriesRepository } from "../categories/categories.repository.js";
+import { toLendingResponse } from "../lending/lending.domain.js";
+import type { LendingRepository } from "../lending/lending.repository.js";
 import { toTransactionResponse } from "../transactions/transactions.domain.js";
 import type { TransactionsRepository } from "../transactions/transactions.repository.js";
 import type { UsersRepository } from "../users/users.repository.js";
@@ -39,6 +41,7 @@ export type ReportsService = ReturnType<typeof createReportsService>;
 export type ReportsServiceDeps = {
   transactionsRepository: TransactionsRepository;
   billsRepository: BillsRepository;
+  lendingRepository: LendingRepository;
   categoriesRepository: CategoriesRepository;
   usersRepository: UsersRepository;
   clock: Clock;
@@ -75,17 +78,18 @@ async function labelled<T extends { categoryId: string }>(
  * the Reports summary's for the current month.
  */
 async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeResponse> {
-  const { transactionsRepository, billsRepository } = deps;
+  const { transactionsRepository, billsRepository, lendingRepository } = deps;
   const profile = await loadProfile(deps, userId);
   const month = monthOf(profile.today);
   const { first, last } = monthBounds(month);
   const scope = { userId, from: first, to: last, includeLending: true };
-  const [balanceTotals, totals, byCategory, recent, due] = await Promise.all([
+  const [balanceTotals, totals, byCategory, recent, due, overdue] = await Promise.all([
     transactionsRepository.balanceTotals(userId, profile.openingBalanceDate),
     transactionsRepository.totalsIn(scope),
     transactionsRepository.spentByCategory(scope),
     transactionsRepository.listPage(userId, { limit: HOME_LIMITS.recent }),
     billsRepository.listDue(userId, dueThrough(profile.today)),
+    lendingRepository.listOverdue(userId, profile.today),
   ]);
   const top = spendingByCategory(byCategory).slice(0, HOME_LIMITS.topCategories);
   const { spent, income } = monthTotals(totals);
@@ -97,6 +101,7 @@ async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeRe
     topCategories: await labelled(deps, userId, top),
     recent: recent.items.map(toTransactionResponse),
     billsDue: due.map((bill) => toBillResponse(bill, profile.today)),
+    overdueLending: overdue.map((record) => toLendingResponse(record, profile.today)),
   };
 }
 

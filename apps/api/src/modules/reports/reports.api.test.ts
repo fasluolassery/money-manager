@@ -76,6 +76,7 @@ describe("GET /home", () => {
       topCategories: [],
       recent: [],
       billsDue: [],
+      overdueLending: [],
     });
     expect(res.text).not.toMatch(/userId|_id|nameLower|idempotencyKey/);
   });

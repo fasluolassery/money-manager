@@ -48,6 +48,7 @@ const home = (billsDue: object[]) => ({
     },
   ],
   billsDue,
+  overdueLending: [],
 });
 const CATEGORIES = [
   { id: BILLS, name: "Bills", emoji: "🧾", type: "expense", builtIn: false, version: 1 },

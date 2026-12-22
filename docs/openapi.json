@@ -3033,7 +3033,7 @@
     },
     "/api/v1/home": {
       "get": {
-        "summary": "Home: the overall balance, this month's spent, income and top categories, the newest transactions, and the bills upcoming or overdue today",
+        "summary": "Home: the overall balance, this month's spent, income and top categories, the newest transactions, the bills upcoming or overdue today, and overdue lending records",
         "operationId": "getv1_home",
         "responses": {
           "200": {
@@ -3239,6 +3239,135 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "overdueLending": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "person": {
+                                "type": "string"
+                              },
+                              "direction": {
+                                "type": "string",
+                                "enum": ["lent", "borrowed"]
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000000
+                              },
+                              "currency": {
+                                "type": "string",
+                                "const": "INR"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "dueDate": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "description": "YYYY-MM-DD"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "note": {
+                                "type": ["string", "null"]
+                              },
+                              "transactionId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "totalRepaid": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "remaining": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["open", "overdue", "settled"]
+                              },
+                              "settledAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "repayments": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "pattern": "^[0-9a-f]{24}$"
+                                    },
+                                    "amount": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 1000000000
+                                    },
+                                    "date": {
+                                      "type": "string",
+                                      "format": "date",
+                                      "description": "YYYY-MM-DD"
+                                    },
+                                    "transactionId": {
+                                      "type": "string",
+                                      "pattern": "^[0-9a-f]{24}$"
+                                    }
+                                  },
+                                  "required": ["id", "amount", "date", "transactionId"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "person",
+                              "direction",
+                              "amount",
+                              "currency",
+                              "date",
+                              "dueDate",
+                              "note",
+                              "transactionId",
+                              "totalRepaid",
+                              "remaining",
+                              "status",
+                              "settledAt",
+                              "repayments",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -3248,7 +3377,8 @@
                         "income",
                         "topCategories",
                         "recent",
-                        "billsDue"
+                        "billsDue",
+                        "overdueLending"
                       ],
                       "additionalProperties": false
                     }
