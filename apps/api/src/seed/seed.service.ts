@@ -2,6 +2,7 @@ import { type CalendarDate, type CategoryId, todayIn } from "@money-manager/shar
 import type { AppCradle } from "../container.js";
 import {
   sampleBills,
+  sampleGoals,
   sampleLending,
   sampleTransactions,
   seedOpeningBalance,
@@ -17,11 +18,12 @@ type SeedDeps = Pick<
   | "usersService"
   | "billsService"
   | "lendingService"
+  | "goalsService"
 >;
 
 /**
- * Resets the user's data and loads the default categories, an opening balance, a few bills and
- * lending records, and
+ * Resets the user's data and loads the default categories, an opening balance, a few bills,
+ * lending records and goals, and
  * about three months of transactions through the same services the API uses, so every record is valid
  * (DESIGN 11.8). Running it again gives the same data, with no duplicates. Returns how many
  * transactions it created.
@@ -57,5 +59,17 @@ export async function seedDevData(deps: SeedDeps, user: SeedUser): Promise<numbe
   for (const record of lending) {
     await deps.lendingService.createRecord(user.userId, record);
   }
+  await seedGoals(deps, user.userId, today);
   return samples.length + lending.length;
+}
+
+/** Creates the sample goals and adds their contributions one by one, as the app would. */
+async function seedGoals(deps: SeedDeps, userId: string, today: CalendarDate): Promise<void> {
+  for (const { goal, contributions } of sampleGoals(today)) {
+    let saved = (await deps.goalsService.createGoal(userId, goal)).goal;
+    for (const contribution of contributions) {
+      const body = { ...contribution, version: saved.version };
+      saved = (await deps.goalsService.addContribution(userId, saved.id, body)).goal;
+    }
+  }
 }

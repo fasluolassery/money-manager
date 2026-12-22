@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   type CalendarDate,
+  type CreateGoalBody,
   type CreateLendingBody,
   type CreateTransactionBody,
   dayInMonth,
@@ -287,6 +288,44 @@ export function sampleLending(today: CalendarDate): CreateLendingBody[] {
       amount: 1_000_000 as Paise,
       date: addDays(today, -20),
       dueDate: addDays(today, 40),
+    },
+  ];
+}
+
+/** A sample goal and the contributions it has had, oldest first (DESIGN 11.8). */
+export type SampleGoal = {
+  goal: CreateGoalBody;
+  contributions: { amount: Paise; date: CalendarDate }[];
+};
+
+/**
+ * Three goals (DESIGN 11.8): one well on its way with a deadline, one just started with none,
+ * and one already completed, so the active and completed lists both show something.
+ */
+export function sampleGoals(today: CalendarDate): SampleGoal[] {
+  return [
+    {
+      goal: {
+        name: "Goa trip",
+        targetAmount: 2_000_000 as Paise,
+        deadline: addDays(today, 60),
+        icon: "🏖️",
+      },
+      contributions: [
+        { amount: 800_000 as Paise, date: addDays(today, -50) },
+        { amount: 600_000 as Paise, date: addDays(today, -20) },
+      ],
+    },
+    {
+      goal: { name: "New laptop", targetAmount: 8_000_000 as Paise, icon: "💻" },
+      contributions: [{ amount: 500_000 as Paise, date: addDays(today, -5) }],
+    },
+    {
+      goal: { name: "Emergency fund", targetAmount: 1_000_000 as Paise, icon: "🛟" },
+      contributions: [
+        { amount: 600_000 as Paise, date: addDays(today, -80) },
+        { amount: 400_000 as Paise, date: addDays(today, -40) },
+      ],
     },
   ];
 }

@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import type { BillCycleDocument, BillDocument } from "../modules/bills/bills.collection.js";
 import type { CategoryDocument } from "../modules/categories/categories.collection.js";
+import type { GoalDocument } from "../modules/goals/goals.collection.js";
 import type {
   LendingRecordDocument,
   RepaymentDocument,
@@ -149,6 +150,25 @@ export function buildRepaymentDocument(
     date: "2026-11-10",
     transactionId: buildObjectId(),
     idempotencyKey: null,
+    ...overrides,
+  };
+}
+
+/** A valid goal: ₹20,000 for a Goa trip, nothing saved yet (DESIGN 5.3). */
+export function buildGoalDocument(overrides: Partial<GoalDocument> = {}): GoalDocument {
+  return {
+    userId: buildUserId(),
+    name: "Goa trip",
+    targetAmount: 2_000_000,
+    currency: "INR",
+    deadline: null,
+    icon: "🏖️",
+    contributions: [],
+    completedAt: null,
+    idempotencyKey: null,
+    createdAt: BUILT_AT,
+    updatedAt: BUILT_AT,
+    version: 1,
     ...overrides,
   };
 }

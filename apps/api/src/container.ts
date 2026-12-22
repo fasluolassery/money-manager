@@ -11,6 +11,9 @@ import type { BillsService } from "./modules/bills/bills.service.js";
 import { registerCategoriesModule } from "./modules/categories/categories.register.js";
 import type { CategoriesRepository } from "./modules/categories/categories.repository.js";
 import type { CategoriesService } from "./modules/categories/categories.service.js";
+import { registerGoalsModule } from "./modules/goals/goals.register.js";
+import type { GoalsRepository } from "./modules/goals/goals.repository.js";
+import type { GoalsService } from "./modules/goals/goals.service.js";
 import { registerLendingModule } from "./modules/lending/lending.register.js";
 import type { LendingRepository } from "./modules/lending/lending.repository.js";
 import type { LendingService } from "./modules/lending/lending.service.js";
@@ -36,6 +39,8 @@ export type AppCradle = {
   authAdapter: AuthAdapter;
   billsRepository: BillsRepository;
   billsService: BillsService;
+  goalsRepository: GoalsRepository;
+  goalsService: GoalsService;
   lendingRepository: LendingRepository;
   lendingService: LendingService;
   categoriesRepository: CategoriesRepository;
@@ -76,6 +81,7 @@ export function createAppContainer(input: CreateContainerInput): AwilixContainer
   // One registration call per feature module.
   registerBillsModule(container);
   registerLendingModule(container);
+  registerGoalsModule(container);
   registerCategoriesModule(container);
   registerReportsModule(container);
   registerTransactionsModule(container);

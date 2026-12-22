@@ -30,6 +30,7 @@ export const VALIDATION_MESSAGES = {
   date: "Enter a valid date",
   dateInFuture: "Date can't be in the future",
   dateInPast: "Date can't be in the past",
+  deadlineInPast: "Deadline can't be in the past",
   month: "Enter a valid month",
   billCategoryRequired: "Choose an expense category for this bill",
   monthOutOfRange: "Choose a month from your first month with data up to this month",

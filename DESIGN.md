@@ -1381,7 +1381,7 @@ Total: about $5 a month. One always-on Node process with about 0.25 GB of RAM an
 ### 11.8 Development sample data
 
 - `pnpm seed:dev` loads realistic sample data into the **development** database: categories, a few months of transactions, and later bills, lending records and goals as each feature arrives.
-- It seeds the one signed-in development user (sign in to the app once first; with several users, choose one with `pnpm seed:dev --email you@example.com`). It deletes that user's transactions, bills, lending records and categories, then creates the default categories, an opening balance of ₹25,000, four bills, three lending records and about three months of transactions through the same services as the API, so running it twice gives the same data.
+- It seeds the one signed-in development user (sign in to the app once first; with several users, choose one with `pnpm seed:dev --email you@example.com`). It deletes that user's transactions, bills, lending records, goals and categories, then creates the default categories, an opening balance of ₹25,000, four bills, three lending records, three goals with their contributions and about three months of transactions through the same services as the API, so running it twice gives the same data.
 - It includes one fixed month with hand-calculated expected totals, used to check the reports (Spec Rule 15, milestone 3).
 - The script refuses to run when `NODE_ENV=production`, or when the database name doesn't end with `-dev`. The development database is named `money-manager-dev`.
 

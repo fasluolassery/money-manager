@@ -5,6 +5,7 @@ import {
   assertSafeToSeed,
   databaseNameInUri,
   sampleBills,
+  sampleGoals,
   sampleLending,
   sampleTransactions,
   seededRandom,
@@ -130,5 +131,16 @@ describe("sampleLending", () => {
       ["Asha", "lent", "2026-12-16", null],
       ["Vikram", "borrowed", "2026-12-02", "2027-01-31"],
     ]);
+  });
+});
+
+describe("sampleGoals", () => {
+  it("has one goal on its way, one just started and one completed", () => {
+    const goals = sampleGoals(date("2026-12-22"));
+    const saved = goals.map((g) => g.contributions.reduce((sum, c) => sum + c.amount, 0));
+    expect(goals.map((g) => g.goal.name)).toEqual(["Goa trip", "New laptop", "Emergency fund"]);
+    expect(saved).toEqual([1_400_000, 500_000, 1_000_000]);
+    expect(goals[0]?.goal.deadline).toBe("2027-02-20");
+    expect(goals.flatMap((g) => g.contributions).every((c) => c.date <= "2026-12-22")).toBe(true);
   });
 });
