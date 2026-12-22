@@ -8,7 +8,7 @@ import {
   type TransactionType,
 } from "@money-manager/shared";
 import type { ObjectId } from "../../db/client.js";
-import { registerCollection } from "../../db/indexes.js";
+import { idempotencyKeyIndex, RECORD_PROPERTIES, registerCollection } from "../../db/indexes.js";
 
 export const TRANSACTIONS_COLLECTION = "transactions";
 
@@ -69,10 +69,7 @@ const transactionsValidator = {
       properties: { kind: { enum: [...TRANSACTION_SOURCE_KINDS] } },
     },
     deletedAt: { bsonType: ["date", "null"] },
-    idempotencyKey: { bsonType: ["string", "null"] },
-    createdAt: { bsonType: "date" },
-    updatedAt: { bsonType: "date" },
-    version: { bsonType: ["int", "long"], minimum: 1 },
+    ...RECORD_PROPERTIES,
   },
 };
 
@@ -88,14 +85,7 @@ registerCollection({
       options: { name: "deletedAt_ttl", expireAfterSeconds: TRASH_TTL_SECONDS },
     },
     { key: { userId: 1, deletedAt: -1 }, options: { name: "userId_deletedAt" } },
-    {
-      key: { userId: 1, idempotencyKey: 1 },
-      options: {
-        name: TRANSACTIONS_IDEMPOTENCY_INDEX,
-        unique: true,
-        partialFilterExpression: { idempotencyKey: { $type: "string" } },
-      },
-    },
+    idempotencyKeyIndex(TRANSACTIONS_IDEMPOTENCY_INDEX),
   ],
   validator: transactionsValidator,
 });

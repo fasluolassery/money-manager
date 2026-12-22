@@ -7,6 +7,7 @@ import type { Config } from "./config.js";
 import type { Db, DbHandle, MongoClient } from "./db/client.js";
 import { registerCategoriesModule } from "./modules/categories/categories.register.js";
 import type { CategoriesRepository } from "./modules/categories/categories.repository.js";
+import type { CategoriesService } from "./modules/categories/categories.service.js";
 import { registerTransactionsModule } from "./modules/transactions/transactions.register.js";
 import type { TransactionsRepository } from "./modules/transactions/transactions.repository.js";
 import type {
@@ -26,6 +27,7 @@ export type AppCradle = {
   auth: Auth;
   authAdapter: AuthAdapter;
   categoriesRepository: CategoriesRepository;
+  categoriesService: CategoriesService;
   transactionsRepository: TransactionsRepository;
   transactionsService: TransactionsService;
   transactionsTrashService: TransactionsTrashService;

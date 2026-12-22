@@ -18,6 +18,11 @@ function fakeRepositories(findByUserId: UsersRepository["findByUserId"]) {
     } satisfies UsersRepository,
     categoriesRepository: {
       findById: vi.fn(),
+      findByIdempotencyKey: vi.fn(),
+      listByUser: vi.fn(),
+      insertCategory: vi.fn(),
+      updateCategory: vi.fn(),
+      deleteCategory: vi.fn(),
       insertDefaultCategories: vi.fn(),
     } satisfies CategoriesRepository,
     mongoClient: {} as MongoClient,

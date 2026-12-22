@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type CalendarDate, isCalendarDate, isMonth, isTimezone, type Month } from "../dates.js";
+import { isExactlyOneEmoji } from "../emoji.js";
 import { MAX_AMOUNT_PAISE } from "../money.js";
 
 /** Text limits from Spec Rule 9 (FR-9.5). */
@@ -37,6 +38,7 @@ export const VALIDATION_MESSAGES = {
   person: buildTextMessages("Name", TEXT_LIMITS.person),
   payee: buildTextMessages("Payee", TEXT_LIMITS.payee),
   note: buildTextMessages("Note", TEXT_LIMITS.note),
+  emoji: "Choose one emoji",
   idempotencyKey: "Retry key must be a UUID",
   cursor: "This page link isn't valid. Reload the list.",
 } as const;
@@ -89,6 +91,13 @@ const optionalTextSchema = (max: number, messages: { tooLong: string }) =>
     .max(max, { error: messages.tooLong })
     .transform((text) => text || null)
     .nullable();
+
+/** Exactly one emoji, e.g. a category's icon (FR-5.3). */
+export const emojiSchema = z
+  .string({ error: M.emoji })
+  .trim()
+  .refine(isExactlyOneEmoji, { error: M.emoji })
+  .meta({ type: "string", description: "Exactly one emoji" });
 
 export const categoryNameSchema = requiredTextSchema(TEXT_LIMITS.categoryName, M.categoryName);
 export const billNameSchema = requiredTextSchema(TEXT_LIMITS.billName, M.billName);

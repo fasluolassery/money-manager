@@ -165,6 +165,23 @@ function toDocumentChanges(changes: TransactionChanges): Partial<TransactionDocu
 
 const objectId = (id: Id) => new ObjectId(id);
 
+/** Moves every transaction of one category to another, trashed ones too (FR-5.8). */
+type CategoryMove = { from: CategoryId; to: CategoryId; now: Date };
+
+/** Each moved transaction gets a new version, so an edit opened before the move is stale (4.7). */
+async function moveToCategory(
+  transactions: Transactions,
+  userId: string,
+  options: { move: CategoryMove; session?: DbSession | undefined },
+): Promise<void> {
+  const { move, session } = options;
+  await transactions.updateMany(
+    { userId, categoryId: new ObjectId(move.from) },
+    { $set: { categoryId: new ObjectId(move.to), updatedAt: move.now }, $inc: { version: 1 } },
+    { session },
+  );
+}
+
 /**
  * Transactions collection access (DESIGN 5.3). Every query filters by `userId` (DESIGN 4.5);
  * only the Trash functions see trashed ones. Documents leave as plain `Transaction` objects.
@@ -198,6 +215,14 @@ export function createTransactionsRepository({ db }: { db: Db }) {
         deletedAt: change.deletedAt,
         updatedAt: change.now,
       }),
+    /** Whether any transaction, trashed ones included, uses the category (FR-5.7, FR-5.8). */
+    hasTransactionsInCategory: async (userId: string, categoryId: CategoryId) =>
+      (await transactions.countDocuments(
+        { userId, categoryId: new ObjectId(categoryId) },
+        { limit: 1 },
+      )) > 0,
+    moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
+      moveToCategory(transactions, userId, { move, session }),
     deletePermanently: (transaction: Owned, version: number) =>
       deleteOwnedVersioned(db.collection(TRANSACTIONS_COLLECTION), at(transaction, version)),
   };
