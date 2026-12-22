@@ -1,4 +1,4 @@
-import { backupFileName, type MeResponse, type PatchMeBody } from "@money-manager/shared";
+import type { MeResponse, PatchMeBody } from "@money-manager/shared";
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -47,7 +47,8 @@ export function useUpdateMe() {
 export function useDownloadBackup() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => apiDownload("/me/backup", backupFileName("latest")),
+    // The server names the file by the user's date; this name is only a fallback.
+    mutationFn: () => apiDownload("/me/backup", "outgo-backup.json"),
     onSuccess: async ({ blob, fileName }) => {
       saveFile(blob, fileName);
       toast.success("Backup downloaded");
