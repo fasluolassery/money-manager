@@ -7,6 +7,7 @@ import {
 import * as React from "react";
 import { FieldChrome, fieldAriaProps, useFieldIds } from "@/components/field-chrome.js";
 import { Input } from "@/components/ui/input.js";
+import { cn } from "@/lib/utils.js";
 
 export interface MoneyInputProps {
   label: string;
@@ -18,6 +19,9 @@ export interface MoneyInputProps {
   error?: string;
   disabled?: boolean;
   id?: string;
+  /** `xl` is the Add sheet's big amount (UI.md 3.2, `amount-xl`). */
+  size?: "default" | "xl";
+  autoFocus?: boolean;
 }
 
 const UNSIGNED_TEXT = /^\d*(\.\d{0,2})?$/;
@@ -60,7 +64,10 @@ export function MoneyInput({
   error,
   disabled,
   id,
+  size = "default",
+  autoFocus,
 }: MoneyInputProps) {
+  const xl = size === "xl";
   const { fieldId } = useFieldIds(id);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const caret = React.useRef<number | null>(null);
@@ -98,7 +105,10 @@ export function MoneyInput({
       <div className="relative">
         <span
           aria-hidden
-          className="text-body text-text-muted pointer-events-none absolute inset-y-0 left-3 flex items-center"
+          className={cn(
+            "text-text-muted pointer-events-none absolute inset-y-0 left-3 flex items-center",
+            xl ? "text-amount-xl" : "text-body",
+          )}
         >
           ₹
         </span>
@@ -109,7 +119,8 @@ export function MoneyInput({
           inputMode="decimal"
           autoComplete="off"
           placeholder="0"
-          className="pl-8 tabular-nums"
+          className={cn("tabular-nums", xl ? "h-16 pl-12 text-amount-xl" : "pl-8")}
+          autoFocus={autoFocus}
           disabled={disabled}
           value={text}
           onChange={handleChange}

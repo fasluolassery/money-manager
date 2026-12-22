@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 69 |
+| With at least one test | 72 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -35,14 +35,14 @@
 | FR-4.4 | Must | When I edit a manual transaction I can switch its type between expense and income; I then have to pick a ca… | #20, #25 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.5 | Must | Fields: | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.6 | Must | An Add button is visible on every screen. | #13, #24 | transactions, apps/web | apps/web/src/app/layout/AppShell.test.tsx |
-| FR-4.7 | Must | Opening the form focuses the amount field and shows the number keypad on phones. | #24 | transactions, apps/web | not yet |
-| FR-4.8 | Must | The category picker only shows categories matching the selected type, with the most recently used ones first. | #24 | transactions, apps/web | not yet |
-| FR-4.9 | Must | Amount + one category tap + Save is enough. Saving an expense with defaults takes at most 3 taps after typi… | #24, #28 | transactions, apps/web | not yet |
+| FR-4.7 | Must | Opening the form focuses the amount field and shows the number keypad on phones. | #24 | transactions, apps/web | apps/web/src/features/transactions/components/AddTransactionForm.test.tsx |
+| FR-4.8 | Must | The category picker only shows categories matching the selected type, with the most recently used ones first. | #24 | transactions, apps/web | apps/web/src/features/transactions/category-order.test.ts<br>apps/web/src/features/transactions/components/AddTransactionForm.test.tsx |
+| FR-4.9 | Must | Amount + one category tap + Save is enough. Saving an expense with defaults takes at most 3 taps after typi… | #24, #28 | transactions, apps/web | apps/web/src/features/transactions/components/AddTransactionForm.test.tsx |
 | FR-4.10 | Must | Amount must be greater than 0, have at most 2 decimal places, and be at most ₹1,00,00,000 (one crore). | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.11 | Must | Date cannot be in the future. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts |
 | FR-4.12 | Must | Payee and note are at most 100 and 500 characters. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.13 | Must | Payee autocomplete: The payee field suggests payees I've used before. | #26 | transactions | not yet |
-| FR-4.14 | Must | Failed saves: If saving fails (e.g. the network drops), the form keeps everything I typed, shows an error a… | #20, #24 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-4.14 | Must | Failed saves: If saving fails (e.g. the network drops), the form keeps everything I typed, shows an error a… | #20, #24 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/web/src/features/transactions/components/AddTransactionForm.test.tsx<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-5.1 | Must | Transactions: add, edit and delete income and expenses (see Rule 4). | #20, #25 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts |
 | FR-5.2 | Must | Every category is either an expense or an income category (except the built-in Lending category, see Rule 8). | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.3 | Must | Every category has an emoji icon, which I can change. | #22, #59 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/components/emoji-picker/emoji-picker.test.ts<br>packages/shared/src/emoji.test.ts<br>packages/shared/src/schemas/categories.test.ts |
@@ -150,7 +150,7 @@
 | FR-11.2 | Must | The frontend and the API must be served from the same site. Otherwise browsers treat the session cookie as … | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-11.3 | Must | The server must stay always on. A host that sleeps when idle is ruled out, because a slow first load breaks… | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-12.1 | Must | Navigation: a bottom tab bar on phones and a sidebar on laptops, with these sections: | #13 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |
-| FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |
+| FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | not yet |
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
 | FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | not yet |
