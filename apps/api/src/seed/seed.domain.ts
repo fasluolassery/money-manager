@@ -2,6 +2,7 @@ import {
   addDays,
   addMonths,
   type CalendarDate,
+  type CreateLendingBody,
   type CreateTransactionBody,
   dayInMonth,
   dayOfMonth,
@@ -261,6 +262,31 @@ export function sampleBills(today: CalendarDate): SampleBill[] {
       frequency: "quarterly",
       nextDueDate: dayInMonth(nextMonth, 28),
       note: "Family floater",
+    },
+  ];
+}
+
+/**
+ * A few lending records (DESIGN 11.8): money I lent that's overdue, money I lent with no due
+ * date, and money I borrowed, so both directions and the overdue state show on screen.
+ */
+export function sampleLending(today: CalendarDate): CreateLendingBody[] {
+  return [
+    {
+      person: "Rahul",
+      direction: "lent",
+      amount: 200_000 as Paise,
+      date: addDays(today, -40),
+      dueDate: addDays(today, -10),
+      note: "Concert tickets",
+    },
+    { person: "Asha", direction: "lent", amount: 75_000 as Paise, date: addDays(today, -6) },
+    {
+      person: "Vikram",
+      direction: "borrowed",
+      amount: 1_000_000 as Paise,
+      date: addDays(today, -20),
+      dueDate: addDays(today, 40),
     },
   ];
 }

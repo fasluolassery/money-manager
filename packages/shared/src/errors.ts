@@ -61,6 +61,7 @@ export const RULE_MESSAGES = {
   billNothingToUndo: "This bill has no paid or skipped cycle to undo.",
   repaymentTooLarge: "A repayment can't be more than the amount left.",
   lendingAmountBelowRepaid: "The amount can't be less than what's already been repaid.",
+  lendingDirectionLocked: "This record has repayments, so lent or borrowed can't change.",
 } as const;
 
 /** Messages for `409 CONFLICT` on a unique name (DESIGN 9.6). */
