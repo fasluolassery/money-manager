@@ -12,13 +12,14 @@ export type SeedUser = { userId: string; name: string; email: string };
  * Null when there's no such user, or several and no email to choose by.
  */
 export async function findSeedUser(db: Db, email?: string): Promise<SeedUser | null> {
+  // Better Auth may store the id as a string or an ObjectId; both print as the session's userId.
   const users = await db
-    .collection<{ name: string; email: string }>(AUTH_USERS_COLLECTION)
+    .collection<{ _id: unknown; name: string; email: string }>(AUTH_USERS_COLLECTION)
     .find(email === undefined ? {} : { email }, { limit: 2 })
     .toArray();
   const [user] = users;
   if (user === undefined || users.length > 1) return null;
-  return { userId: user._id.toHexString(), name: user.name, email: user.email };
+  return { userId: String(user._id), name: user.name, email: user.email };
 }
 
 /** Removes the user's transactions (Trash included) and categories, so the seed starts clean. */

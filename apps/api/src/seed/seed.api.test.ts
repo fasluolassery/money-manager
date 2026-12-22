@@ -77,6 +77,6 @@ describe("seedDevData", () => {
     expect(await findSeedUser(ctx.db.db)).toBeNull();
     const [someone] = await ctx.db.db.collection("user").find().toArray();
     const chosen = await findSeedUser(ctx.db.db, someone?.email);
-    expect(chosen?.userId).toBe(someone?._id.toHexString());
+    expect(chosen?.userId).toBe(String(someone?._id));
   });
 });
