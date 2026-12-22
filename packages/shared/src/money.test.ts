@@ -10,6 +10,7 @@ import {
   type Paise,
   parseRupees,
   parseSignedRupees,
+  progressPercent,
   sharePercent,
   subtractPaise,
   sumPaise,
@@ -223,5 +224,16 @@ describe("sharePercent", () => {
         },
       ),
     );
+  });
+});
+
+describe("progressPercent", () => {
+  it("[FR-6.6] rounds down, so 100% only once the target is reached, and caps at 100", () => {
+    expect(progressPercent(paise(1_400_000), paise(2_000_000))).toBe(70);
+    expect(progressPercent(paise(1_999_999), paise(2_000_000))).toBe(99);
+    expect(progressPercent(paise(2_000_000), paise(2_000_000))).toBe(100);
+    expect(progressPercent(paise(2_500_000), paise(2_000_000))).toBe(100);
+    expect(progressPercent(paise(0), paise(2_000_000))).toBe(0);
+    expect(progressPercent(paise(5), paise(0))).toBe(0);
   });
 });

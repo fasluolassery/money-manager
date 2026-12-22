@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 124 |
+| With at least one test | 130 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -64,12 +64,12 @@
 | FR-6.3 | Must | Contributions are tracked only inside the goal. They do not create transactions and do not appear in spendi… | #48 | goals | not yet |
 | FR-6.4 | Must | Withdrawals from a goal are not allowed. | #48 | goals | not yet |
 | FR-6.5 | Must | I can edit or delete a contribution to fix mistakes. | #48 | goals | not yet |
-| FR-6.6 | Must | Progress: Each goal shows the amount saved, the amount remaining and the percentage reached. If it has a de… | #47, #49 | goals | not yet |
-| FR-6.7 | Must | Statuses: | #47, #49 | goals | not yet |
-| FR-6.8 | Must | The contribution that reaches the target may exceed it. Completed goals accept no new contributions. | #47, #48 | goals | not yet |
-| FR-6.9 | Must | If I lower the target to or below the saved amount, the goal becomes completed. | #47, #48 | goals | not yet |
-| FR-6.10 | Must | If editing or deleting contributions brings the saved amount back below the target, the goal becomes active… | #47, #48 | goals | not yet |
-| FR-6.11 | Must | If I raise the target of a completed goal above the saved amount, it becomes active again. Completed goals … | #47, #48 | goals | not yet |
+| FR-6.6 | Must | Progress: Each goal shows the amount saved, the amount remaining and the percentage reached. If it has a de… | #47, #49 | goals | apps/api/src/modules/goals/goals.domain.test.ts<br>packages/shared/src/money.test.ts |
+| FR-6.7 | Must | Statuses: | #47, #49 | goals | apps/api/src/modules/goals/goals.domain.test.ts |
+| FR-6.8 | Must | The contribution that reaches the target may exceed it. Completed goals accept no new contributions. | #47, #48 | goals | apps/api/src/modules/goals/goals.domain.test.ts |
+| FR-6.9 | Must | If I lower the target to or below the saved amount, the goal becomes completed. | #47, #48 | goals | apps/api/src/modules/goals/goals.domain.test.ts |
+| FR-6.10 | Must | If editing or deleting contributions brings the saved amount back below the target, the goal becomes active… | #47, #48 | goals | apps/api/src/modules/goals/goals.domain.test.ts |
+| FR-6.11 | Must | If I raise the target of a completed goal above the saved amount, it becomes active again. Completed goals … | #47, #48 | goals | apps/api/src/modules/goals/goals.domain.test.ts |
 | FR-6.12 | Must | Deleting a goal deletes it and its contributions permanently, after confirmation. | #48, #49 | goals | not yet |
 | FR-7.1 | Must | A bill has: | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.2 | Must | Frequency: Monthly or every 3 months. | #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts |

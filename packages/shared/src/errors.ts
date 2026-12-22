@@ -59,6 +59,7 @@ export const RULE_MESSAGES = {
   billPaused: "This bill is paused. Resume it first.",
   billNotPaused: "This bill isn't paused.",
   billNothingToUndo: "This bill has no paid or skipped cycle to undo.",
+  goalCompleted: "This goal is complete, so it takes no more contributions.",
   repaymentTooLarge: "A repayment can't be more than the amount left.",
   lendingAmountBelowRepaid: "The amount can't be less than what's already been repaid.",
   lendingDirectionLocked: "This record has repayments, so lent or borrowed can't change.",

@@ -129,3 +129,12 @@ export function sharePercent(part: Paise, total: Paise): number {
   if (total <= 0) return 0;
   return Math.round((part * 100) / total);
 }
+
+/**
+ * Progress toward a target as a whole percent, rounded down so it shows 100% only once the target
+ * is reached, and capped at 100 when a contribution goes past it (FR-6.6, FR-6.8).
+ */
+export function progressPercent(saved: Paise, target: Paise): number {
+  if (target <= 0) return 0;
+  return Math.min(100, Math.floor((saved * 100) / target));
+}
