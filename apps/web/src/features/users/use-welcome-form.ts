@@ -11,10 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { toast } from "sonner";
-import { handleStaleRecord } from "@/lib/handle-stale-record.js";
-import { queryKeys } from "@/lib/query-keys.js";
-import { saveErrorFields, saveErrorMessage, useUpdateMe } from "./api.js";
+import { showProfileSaveError, useUpdateMe } from "./api.js";
 import { detectTimezone } from "./timezones.js";
 
 export type WelcomeValues = {
@@ -58,12 +55,7 @@ export function useWelcomeForm(me: MeResponse) {
   function save(body: PatchMeBody) {
     updateMe.mutate(body, {
       onSuccess: () => navigate("/", { replace: true }),
-      onError: (error) => {
-        if (handleStaleRecord(error, queryClient, queryKeys.me())) return;
-        const fields = saveErrorFields(error);
-        if (fields.length > 0) showFieldErrors(fields);
-        else toast.error(saveErrorMessage(error));
-      },
+      onError: (error) => showProfileSaveError(error, queryClient, showFieldErrors),
     });
   }
 

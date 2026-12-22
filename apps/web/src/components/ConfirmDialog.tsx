@@ -1,3 +1,4 @@
+import type * as React from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +20,12 @@ interface ConfirmDialogProps {
   /** Label for the confirm action button — must describe the action, never "OK" (UI.md 9.2). */
   confirmLabel: string;
   onConfirm: () => void;
+  /** Extra content between the description and the buttons, e.g. a picker the action needs. */
+  children?: React.ReactNode;
+  /** Keeps the confirm button off until the content is complete. */
+  confirmDisabled?: boolean;
+  /** Leaves the dialog open after confirm, for an action that closes it once it has finished. */
+  stayOpen?: boolean;
 }
 
 /**
@@ -32,6 +39,9 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  children,
+  confirmDisabled = false,
+  stayOpen = false,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -40,12 +50,17 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           {/* Cancel is first in DOM (flex-row-reverse puts it last visually) and receives autoFocus per UI.md 9.2 */}
           <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
           <AlertDialogAction
             className={cn(buttonVariants({ variant: "destructive" }))}
-            onClick={onConfirm}
+            onClick={(event) => {
+              if (stayOpen) event.preventDefault();
+              onConfirm();
+            }}
+            disabled={confirmDisabled}
           >
             {confirmLabel}
           </AlertDialogAction>
