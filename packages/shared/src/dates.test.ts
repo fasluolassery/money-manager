@@ -7,6 +7,7 @@ import {
   dayOfMonth,
   formatFormDate,
   formatListDate,
+  formatMonthName,
   fromLocalDate,
   isCalendarDate,
   isMonth,
@@ -178,5 +179,12 @@ describe("date formats", () => {
         expect(formatFormDate(d).split("/").reverse().join("-")).toBe(d);
       }),
     );
+  });
+});
+
+describe("month names", () => {
+  it("[FR-14.5] names a calendar month in full, for headings", () => {
+    expect(formatMonthName(month("2026-11"))).toBe("November");
+    expect(formatMonthName(month("2027-01"))).toBe("January");
   });
 });

@@ -49,7 +49,8 @@ describe("GET /home", () => {
     const res = await getHome(cookie);
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ success: true, data: { balance: 6_265_000 } });
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.balance).toBe(6_265_000);
   });
 
   it("[FR-9.16] returns a negative balance", async () => {
@@ -67,7 +68,14 @@ describe("GET /home", () => {
 
     const res = await getHome(cookie);
 
-    expect(res.body.data).toEqual({ balance: 0 });
+    expect(res.body.data).toEqual({
+      balance: 0,
+      month: "2026-11",
+      spent: 0,
+      income: 0,
+      topCategories: [],
+      recent: [],
+    });
     expect(res.text).not.toMatch(/userId|_id|nameLower|idempotencyKey/);
   });
 
