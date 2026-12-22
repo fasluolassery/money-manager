@@ -118,9 +118,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
 export type DownloadedFile = { blob: Blob; fileName: string };
 
-/** The name a `Content-Disposition: attachment; filename="…"` header gives, if any. */
+/** The name a `Content-Disposition: attachment; filename=…` header gives, quoted or not. */
 function attachmentName(header: string | null): string | null {
-  return header?.match(/filename="([^"]+)"/)?.[1] ?? null;
+  return header?.match(/filename="?([^";]+)"?/)?.[1] ?? null;
 }
 
 /**

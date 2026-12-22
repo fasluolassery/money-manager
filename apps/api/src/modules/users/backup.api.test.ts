@@ -85,7 +85,7 @@ describe("GET /me/backup: the file", () => {
     expect(res.status).toBe(200);
     expect(res.headers["content-type"]).toMatch(/application\/json/);
     expect(res.headers["content-disposition"]).toBe(
-      `attachment; filename="outgo-backup-${LOCAL_DATE}.json"`,
+      `attachment; filename=outgo-backup-${LOCAL_DATE}.json`,
     );
     const file = backupFileSchema.parse(JSON.parse(res.text));
     expect(file).toMatchObject({ formatVersion: 1, exportedAt: NOW });

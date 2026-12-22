@@ -31,7 +31,8 @@ beforeEach(() => {
     ok: true,
     status: 200,
     headers: new Headers({
-      "Content-Disposition": 'attachment; filename="outgo-backup-2026-11-25.json"',
+      // Express leaves the quotes off a plain name.
+      "Content-Disposition": "attachment; filename=outgo-backup-2026-11-25.json",
     }),
     blob: async () => FILE,
   });
