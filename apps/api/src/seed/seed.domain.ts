@@ -1,4 +1,5 @@
 import {
+  addDays,
   addMonths,
   type CalendarDate,
   type CreateTransactionBody,
@@ -213,4 +214,53 @@ export function sampleTransactions(today: CalendarDate, seed = 46): SampleTransa
 /** The opening balance the seed sets: ₹25,000 on the first seeded day (FR-9.14). */
 export function seedOpeningBalance(today: CalendarDate): { amount: Paise; date: CalendarDate } {
   return { amount: 2_500_000 as Paise, date: monthBounds(addMonths(monthOf(today), -3)).first };
+}
+
+/** A bill to create, with its category named rather than identified. */
+export type SampleBill = {
+  name: string;
+  amount: Paise;
+  category: string;
+  frequency: "monthly" | "quarterly";
+  nextDueDate: CalendarDate;
+  note?: string;
+};
+
+/**
+ * A few bills around today (DESIGN 11.8): one overdue, one due in two days and two later, so
+ * every bill status shows on screen.
+ */
+export function sampleBills(today: CalendarDate): SampleBill[] {
+  const nextMonth = addMonths(monthOf(today), 1);
+  return [
+    {
+      name: "Electricity",
+      amount: 184_000 as Paise,
+      category: "Bills",
+      frequency: "monthly",
+      nextDueDate: addDays(today, 2),
+    },
+    {
+      name: "Broadband",
+      amount: 59_900 as Paise,
+      category: "Bills",
+      frequency: "monthly",
+      nextDueDate: addDays(today, -3),
+    },
+    {
+      name: "Netflix",
+      amount: 64_900 as Paise,
+      category: "Entertainment",
+      frequency: "monthly",
+      nextDueDate: dayInMonth(nextMonth, 15),
+    },
+    {
+      name: "Health insurance",
+      amount: 450_000 as Paise,
+      category: "Health",
+      frequency: "quarterly",
+      nextDueDate: dayInMonth(nextMonth, 28),
+      note: "Family floater",
+    },
+  ];
 }

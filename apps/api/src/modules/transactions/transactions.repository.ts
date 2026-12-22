@@ -253,6 +253,15 @@ export function createTransactionsRepository({ db }: { db: Db }) {
         { userId, categoryId: new ObjectId(categoryId) },
         { limit: 1 },
       )) > 0,
+    /** Turns bill payments into manual transactions when their bill is deleted (FR-7.17). */
+    makeManual: async (userId: string, ids: readonly Id[], now: Date, session?: DbSession) => {
+      if (ids.length === 0) return;
+      await transactions.updateMany(
+        { userId, _id: { $in: ids.map(objectId) } },
+        { $set: { source: { kind: "manual" }, updatedAt: now }, $inc: { version: 1 } },
+        { session },
+      );
+    },
     moveToCategory: (userId: string, move: CategoryMove, session?: DbSession) =>
       moveToCategory(transactions, userId, { move, session }),
     findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),

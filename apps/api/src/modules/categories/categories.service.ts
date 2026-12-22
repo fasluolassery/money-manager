@@ -12,6 +12,7 @@ import type { Clock } from "../../clock.js";
 import type { MongoClient } from "../../db/client.js";
 import { withTransaction } from "../../db/transaction.js";
 import { NotFoundError, RuleViolationError } from "../../errors.js";
+import type { BillsRepository } from "../bills/bills.repository.js";
 import type { TransactionsRepository } from "../transactions/transactions.repository.js";
 import {
   assertDeletable,
@@ -31,23 +32,34 @@ export type CategoriesService = ReturnType<typeof createCategoriesService>;
 export type CategoriesServiceDeps = {
   categoriesRepository: CategoriesRepository;
   transactionsRepository: TransactionsRepository;
+  billsRepository: BillsRepository;
   mongoClient: MongoClient;
   clock: Clock;
 };
 
+/** Whether any transaction or bill uses the category (FR-5.8). */
+async function isInUse(deps: CategoriesServiceDeps, userId: string, id: CategoryId) {
+  const [transactions, bills] = await Promise.all([
+    deps.transactionsRepository.hasTransactionsInCategory(userId, id),
+    deps.billsRepository.hasBillsInCategory(userId, id),
+  ]);
+  return transactions || bills;
+}
+
 /**
- * Deletes a category. One in use needs a category of the same type to take its transactions;
- * moving them and deleting it commit together or not at all (FR-5.8, DESIGN 4.6).
+ * Deletes a category. One in use needs a category of the same type to take its transactions and
+ * bills; moving them and deleting it commit together or not at all (FR-5.8, DESIGN 4.6).
  */
 async function deleteCategory(
   deps: CategoriesServiceDeps,
   category: Category & { userId: string },
   body: DeleteCategoryBody,
 ): Promise<void> {
-  const { categoriesRepository, transactionsRepository, mongoClient, clock } = deps;
+  const { categoriesRepository, transactionsRepository, billsRepository, mongoClient, clock } =
+    deps;
   const { userId } = category;
   assertDeletable(category);
-  if (!(await transactionsRepository.hasTransactionsInCategory(userId, category.id))) {
+  if (!(await isInUse(deps, userId, category.id))) {
     await categoriesRepository.deleteCategory(category, body.version);
     return;
   }
@@ -59,6 +71,7 @@ async function deleteCategory(
   await withTransaction(mongoClient, async (session) => {
     const move = { from: category.id, to, now: clock.now() };
     await transactionsRepository.moveToCategory(userId, move, session);
+    await billsRepository.moveToCategory(userId, move, session);
     await categoriesRepository.deleteCategory(category, body.version, session);
   });
 }

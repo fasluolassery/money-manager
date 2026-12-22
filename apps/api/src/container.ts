@@ -5,6 +5,9 @@ import { type AuthAdapter, createAuthAdapter } from "./auth/auth-adapter.js";
 import { type Clock, systemClock } from "./clock.js";
 import type { Config } from "./config.js";
 import type { Db, DbHandle, MongoClient } from "./db/client.js";
+import { registerBillsModule } from "./modules/bills/bills.register.js";
+import type { BillsRepository } from "./modules/bills/bills.repository.js";
+import type { BillsService } from "./modules/bills/bills.service.js";
 import { registerCategoriesModule } from "./modules/categories/categories.register.js";
 import type { CategoriesRepository } from "./modules/categories/categories.repository.js";
 import type { CategoriesService } from "./modules/categories/categories.service.js";
@@ -28,6 +31,8 @@ export type AppCradle = {
   clock: Clock;
   auth: Auth;
   authAdapter: AuthAdapter;
+  billsRepository: BillsRepository;
+  billsService: BillsService;
   categoriesRepository: CategoriesRepository;
   categoriesService: CategoriesService;
   reportsService: ReportsService;
@@ -64,6 +69,7 @@ export function createAppContainer(input: CreateContainerInput): AwilixContainer
   });
 
   // One registration call per feature module.
+  registerBillsModule(container);
   registerCategoriesModule(container);
   registerReportsModule(container);
   registerTransactionsModule(container);
