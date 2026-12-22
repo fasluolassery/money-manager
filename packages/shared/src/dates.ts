@@ -106,6 +106,14 @@ export function addMonths(month: Month, delta: number): Month {
   return `${String(year).padStart(4, "0")}-${padTwoDigits(index - year * 12 + 1)}` as Month;
 }
 
+/** The calendar date `days` days after `date`; a negative `days` goes back (Spec Rule 9). */
+export function addDays(date: CalendarDate, days: number): CalendarDate {
+  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
+  const moved = new Date(Date.UTC(year, month - 1, day + days));
+  const y = String(moved.getUTCFullYear()).padStart(4, "0");
+  return `${y}-${padTwoDigits(moved.getUTCMonth() + 1)}-${padTwoDigits(moved.getUTCDate())}` as CalendarDate;
+}
+
 /** The day of the month a date falls on, 1–31. */
 export function dayOfMonth(date: CalendarDate): number {
   return Number(date.slice(8, 10));

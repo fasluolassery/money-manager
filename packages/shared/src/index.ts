@@ -6,6 +6,7 @@ export * from "./dates.js";
 export * from "./emoji.js";
 export * from "./errors.js";
 export * from "./money.js";
+export * from "./schemas/bills.js";
 export * from "./schemas/categories.js";
 export * from "./schemas/common.js";
 export * from "./schemas/home.js";
