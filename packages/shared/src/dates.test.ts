@@ -6,6 +6,7 @@ import {
   type CalendarDate,
   dayInMonth,
   dayOfMonth,
+  daysBetween,
   formatFormDate,
   formatListDate,
   formatMonthName,
@@ -187,6 +188,16 @@ describe("month names", () => {
   it("[FR-14.5] names a calendar month in full, for headings", () => {
     expect(formatMonthName(month("2026-11"))).toBe("November");
     expect(formatMonthName(month("2027-01"))).toBe("January");
+  });
+});
+
+describe("daysBetween", () => {
+  it("[FR-7.8] [FR-7.9] counts calendar days across month, year and leap days", () => {
+    expect(daysBetween(date("2026-11-24"), date("2026-11-27"))).toBe(3);
+    expect(daysBetween(date("2026-11-24"), date("2026-11-24"))).toBe(0);
+    expect(daysBetween(date("2026-11-24"), date("2026-11-21"))).toBe(-3);
+    expect(daysBetween(date("2026-12-30"), date("2027-01-02"))).toBe(3);
+    expect(daysBetween(date("2028-02-28"), date("2028-03-01"))).toBe(2);
   });
 });
 

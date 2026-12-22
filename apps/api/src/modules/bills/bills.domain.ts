@@ -66,6 +66,14 @@ export function billStatus(
   return "later";
 }
 
+/**
+ * The last due date that shows on Home today: anything due by then is upcoming or overdue
+ * (FR-7.8, FR-7.9), unless the bill is paused (FR-7.16).
+ */
+export function dueThrough(today: CalendarDate): CalendarDate {
+  return addDays(today, UPCOMING_DAYS);
+}
+
 /** A bill as the service works with it. */
 export type Bill = {
   id: Id;

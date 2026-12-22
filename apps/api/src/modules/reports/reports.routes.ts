@@ -19,7 +19,8 @@ const lendingNote = "includeLending=false leaves out Lending transactions (defau
 registerRoute({
   method: "GET",
   path: "/api/v1/home",
-  summary: "Home's figures: for now the overall balance",
+  summary:
+    "Home: the overall balance, this month's spent, income and top categories, the newest transactions, and the bills upcoming or overdue today",
   auth: true,
   responseSchema: homeResponseSchema,
 });

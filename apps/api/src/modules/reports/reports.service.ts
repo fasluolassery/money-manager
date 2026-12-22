@@ -16,6 +16,8 @@ import {
 } from "@money-manager/shared";
 import type { Clock } from "../../clock.js";
 import { NotFoundError, ValidationError } from "../../errors.js";
+import { dueThrough, toBillResponse } from "../bills/bills.domain.js";
+import type { BillsRepository } from "../bills/bills.repository.js";
 import type { CategoriesRepository } from "../categories/categories.repository.js";
 import { toTransactionResponse } from "../transactions/transactions.domain.js";
 import type { TransactionsRepository } from "../transactions/transactions.repository.js";
@@ -36,6 +38,7 @@ export type ReportsService = ReturnType<typeof createReportsService>;
 
 export type ReportsServiceDeps = {
   transactionsRepository: TransactionsRepository;
+  billsRepository: BillsRepository;
   categoriesRepository: CategoriesRepository;
   usersRepository: UsersRepository;
   clock: Clock;
@@ -72,16 +75,17 @@ async function labelled<T extends { categoryId: string }>(
  * the Reports summary's for the current month.
  */
 async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeResponse> {
-  const { transactionsRepository } = deps;
+  const { transactionsRepository, billsRepository } = deps;
   const profile = await loadProfile(deps, userId);
   const month = monthOf(profile.today);
   const { first, last } = monthBounds(month);
   const scope = { userId, from: first, to: last, includeLending: true };
-  const [balanceTotals, totals, byCategory, recent] = await Promise.all([
+  const [balanceTotals, totals, byCategory, recent, due] = await Promise.all([
     transactionsRepository.balanceTotals(userId, profile.openingBalanceDate),
     transactionsRepository.totalsIn(scope),
     transactionsRepository.spentByCategory(scope),
     transactionsRepository.listPage(userId, { limit: HOME_LIMITS.recent }),
+    billsRepository.listDue(userId, dueThrough(profile.today)),
   ]);
   const top = spendingByCategory(byCategory).slice(0, HOME_LIMITS.topCategories);
   const { spent, income } = monthTotals(totals);
@@ -92,6 +96,7 @@ async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeRe
     income,
     topCategories: await labelled(deps, userId, top),
     recent: recent.items.map(toTransactionResponse),
+    billsDue: due.map((bill) => toBillResponse(bill, profile.today)),
   };
 }
 
