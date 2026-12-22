@@ -1,53 +1,84 @@
-import { ERROR_MESSAGES } from "@money-manager/shared";
+import { formatRupees, type MeResponse } from "@money-manager/shared";
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button.js";
+import { ErrorState } from "@/components/ErrorState.js";
+import { Skeleton } from "@/components/ui/skeleton.js";
+import { LogOutButton } from "@/features/settings/components/LogOutButton.js";
+import { OpeningBalanceSheet } from "@/features/settings/components/OpeningBalanceSheet.js";
+import { SettingsRow, SettingsSection } from "@/features/settings/components/SettingsRow.js";
 import {
-  signOutCurrentSession,
-  useAuthSession,
-  useInvalidateAuthSession,
-} from "@/lib/auth-session.js";
+  THEME_LABELS,
+  ThemeSheet,
+  useThemeChoice,
+} from "@/features/settings/components/ThemeSheet.js";
+import { TimezoneSetting } from "@/features/settings/components/TimezoneSetting.js";
+import { useMe } from "@/features/users/api.js";
+import { ApiError } from "@/lib/api-client.js";
+import { APP_VERSION } from "@/lib/app-version.js";
+import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
-/** Settings shell for #17: log out current session only (UI.md 3.7; all-devices is #53). */
+type Sheet = "openingBalance" | "theme" | null;
+
+function SettingsSections({ me }: { me: MeResponse }) {
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const theme = useThemeChoice();
+  const closeUnless = (name: Sheet) => (open: boolean) => setSheet(open ? name : null);
+  return (
+    <>
+      <SettingsSection title="Money">
+        <SettingsRow
+          label="Opening balance"
+          value={formatRupees(me.openingBalance)}
+          onClick={() => setSheet("openingBalance")}
+        />
+        <SettingsRow label="Categories" to="/settings/categories" />
+      </SettingsSection>
+      <SettingsSection title="App">
+        <SettingsRow
+          label="Theme"
+          value={THEME_LABELS[theme.choice]}
+          onClick={() => setSheet("theme")}
+        />
+        <TimezoneSetting me={me} />
+      </SettingsSection>
+      <SettingsSection title="Account">
+        <p className="px-2 text-body text-text-muted">{me.email}</p>
+        <LogOutButton />
+      </SettingsSection>
+      <OpeningBalanceSheet
+        me={me}
+        open={sheet === "openingBalance"}
+        onOpenChange={closeUnless("openingBalance")}
+      />
+      <ThemeSheet
+        open={sheet === "theme"}
+        onOpenChange={closeUnless("theme")}
+        choice={theme.choice}
+        onChange={theme.change}
+      />
+    </>
+  );
+}
+
+/** Settings (UI.md 3.7, FR-12.7). Backup, log out of all devices and account deletion come later. */
 export default function SettingsPage() {
   usePageTitle("Settings");
-  const navigate = useNavigate();
-  const { data: session } = useAuthSession();
-  const invalidateSession = useInvalidateAuthSession();
-  const [busy, setBusy] = useState(false);
-
-  async function logOut() {
-    setBusy(true);
-    try {
-      await signOutCurrentSession();
-      invalidateSession();
-      void navigate("/sign-in", { replace: true });
-    } catch {
-      toast.error(ERROR_MESSAGES.INTERNAL_ERROR);
-      setBusy(false);
-    }
-  }
-
+  const me = useMe();
+  const showSkeleton = useDelayedLoading(me.isPending);
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-title text-text">Settings</h1>
-      <section className="flex flex-col gap-2">
-        <h2 className="text-caption text-text-muted">Account</h2>
-        {session !== null && session !== undefined ? (
-          <p className="text-body text-text">{session.user.name}</p>
-        ) : null}
-        <Button
-          type="button"
-          variant="ghost"
-          className="justify-start px-0"
-          busy={busy}
-          onClick={() => void logOut()}
-        >
-          Log out
-        </Button>
-      </section>
+      {me.isError ? (
+        <ErrorState
+          requestId={me.error instanceof ApiError ? me.error.requestId : undefined}
+          onRetry={() => void me.refetch()}
+        />
+      ) : me.data === undefined ? (
+        showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />
+      ) : (
+        <SettingsSections me={me.data} />
+      )}
+      <p className="text-center text-caption text-text-muted">Version {APP_VERSION}</p>
     </div>
   );
 }

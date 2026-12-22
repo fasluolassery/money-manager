@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 81 |
+| With at least one test | 83 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -47,10 +47,10 @@
 | FR-5.2 | Must | Every category is either an expense or an income category (except the built-in Lending category, see Rule 8). | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.3 | Must | Every category has an emoji icon, which I can change. | #22, #59 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/components/emoji-picker/emoji-picker.test.ts<br>packages/shared/src/emoji.test.ts<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.4 | Must | New users start with a default set: | #18 | categories | apps/api/src/modules/categories/categories.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |
-| FR-5.5 | Must | I can add, rename and delete categories. | #22, #27 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |
+| FR-5.5 | Must | I can add, rename and delete categories. | #22, #27 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.6 | Must | Category names are unique per user, ignoring upper/lower case. | #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
 | FR-5.7 | Must | A category's type cannot be changed once it has transactions. | #22 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
-| FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>packages/shared/src/schemas/categories.test.ts |
+| FR-5.8 | Must | Deleting a category that has transactions or bills requires choosing another category of the same type to m… | #22, #36 | categories | apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts<br>apps/web/src/pages/settings/SettingsCategoriesPage.test.tsx<br>packages/shared/src/schemas/categories.test.ts |
 | FR-5.9 | Must | all views work on calendar months (Rule 14). | #30 | reports | apps/api/src/modules/reports/reports.ranges.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-5.10 | Must | Transaction list: filter by date range and category, search by note or payee. | #29 | transactions | not yet |
 | FR-5.11 | Must | Monthly summary: total spent per category for a chosen month. | #31, #32 | reports | apps/api/src/modules/reports/reports.figures.test.ts |
@@ -119,7 +119,7 @@
 | FR-9.11 | Must | Timestamps: Every record has createdAt and updatedAt. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.12 | Must | The app stores exactly these entities; DESIGN 5 defines their fields and storage. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx |
-| FR-9.14 | Must | The opening balance and its date are set at signup (Rule 13) and can be edited later. | #18, #27 | users, reports | not yet |
+| FR-9.14 | Must | The opening balance and its date are set at signup (Rule 13) and can be edited later. | #18, #27 | users, reports | apps/web/src/pages/SettingsPage.test.tsx |
 | FR-9.15 | Must | Transactions dated before the opening balance date still appear in every view, but not in the balance. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
 | FR-9.16 | Must | The balance can be negative. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts<br>apps/web/src/features/home/components/BalanceCard.test.tsx<br>packages/shared/src/money.test.ts |
 | FR-9.17 | Must | Trashed transactions do not count. | #23 | reports | apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/reports/reports.domain.test.ts |
@@ -155,7 +155,7 @@
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
 | FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | not yet |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | not yet |
-| FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | not yet |
+| FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | apps/web/src/lib/theme.test.ts<br>apps/web/src/pages/SettingsPage.test.tsx |
 | FR-13.1 | Must | On first sign-in, my account is created with the default categories (Rule 5), the built-in Lending category… | #18 | users | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |
 | FR-13.2 | Must | The welcome screen shows the timezone detected from my device (I can change it) and asks for an opening bal… | #18 | users | apps/api/src/modules/users/users.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/features/users/components/TimezonePicker.test.tsx<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/me.test.ts |
 | FR-13.3 | Must | Continue saves all three. Skip saves only the timezone; I can set the opening balance later in Settings. | #18 | users | apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/me.test.ts |
