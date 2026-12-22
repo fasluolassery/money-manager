@@ -1,12 +1,13 @@
 import { Plus } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation, useMatches } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { Button } from "@/components/ui/button.js";
+import { AddTransactionContext } from "@/lib/add-transaction.js";
 import { detailSlideIn, tabCrossFade } from "@/lib/motion.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
-import { AddTransactionDrawer } from "./AddTransactionDrawer.js";
+import { AddTransactionDrawer, preloadAddTransactionForm } from "./AddTransactionDrawer.js";
 import { BottomNav } from "./BottomNav.js";
 import { Sidebar } from "./Sidebar.js";
 import { TopBar } from "./TopBar.js";
@@ -34,15 +35,26 @@ function AnimatedOutlet() {
 }
 
 export function AppShell() {
-  const isDesktop = useMediaQuery("(min-width: 768px)");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const openAdd = useCallback(() => setDrawerOpen(true), []);
+  useEffect(preloadAddTransactionForm, []);
+  return (
+    <AddTransactionContext.Provider value={openAdd}>
+      <ShellLayout openAdd={openAdd} />
+      <AddTransactionDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
+    </AddTransactionContext.Provider>
+  );
+}
+
+function ShellLayout({ openAdd }: { openAdd: () => void }) {
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   if (isDesktop) {
     return (
       <div className="flex h-dvh overflow-hidden">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
-          <TopBar onAdd={() => setDrawerOpen(true)} />
+          <TopBar onAdd={openAdd} />
           <OfflineBanner />
           <main className="flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[1120px] px-4 py-6">
@@ -50,7 +62,6 @@ export function AppShell() {
             </div>
           </main>
         </div>
-        <AddTransactionDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
       </div>
     );
   }
@@ -69,12 +80,11 @@ export function AppShell() {
         variant="fab"
         size="icon"
         aria-label="Add transaction"
-        onClick={() => setDrawerOpen(true)}
+        onClick={openAdd}
         className="fixed right-4 z-10 bottom-[calc(5rem_+_env(safe-area-inset-bottom,0px))]"
       >
         <Plus className="icon-nav" aria-hidden />
       </Button>
-      <AddTransactionDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
     </div>
   );
 }
