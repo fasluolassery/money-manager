@@ -1,7 +1,9 @@
 import type { MeResponse, PatchMeBody } from "@money-manager/shared";
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { ApiError, apiRequest, type FieldError } from "@/lib/api-client.js";
+import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
 
 /** The signed-in user's name, email and profile settings (DESIGN 6.5). */
@@ -45,4 +47,19 @@ export function saveErrorFields(error: unknown): FieldError[] {
 /** The message to toast for a failed save: the server's own, or the catalogue's (DESIGN 9.6). */
 export function saveErrorMessage(error: unknown): string {
   return error instanceof ApiError ? error.message : ERROR_MESSAGES.INTERNAL_ERROR;
+}
+
+/**
+ * Shows a failed profile save: the stale-edit toast with Reload on a 409 (DESIGN 4.7), the
+ * per-field messages under the inputs (DESIGN 9.5), or a toast with the server's message.
+ */
+export function showProfileSaveError(
+  error: unknown,
+  queryClient: QueryClient,
+  showFieldErrors: (errors: FieldError[]) => void,
+): void {
+  if (handleStaleRecord(error, queryClient, queryKeys.me())) return;
+  const fields = saveErrorFields(error);
+  if (fields.length > 0) showFieldErrors(fields);
+  else toast.error(saveErrorMessage(error));
 }

@@ -16,6 +16,7 @@ export default defineConfig({
       {
         extends: true,
         resolve: { alias: { "@": path.resolve(__dirname, "apps/web/src") } },
+        define: { __APP_VERSION__: JSON.stringify("0.0.0-test") },
         test: {
           name: "web",
           root: "apps/web",
