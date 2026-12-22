@@ -39,3 +39,20 @@ export async function defaultCategoryId(db: Db, userId: string, name: string): P
   if (category === null) throw new Error(`No category called ${name} for ${userId}`);
   return category._id.toHexString();
 }
+
+/** Requests to `/categories` as a signed-in user, with the Origin header writes need (DESIGN 7.4). */
+export function categoryRequests(app: Application, appUrl: string) {
+  const origin = new URL(appUrl).origin;
+  const base = "/api/v1/categories";
+  const write =
+    (method: "post" | "patch" | "delete", path: string) => (cookie: string, body: object) =>
+      request(app)[method](path).set("Cookie", cookie).set("Origin", origin).send(body);
+  return {
+    list: (cookie: string) => request(app).get(base).set("Cookie", cookie),
+    create: write("post", base),
+    update: (cookie: string, id: string, body: object) =>
+      write("patch", `${base}/${id}`)(cookie, body),
+    remove: (cookie: string, id: string, body: object) =>
+      write("delete", `${base}/${id}`)(cookie, body),
+  };
+}

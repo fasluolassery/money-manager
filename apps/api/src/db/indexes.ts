@@ -14,6 +14,26 @@ export type CollectionRegistration = {
 
 const registrations: CollectionRegistration[] = [];
 
+/** The retry-key index every top-level collection has: unique per user, only when set (5.4). */
+export function idempotencyKeyIndex(name: string): CollectionIndexSpec {
+  return {
+    key: { userId: 1, idempotencyKey: 1 },
+    options: {
+      name,
+      unique: true,
+      partialFilterExpression: { idempotencyKey: { $type: "string" } },
+    },
+  };
+}
+
+/** Validator properties every app document shares: retry key, timestamps, version (5.6, 4.7). */
+export const RECORD_PROPERTIES = {
+  idempotencyKey: { bsonType: ["string", "null"] },
+  createdAt: { bsonType: "date" },
+  updatedAt: { bsonType: "date" },
+  version: { bsonType: ["int", "long"], minimum: 1 },
+} as const;
+
 /** Modules call this once at import time; `ensureIndexes` applies them at startup. */
 export function registerCollection(registration: CollectionRegistration): void {
   registrations.push(registration);

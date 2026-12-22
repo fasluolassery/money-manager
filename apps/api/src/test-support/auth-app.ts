@@ -48,7 +48,11 @@ export type AuthTestContext = {
 export async function createAuthTestContext(
   overrides: Partial<Config> = {},
   failingAuth?: AuthCore,
-  options: { clock?: Clock } = {},
+  options: {
+    clock?: Clock;
+    /** Replaces registrations before the app is built, e.g. a repository that fails mid-way. */
+    register?: (container: AwilixContainer<AppCradle>, db: DbHandle) => void;
+  } = {},
 ): Promise<AuthTestContext> {
   const uri = await getMemoryMongoUri();
   const db = await connectDb(uri, `t_${randomUUID().replaceAll("-", "")}`);
@@ -57,6 +61,7 @@ export async function createAuthTestContext(
   const logger = pino({ level: "silent" });
   const container = createAppContainer({ config, logger, dbHandle: db });
   if (options.clock !== undefined) container.register({ clock: asValue(options.clock) });
+  options.register?.(container, db);
   // Same options as production, including the hook that runs `ensureProfile` (DESIGN 7.2).
   const testAuth = betterAuth({
     ...buildAuthOptions({

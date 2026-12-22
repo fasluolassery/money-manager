@@ -3,8 +3,10 @@ export const APP_NAME = "Outgo";
 
 export * from "./assert-never.js";
 export * from "./dates.js";
+export * from "./emoji.js";
 export * from "./errors.js";
 export * from "./money.js";
+export * from "./schemas/categories.js";
 export * from "./schemas/common.js";
 export * from "./schemas/me.js";
 export * from "./schemas/transactions.js";

@@ -51,4 +51,14 @@ export const RULE_MESSAGES = {
   lendingCategoryManual: "Lending is only for lending records. Choose another category.",
   transactionNotManual: "This came from a bill or a lending record. Change it there instead.",
   transactionNotInTrash: "This transaction isn't in the Trash.",
+  lendingCategoryLocked: "Lending is built in, so it can't be renamed, retyped or deleted.",
+  categoryTypeLocked: "This category has transactions, so its type can't change.",
+  moveTargetRequired: "This category has transactions. Choose a category to move them to.",
+  moveTargetSame: "Choose a different category to move the transactions to.",
+  moveTargetType: "Choose a category of the same type to move the transactions to.",
+} as const;
+
+/** Messages for `409 CONFLICT` on a unique name (DESIGN 9.6). */
+export const CONFLICT_MESSAGES = {
+  categoryName: "You already have a category with that name.",
 } as const;

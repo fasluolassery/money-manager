@@ -1,3 +1,4 @@
+import { isExactlyOneEmoji } from "@money-manager/shared/emoji";
 import * as React from "react";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { Button } from "@/components/ui/button.js";
@@ -6,18 +7,7 @@ import { Label } from "@/components/ui/label.js";
 import { cn } from "@/lib/utils.js";
 import { EMOJI_GROUPS } from "./emoji-groups.js";
 
-/** Exactly one emoji grapheme (UI.md 5.4 / Spec Rule 5). Rejects letters and CJK. */
-export function isExactlyOneEmoji(text: string): boolean {
-  if (!text) return false;
-  const segments = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)];
-  if (segments.length !== 1) return false;
-  const grapheme = segments[0]?.segment ?? "";
-  if (/\p{Extended_Pictographic}/u.test(grapheme)) return true;
-  // Flag pairs (regional indicators) and keycaps (1️⃣)
-  if (/^\p{Regional_Indicator}{2}$/u.test(grapheme)) return true;
-  if (/^[0-9#*]\uFE0F?\u20E3$/u.test(grapheme)) return true;
-  return false;
-}
+export { isExactlyOneEmoji };
 
 interface EmojiGridProps {
   selected: string;
