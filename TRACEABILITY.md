@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 109 |
+| With at least one test | 110 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -77,16 +77,16 @@
 | FR-7.4 | Must | Each next due date is one or three months later, on that same day. If the month is shorter, it falls on the… | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.5 | Must | The next due date always moves forward from the due date, never from the date I paid. Paying late does not … | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.6 | Must | If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month b… | #35, #36 | bills | apps/api/src/modules/bills/bills.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
-| FR-7.7 | Must | Reminders appear inside the app only. Push notifications and emails are not part of the first version. | #39 | bills | not yet |
-| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>packages/shared/src/dates.test.ts |
-| FR-7.9 | Must | A bill past its due date that hasn't been paid or skipped shows as "overdue". | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.7 | Must | Reminders appear inside the app only. Push notifications and emails are not part of the first version. | #39 | bills | apps/api/src/modules/reports/home.bills.api.test.ts |
+| FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>apps/api/src/modules/reports/home.bills.api.test.ts<br>apps/web/src/features/bills/due-label.test.ts<br>apps/web/src/pages/HomePage.bills.test.tsx<br>packages/shared/src/dates.test.ts |
+| FR-7.9 | Must | A bill past its due date that hasn't been paid or skipped shows as "overdue". | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/reports/home.bills.api.test.ts<br>apps/web/src/features/bills/due-label.test.ts<br>apps/web/src/pages/HomePage.bills.test.tsx<br>packages/shared/src/dates.test.ts |
 | FR-7.10 | Must | "Today" is calculated in my timezone (Rule 9). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
-| FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts |
-| FR-7.12 | Must | The amount is pre-filled with the bill's amount and can be changed before confirming (for bills that vary, … | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts |
+| FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/web/src/pages/HomePage.bills.test.tsx |
+| FR-7.12 | Must | The amount is pre-filled with the bill's amount and can be changed before confirming (for bills that vary, … | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/web/src/pages/HomePage.bills.test.tsx |
 | FR-7.13 | Must | On confirming, the app creates an expense transaction with that amount, the bill's category, today's date, … | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
-| FR-7.14 | Must | The bill's next due date moves forward by its frequency. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.14 | Must | The bill's next due date moves forward by its frequency. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>apps/api/src/modules/reports/home.bills.api.test.ts |
 | FR-7.15 | Must | Skip this cycle: moves the next due date forward without creating a transaction (e.g. a subscription I didn… | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
-| FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>apps/api/src/modules/reports/home.bills.api.test.ts |
 | FR-7.17 | Must | Delete: deletes the bill permanently, after confirmation. Its past payment transactions are kept and become… | #36, #38 | bills | apps/api/src/modules/bills/bills.delete.api.test.ts |
 | FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.19 | Must | I can undo the most recent cycle only. Undoing a payment permanently removes its transaction and moves the … | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
@@ -151,7 +151,7 @@
 | FR-11.3 | Must | The server must stay always on. A host that sleeps when idle is ruled out, because a slow first load breaks… | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-12.1 | Must | Navigation: a bottom tab bar on phones and a sidebar on laptops, with these sections: | #13 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |
 | FR-12.2 | Must | The Add button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on e… | #13, #24 | apps/web | apps/web/src/app/layout/AppShell.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
-| FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | apps/api/src/modules/reports/home.api.test.ts<br>apps/web/src/lib/use-count-up.test.ts<br>apps/web/src/pages/HomePage.test.tsx |
+| FR-12.3 | Must | Home: | #33, #39, #45, #52 | reports, apps/web | apps/api/src/modules/reports/home.api.test.ts<br>apps/api/src/modules/reports/home.bills.api.test.ts<br>apps/web/src/lib/use-count-up.test.ts<br>apps/web/src/pages/HomePage.bills.test.tsx<br>apps/web/src/pages/HomePage.test.tsx |
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
 | FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | apps/web/src/pages/ReportsPage.test.tsx |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | not yet |

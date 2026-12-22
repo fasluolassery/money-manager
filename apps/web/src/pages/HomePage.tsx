@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useHome } from "@/features/home/api.js";
+import { BillsDueCard } from "@/features/home/components/BillsDueCard.js";
 import { HomeSummaryCard } from "@/features/home/components/HomeSummaryCard.js";
 import { RecentCard } from "@/features/home/components/RecentCard.js";
 import { TopCategoriesCard } from "@/features/home/components/TopCategoriesCard.js";
@@ -47,6 +48,7 @@ export default function HomePage() {
       <HomeSummaryCard home={home} />
       <TopCategoriesCard categories={home.topCategories} />
       <RecentCard transactions={home.recent} today={today} />
+      <BillsDueCard bills={home.billsDue} today={today} />
     </div>
   );
 }

@@ -35,6 +35,7 @@ const HOME = {
     tx("t1", FOOD, { payee: "Swiggy" }),
     tx("t2", SALARY, { type: "income", amount: 5_500_000, date: "2026-11-01" }),
   ],
+  billsDue: [],
 };
 const CATEGORIES = [
   { id: FOOD, name: "Food", emoji: "🍔", type: "expense", builtIn: false, version: 1 },

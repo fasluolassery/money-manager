@@ -54,6 +54,11 @@ async function findOne(
   return document === null ? null : toBill(document);
 }
 
+/** Bills matching `filter`, next due first, which the `{ userId, nextDueDate }` index serves. */
+async function findNextDueFirst(bills: Bills, filter: Filter<BillDocument>): Promise<Bill[]> {
+  return (await bills.find(filter).sort({ nextDueDate: 1, _id: 1 }).toArray()).map(toBill);
+}
+
 /** Saves a new bill; a parallel retry with the same key returns the one saved first (6.4). */
 async function insertBill(bills: Bills, bill: NewBill): Promise<{ bill: Bill; created: boolean }> {
   const document: BillDocument = { ...bill, categoryId: new ObjectId(bill.categoryId) };
@@ -118,8 +123,10 @@ export function createBillsRepository({ db }: { db: Db }) {
     findByIdempotencyKey: (userId: string, key: string) =>
       findOne(bills, { userId, idempotencyKey: key }),
     /** Every bill of the user, next due first (DESIGN 5.4). */
-    listByUser: async (userId: string) =>
-      (await bills.find({ userId }).sort({ nextDueDate: 1, _id: 1 }).toArray()).map(toBill),
+    listByUser: (userId: string) => findNextDueFirst(bills, { userId }),
+    /** Running bills due on or before `through` (FR-7.8, FR-7.9). */
+    listDue: (userId: string, through: CalendarDate) =>
+      findNextDueFirst(bills, { userId, paused: false, nextDueDate: { $lte: through } }),
     insertBill: (bill: NewBill) => insertBill(bills, bill),
     updateBill: async (bill: Owned, version: number, changes: BillChanges, session?: DbSession) =>
       toBill(

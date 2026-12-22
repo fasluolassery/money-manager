@@ -1596,7 +1596,7 @@
     },
     "/api/v1/home": {
       "get": {
-        "summary": "Home's figures: for now the overall balance",
+        "summary": "Home: the overall balance, this month's spent, income and top categories, the newest transactions, and the bills upcoming or overdue today",
         "operationId": "getv1_home",
         "responses": {
           "200": {
@@ -1730,6 +1730,78 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "billsDue": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000000
+                              },
+                              "currency": {
+                                "type": "string",
+                                "const": "INR"
+                              },
+                              "categoryId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "frequency": {
+                                "type": "string",
+                                "enum": ["monthly", "quarterly"]
+                              },
+                              "dueDay": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 31
+                              },
+                              "nextDueDate": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "paused": {
+                                "type": "boolean"
+                              },
+                              "note": {
+                                "type": ["string", "null"]
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": ["paused", "overdue", "upcoming", "later"]
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "amount",
+                              "currency",
+                              "categoryId",
+                              "frequency",
+                              "dueDay",
+                              "nextDueDate",
+                              "paused",
+                              "note",
+                              "status",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          }
                         }
                       },
                       "required": [
@@ -1738,7 +1810,8 @@
                         "spent",
                         "income",
                         "topCategories",
-                        "recent"
+                        "recent",
+                        "billsDue"
                       ],
                       "additionalProperties": false
                     }

@@ -8,7 +8,7 @@ import {
 } from "@money-manager/shared";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { billStatus, nextDueDate, scheduleFrom } from "./bills.domain.js";
+import { billStatus, dueThrough, nextDueDate, scheduleFrom } from "./bills.domain.js";
 
 const date = (value: string) => value as CalendarDate;
 
@@ -122,5 +122,12 @@ describe("billStatus", () => {
         else expect(status === "overdue").toBe(due < today);
       }),
     );
+  });
+});
+
+describe("dueThrough", () => {
+  it("[FR-7.8] Home shows bills due up to 3 days from today", () => {
+    expect(dueThrough("2026-11-24" as CalendarDate)).toBe("2026-11-27");
+    expect(dueThrough("2026-12-30" as CalendarDate)).toBe("2027-01-02");
   });
 });

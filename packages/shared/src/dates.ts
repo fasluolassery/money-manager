@@ -114,6 +114,18 @@ export function addDays(date: CalendarDate, days: number): CalendarDate {
   return `${y}-${padTwoDigits(moved.getUTCMonth() + 1)}-${padTwoDigits(moved.getUTCDate())}` as CalendarDate;
 }
 
+const MS_PER_DAY = 86_400_000;
+
+function utcDay(date: CalendarDate): number {
+  const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+
+/** How many days from `from` to `to`; negative when `to` is earlier (UI.md 9.2 "in 2 days"). */
+export function daysBetween(from: CalendarDate, to: CalendarDate): number {
+  return Math.round((utcDay(to) - utcDay(from)) / MS_PER_DAY);
+}
+
 /** The day of the month a date falls on, 1–31. */
 export function dayOfMonth(date: CalendarDate): number {
   return Number(date.slice(8, 10));
