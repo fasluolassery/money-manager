@@ -1445,7 +1445,7 @@ Who owns what, so a rule has exactly one home. "Owns" means the module is the on
 | --- | --- | --- | --- | --- | --- |
 | `users` | `profiles`; first sign-in setup (`ensureProfile`); `GET`/`PATCH /me`; the backup export; account deletion | sessions and Google accounts (Better Auth); category contents | `categories` repository (default categories); every repository (backup, deletion) | FR-9.8, FR-9.14, FR-10.3–FR-10.5, FR-10.12, FR-13.1–FR-13.4 | API: `/me`, backup contains everything and nothing of other users, deletion leaves nothing |
 | `categories` | `categories`; the default set; the built-in Lending category; reassignment on delete | transactions' and bills' other fields | `transactions` and `bills` repositories (reassignment) | FR-5.2–FR-5.8, FR-8.9 | API: uniqueness, type lock, reassignment with rollback |
-| `transactions` | `transactions` writes for manual entries; the Trash; payee suggestions | totals and figures (`reports`); creating bill or lending transactions (their modules) | `categories` repository (validation) | FR-4.1–FR-4.14, FR-5.1, FR-5.10, FR-9.1, FR-9.3, FR-9.6, FR-9.7, FR-9.10, FR-9.25–FR-9.27 | API: validation, idempotency, versions, Trash; end-to-end: add, edit, delete |
+| `transactions` | `transactions` writes for manual entries; the Trash; payee suggestions | totals and figures (`reports`); creating bill or lending transactions (their modules) | `categories` repository (validation); `users` (timezone) | FR-4.1–FR-4.14, FR-5.1, FR-5.10, FR-9.1, FR-9.3, FR-9.6, FR-9.7, FR-9.10, FR-9.25–FR-9.27 | API: validation, idempotency, versions, Trash; end-to-end: add, edit, delete |
 | `reports` | every money figure: balance, spent, income, left over, top categories, comparison, trend; `/reports/*` and `/home` | any write | `transactions`, `categories`, `bills`, `lending` repositories; `users` (timezone, opening balance) | FR-1.1, FR-5.9, FR-5.11–FR-5.16, FR-8.15, FR-9.13–FR-9.24, FR-12.3 | unit and property tests on the counting rules; API with fixture months |
 | `bills` | `bills`, `billCycles`; due-date rules; pay, skip, undo, pause, resume | storing transactions (writes through the `transactions` repository) | `transactions`, `categories` repositories; `users` (timezone) | FR-7.1–FR-7.19, FR-9.28 | unit and property tests on due dates; API with rollback; end-to-end: pay a bill |
 | `lending` | `lendingRecords` and repayments; settled and overdue rules; person suggestions | the Lending category (`categories`); storing transactions | `transactions`, `categories` repositories; `users` (timezone) | FR-8.1–FR-8.8, FR-8.10–FR-8.14, FR-8.16, FR-9.28 | unit and property tests on remaining and settled; API with rollback |
@@ -1477,7 +1477,7 @@ flowchart LR
     end
     US --> UR & CR & TR & BR & LR & GR
     CS --> CR & TR & BR
-    TS --> TR & CR
+    TS --> TR & CR & UR
     RS --> TR & CR & BR & LR & UR
     BS --> BR & TR & CR & UR
     LS --> LR & TR & CR & UR

@@ -6,6 +6,524 @@
     "description": "Personal finance tracker API. All /api/v1 endpoints require a valid session cookie."
   },
   "paths": {
+    "/api/v1/transactions": {
+      "get": {
+        "summary": "The user's transactions, newest first, excluding the Trash; cursor-paginated",
+        "operationId": "getv1_transactions",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": ["expense", "income"]
+                              },
+                              "amount": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000000
+                              },
+                              "currency": {
+                                "type": "string",
+                                "const": "INR"
+                              },
+                              "categoryId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{24}$"
+                              },
+                              "date": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "YYYY-MM-DD"
+                              },
+                              "payee": {
+                                "type": ["string", "null"]
+                              },
+                              "note": {
+                                "type": ["string", "null"]
+                              },
+                              "source": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["manual", "bill", "lending"]
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false
+                              },
+                              "version": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "type",
+                              "amount",
+                              "currency",
+                              "categoryId",
+                              "date",
+                              "payee",
+                              "note",
+                              "source",
+                              "version"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "nextCursor": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["items", "nextCursor"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a manual transaction; a retry with the same idempotencyKey returns the first one with 200",
+        "operationId": "postv1_transactions",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["expense", "income"]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "payee": {
+                          "type": ["string", "null"]
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["manual", "bill", "lending"]
+                            }
+                          },
+                          "required": ["kind"],
+                          "additionalProperties": false
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "date",
+                        "payee",
+                        "note",
+                        "source",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created; the body is the same as for 200"
+          },
+          "400": {
+            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "422": {
+            "description": "Category missing, Lending, or of the other type (RULE_VIOLATION)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": ["expense", "income"]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "payee": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": ["type", "amount", "categoryId", "date"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transactions/{id}": {
+      "get": {
+        "summary": "One transaction",
+        "operationId": "getv1_transactions_id",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["expense", "income"]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "payee": {
+                          "type": ["string", "null"]
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["manual", "bill", "lending"]
+                            }
+                          },
+                          "required": ["kind"],
+                          "additionalProperties": false
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "date",
+                        "payee",
+                        "note",
+                        "source",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "404": {
+            "description": "No such transaction for this user (NOT_FOUND)"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Edit a manual transaction; a new type needs a category of that type",
+        "operationId": "patchv1_transactions_id",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["expense", "income"]
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
+                        "currency": {
+                          "type": "string",
+                          "const": "INR"
+                        },
+                        "categoryId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{24}$"
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "date",
+                          "description": "YYYY-MM-DD"
+                        },
+                        "payee": {
+                          "type": ["string", "null"]
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        },
+                        "source": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["manual", "bill", "lending"]
+                            }
+                          },
+                          "required": ["kind"],
+                          "additionalProperties": false
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "amount",
+                        "currency",
+                        "categoryId",
+                        "date",
+                        "payee",
+                        "note",
+                        "source",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "404": {
+            "description": "No such transaction for this user (NOT_FOUND)"
+          },
+          "409": {
+            "description": "The transaction changed on another device (STALE_RECORD)"
+          },
+          "422": {
+            "description": "Not a manual transaction, or the category doesn't fit (RULE_VIOLATION)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": ["expense", "income"]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{24}$"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "YYYY-MM-DD"
+                  },
+                  "payee": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "note": {
+                    "anyOf": [
+                      {},
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["version"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "summary": "The signed-in user's name, email and profile settings",

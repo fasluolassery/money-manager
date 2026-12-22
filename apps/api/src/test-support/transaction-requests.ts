@@ -1,0 +1,25 @@
+import type { Application } from "express";
+import type { Db } from "mongodb";
+import request from "supertest";
+
+/** Requests to `/transactions` as a signed-in user, with the Origin header writes need (DESIGN 7.4). */
+export function transactionRequests(app: Application, appUrl: string) {
+  const origin = new URL(appUrl).origin;
+  const base = "/api/v1/transactions";
+  return {
+    list: (cookie: string, query: Record<string, string> = {}) =>
+      request(app).get(base).query(query).set("Cookie", cookie),
+    create: (cookie: string, body: object) =>
+      request(app).post(base).set("Cookie", cookie).set("Origin", origin).send(body),
+    get: (cookie: string, id: string) => request(app).get(`${base}/${id}`).set("Cookie", cookie),
+    update: (cookie: string, id: string, body: object) =>
+      request(app).patch(`${base}/${id}`).set("Cookie", cookie).set("Origin", origin).send(body),
+  };
+}
+
+/** The id of one of the user's default categories, e.g. "Food" or "Salary" (FR-5.4). */
+export async function defaultCategoryId(db: Db, userId: string, name: string): Promise<string> {
+  const category = await db.collection("categories").findOne({ userId, name });
+  if (category === null) throw new Error(`No category called ${name} for ${userId}`);
+  return category._id.toHexString();
+}

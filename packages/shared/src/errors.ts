@@ -42,3 +42,12 @@ export type FieldError = {
 export function isErrorCode(value: string): value is ErrorCode {
   return (ERROR_CODES as readonly string[]).includes(value);
 }
+
+/** Messages for `422 RULE_VIOLATION`: what rule was broken and what to do (DESIGN 9.1, 9.6). */
+export const RULE_MESSAGES = {
+  categoryNotFound: "That category doesn't exist anymore. Choose another one.",
+  categoryTypeMismatch:
+    "Choose an expense category for an expense, or an income category for income.",
+  lendingCategoryManual: "Lending is only for lending records. Choose another category.",
+  transactionNotManual: "This came from a bill or a lending record. Change it there instead.",
+} as const;

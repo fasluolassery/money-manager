@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import type { CategoryDocument } from "../modules/categories/categories.collection.js";
+import type { TransactionDocument } from "../modules/transactions/transactions.collection.js";
 import type { ProfileDocument } from "../modules/users/users.collection.js";
 
 // Shared test-data primitives and builders (DESIGN 10.8). Tests set only the fields they care about.
@@ -42,6 +43,29 @@ export function buildCategoryDocument(overrides: Partial<CategoryDocument> = {})
     emoji: "🛒",
     type: "expense",
     builtIn: false,
+    createdAt: BUILT_AT,
+    updatedAt: BUILT_AT,
+    version: 1,
+    ...overrides,
+  };
+}
+
+/** A valid `transactions` document: a manual ₹125.50 expense, not trashed. */
+export function buildTransactionDocument(
+  overrides: Partial<TransactionDocument> = {},
+): TransactionDocument {
+  return {
+    userId: buildUserId(),
+    type: "expense",
+    amount: 12550,
+    currency: "INR",
+    categoryId: buildObjectId(),
+    date: "2026-11-24",
+    payee: null,
+    note: null,
+    source: { kind: "manual" },
+    deletedAt: null,
+    idempotencyKey: null,
     createdAt: BUILT_AT,
     updatedAt: BUILT_AT,
     version: 1,

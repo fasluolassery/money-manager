@@ -1,4 +1,16 @@
+import type { CategoryId } from "@money-manager/shared";
+
 export type CategoryType = "expense" | "income" | "both";
+
+/** A category as services see it: plain values, no database types (DESIGN 5.3). */
+export type Category = {
+  id: CategoryId;
+  name: string;
+  emoji: string;
+  type: CategoryType;
+  builtIn: boolean;
+  version: number;
+};
 
 export type DefaultCategory = {
   name: string;

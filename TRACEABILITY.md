@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 47 |
+| With at least one test | 60 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -29,22 +29,22 @@
 | FR-3.6 | Must | Installing as an app: supported on Android (Chrome, Edge, Brave) and desktop Chrome/Edge. | #14 | apps/web | apps/web/src/lib/pwa.test.ts |
 | FR-3.7 | Should | On iPhone the app works in Safari; installing it to the home screen is best effort. | #14 | apps/web | not yet |
 | FR-3.8 | Must | Connectivity: The app requires an internet connection. Offline entry is not part of the first version. When… | #13 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |
-| FR-4.1 | Must | Method: All transactions are entered manually. Bank imports and SMS reading are not part of the first version. | #20 | transactions | not yet |
-| FR-4.2 | Must | Transaction types: | #20 | transactions | not yet |
-| FR-4.3 | Must | Manual transactions can't use the built-in Lending category; Lending transactions are created only by lendi… | #20 | transactions | not yet |
-| FR-4.4 | Must | When I edit a manual transaction I can switch its type between expense and income; I then have to pick a ca… | #20, #25 | transactions | not yet |
-| FR-4.5 | Must | Fields: | #20 | transactions | not yet |
+| FR-4.1 | Must | Method: All transactions are entered manually. Bank imports and SMS reading are not part of the first version. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts |
+| FR-4.2 | Must | Transaction types: | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-4.3 | Must | Manual transactions can't use the built-in Lending category; Lending transactions are created only by lendi… | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts |
+| FR-4.4 | Must | When I edit a manual transaction I can switch its type between expense and income; I then have to pick a ca… | #20, #25 | transactions | apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-4.5 | Must | Fields: | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.6 | Must | An Add button is visible on every screen. | #13, #24 | transactions, apps/web | apps/web/src/app/layout/AppShell.test.tsx |
 | FR-4.7 | Must | Opening the form focuses the amount field and shows the number keypad on phones. | #24 | transactions, apps/web | not yet |
 | FR-4.8 | Must | The category picker only shows categories matching the selected type, with the most recently used ones first. | #24 | transactions, apps/web | not yet |
 | FR-4.9 | Must | Amount + one category tap + Save is enough. Saving an expense with defaults takes at most 3 taps after typi… | #24, #28 | transactions, apps/web | not yet |
-| FR-4.10 | Must | Amount must be greater than 0, have at most 2 decimal places, and be at most ₹1,00,00,000 (one crore). | #20 | transactions | not yet |
-| FR-4.11 | Must | Date cannot be in the future. | #20 | transactions | not yet |
-| FR-4.12 | Must | Payee and note are at most 100 and 500 characters. | #20 | transactions | not yet |
+| FR-4.10 | Must | Amount must be greater than 0, have at most 2 decimal places, and be at most ₹1,00,00,000 (one crore). | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-4.11 | Must | Date cannot be in the future. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts |
+| FR-4.12 | Must | Payee and note are at most 100 and 500 characters. | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-4.13 | Must | Payee autocomplete: The payee field suggests payees I've used before. | #26 | transactions | not yet |
-| FR-4.14 | Must | Failed saves: If saving fails (e.g. the network drops), the form keeps everything I typed, shows an error a… | #20, #24 | transactions | not yet |
-| FR-5.1 | Must | Transactions: add, edit and delete income and expenses (see Rule 4). | #20, #25 | transactions | not yet |
-| FR-5.2 | Must | Every category is either an expense or an income category (except the built-in Lending category, see Rule 8). | #22 | categories | apps/api/src/modules/categories/categories.collection.api.test.ts |
+| FR-4.14 | Must | Failed saves: If saving fails (e.g. the network drops), the form keeps everything I typed, shows an error a… | #20, #24 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-5.1 | Must | Transactions: add, edit and delete income and expenses (see Rule 4). | #20, #25 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts |
+| FR-5.2 | Must | Every category is either an expense or an income category (except the built-in Lending category, see Rule 8). | #22 | categories | apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts |
 | FR-5.3 | Must | Every category has an emoji icon, which I can change. | #22, #59 | categories | apps/web/src/components/emoji-picker/emoji-picker.test.ts |
 | FR-5.4 | Must | New users start with a default set: | #18 | categories | apps/api/src/modules/categories/categories.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |
 | FR-5.5 | Must | I can add, rename and delete categories. | #22, #27 | categories | not yet |
@@ -106,16 +106,16 @@
 | FR-8.14 | Must | Deleting a record permanently deletes it, its repayments and all their transactions, after confirmation. | #42 | lending | not yet |
 | FR-8.15 | Must | In spending views: The monthly summary, spent, income and left over, charts and month comparison include Le… | #31, #32 | reports | not yet |
 | FR-8.16 | Must | View: A single list of records, filterable by direction and by open or settled. A per-person summary is not… | #42, #44 | lending | not yet |
-| FR-9.1 | Must | Money is stored as an integer number of the smallest unit (paise), never as a floating-point number. ₹125.5… | #7, #20 | transactions | apps/web/src/components/MoneyInput.test.tsx<br>packages/shared/src/money.test.ts |
+| FR-9.1 | Must | Money is stored as an integer number of the smallest unit (paise), never as a floating-point number. ₹125.5… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.2 | Must | Amounts: every amount (transactions, bills, goal targets, contributions, lending records, repayments) follo… | #7 | packages/shared | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/components/MoneyInput.test.tsx<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/money.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/me.test.ts |
-| FR-9.3 | Must | Dates of money events (transactions, contributions, lending records, repayments, the opening balance date) … | #7, #20 | transactions | apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/common.test.ts |
+| FR-9.3 | Must | Dates of money events (transactions, contributions, lending records, repayments, the opening balance date) … | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/common.test.ts |
 | FR-9.4 | Must | Due dates and deadlines can be in the future, with these limits: | #7, #36, #42, #48 | packages/shared | packages/shared/src/schemas/common.test.ts |
 | FR-9.5 | Must | Text limits: | #7 | packages/shared, **Normalize input once**, at the boundary: trim text and apply Unicode **NFC** normalization before any check or comparison (SPEC FR-9.5), so "Café" typed two ways is one name. | packages/shared/src/schemas/common.test.ts |
-| FR-9.6 | Must | Currency: Every amount is stored with a currency code. The first version only supports INR. Contributions, … | #20 | transactions | not yet |
-| FR-9.7 | Must | Dates: Transaction, contribution, repayment and due dates are calendar dates (no time of day), in the user'… | #7, #20 | transactions | packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts |
+| FR-9.6 | Must | Currency: Every amount is stored with a currency code. The first version only supports INR. Contributions, … | #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>apps/api/src/modules/transactions/transactions.domain.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
+| FR-9.7 | Must | Dates: Transaction, contribution, repayment and due dates are calendar dates (no time of day), in the user'… | #7, #20 | transactions | apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.collection.api.test.ts<br>packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.8 | Must | Timezone: Each user has a timezone (default Asia/Kolkata). The server uses it to decide what "today" is, fo… | #7, #18, #27 | users | apps/api/src/modules/categories/categories.collection.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts<br>apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/dates.test.ts<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/me.test.ts |
-| FR-9.9 | Must | Ownership: Every record belongs to exactly one user (Rule 2). | #10 | db/ | apps/api/src/db/db.api.test.ts |
-| FR-9.10 | Must | Editing on two devices: if a record was changed on another device after I opened it, my save or delete is r… | #62 | transactions | apps/api/src/db/versioned-write.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/lib/handle-stale-record.test.tsx<br>packages/shared/src/schemas/common.test.ts |
+| FR-9.9 | Must | Ownership: Every record belongs to exactly one user (Rule 2). | #10 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts |
+| FR-9.10 | Must | Editing on two devices: if a record was changed on another device after I opened it, my save or delete is r… | #62 | transactions | apps/api/src/db/versioned-write.api.test.ts<br>apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/lib/handle-stale-record.test.tsx<br>packages/shared/src/schemas/common.test.ts<br>packages/shared/src/schemas/transactions.test.ts |
 | FR-9.11 | Must | Timestamps: Every record has createdAt and updatedAt. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.12 | Must | The app stores exactly these entities; DESIGN 5 defines their fields and storage. | #10 | db/ | apps/api/src/db/db.api.test.ts |
 | FR-9.13 | Must | balance = opening balance + income − expenses, counting only transactions dated on or after the opening bal… | #23 | reports | not yet |
@@ -130,9 +130,9 @@
 | FR-9.22 | Must | The Lending toggle exists only in Reports (Rule 8). When off, Reports' spent, income, left over, categories… | #31, #33 | reports | not yet |
 | FR-9.23 | Must | Month comparison uses the same "spent" definition, over the date ranges in Rule 5. | #30 | reports | not yet |
 | FR-9.24 | Must | Percentages (a category's share of spending) are rounded to whole numbers, so they may not add up to exactl… | #30 | reports | not yet |
-| FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | not yet |
+| FR-9.25 | Must | Deleting a manual transaction moves it to a Trash (it sets deletedAt). Trashed transactions don't appear in… | #21 | transactions | apps/api/src/modules/transactions/transactions.patch.api.test.ts<br>apps/api/src/modules/transactions/transactions.read.api.test.ts |
 | FR-9.26 | Must | From the Trash, I can restore a transaction or delete it permanently. | #21 | transactions | not yet |
-| FR-9.27 | Must | Transactions in the Trash for more than 30 days are deleted permanently. | #21 | transactions | not yet |
+| FR-9.27 | Must | Transactions in the Trash for more than 30 days are deleted permanently. | #21 | transactions | apps/api/src/modules/transactions/transactions.collection.api.test.ts |
 | FR-9.28 | Must | Goals, bills and lending records have no Trash. Deleting them is permanent and always asks for confirmation. | #36, #42, #48 | bills, lending, goals | not yet |
 | FR-10.1 | Must | Storage: All data is stored in a cloud database, so it syncs across my devices (Rule 2). | #15, #115 | Deployment (Section 11) | not yet |
 | FR-10.2 | Must | Hosting cost: The app server runs on a paid managed platform, at most ₹500/month. Everything else (database… | #15, #115 | Deployment (Section 11) | not yet |
@@ -140,7 +140,7 @@
 | FR-10.4 | Must | The file includes a format version number and the export date, so a restore feature can be added later. | #51 | users | not yet |
 | FR-10.5 | Must | If I haven't downloaded a backup in 30 days, the Home screen shows a reminder. | #52 | users | not yet |
 | FR-10.6 | Must | All traffic uses HTTPS. | #8 | app.ts, main.ts | apps/api/src/app.test.ts<br>apps/api/src/config.test.ts |
-| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
+| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
 | FR-10.8 | Must | Sessions are stored in httpOnly, Secure, SameSite cookies, never in localStorage. A session expires after 3… | #16 | auth/ (adapter) | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | not yet |
 | FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
