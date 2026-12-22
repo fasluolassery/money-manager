@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 110 |
+| With at least one test | 116 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -93,14 +93,14 @@
 | FR-8.1 | Must | A record has: | #42 | lending | not yet |
 | FR-8.2 | Must | The person field suggests names I've used before. | #42, #44 | lending | not yet |
 | FR-8.3 | Must | Partial repayments are allowed. Each repayment has an amount and a date. | #43 | lending | not yet |
-| FR-8.4 | Must | A repayment cannot be larger than the amount remaining. | #41, #43 | lending | not yet |
-| FR-8.5 | Must | A record shows the original amount, the total repaid and the amount remaining. | #41, #43, #44 | lending | not yet |
-| FR-8.6 | Must | When the remaining amount reaches zero, the record is marked settled. If editing a repayment brings it back… | #41, #43 | lending | not yet |
-| FR-8.7 | Must | A record with a due date that is past and not settled shows as "overdue". | #41, #45 | lending | not yet |
-| FR-8.8 | Must | Effect on income and expenses: Every money movement creates a transaction in a built-in Lending category, d… | #41, #42 | lending | not yet |
+| FR-8.4 | Must | A repayment cannot be larger than the amount remaining. | #41, #43 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
+| FR-8.5 | Must | A record shows the original amount, the total repaid and the amount remaining. | #41, #43, #44 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
+| FR-8.6 | Must | When the remaining amount reaches zero, the record is marked settled. If editing a repayment brings it back… | #41, #43 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
+| FR-8.7 | Must | A record with a due date that is past and not settled shows as "overdue". | #41, #45 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
+| FR-8.8 | Must | Effect on income and expenses: Every money movement creates a transaction in a built-in Lending category, d… | #41, #42 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
 | FR-8.9 | Must | The Lending category cannot be renamed or deleted. | #18, #22 | categories | apps/api/src/modules/categories/categories.api.test.ts<br>apps/api/src/modules/categories/categories.delete.api.test.ts<br>apps/api/src/modules/categories/categories.domain.test.ts |
 | FR-8.10 | Must | Editing a record or repayment updates its linked transaction. | #42, #43 | lending | not yet |
-| FR-8.11 | Must | The original amount cannot be lowered below the total already repaid. | #41, #42 | lending | not yet |
+| FR-8.11 | Must | The original amount cannot be lowered below the total already repaid. | #41, #42 | lending | apps/api/src/modules/lending/lending.domain.test.ts |
 | FR-8.12 | Must | The direction (lent or borrowed) can be changed only while the record has no repayments. | #42 | lending | not yet |
 | FR-8.13 | Must | Deleting a repayment removes its transaction. | #43 | lending | not yet |
 | FR-8.14 | Must | Deleting a record permanently deletes it, its repayments and all their transactions, after confirmation. | #42 | lending | not yet |
