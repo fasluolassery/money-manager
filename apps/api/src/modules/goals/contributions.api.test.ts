@@ -92,6 +92,21 @@ describe("POST /goals/:id/contributions rules", () => {
     expect(response.body.error.code).toBe("RULE_VIOLATION");
   });
 
+  it("[FR-6.4] there are no withdrawals: an amount of zero or below returns 400", async () => {
+    const { cookie } = await ctx.signIn();
+    const goal = await newGoal(cookie);
+
+    for (const amount of [0, -100_000]) {
+      const response = await goals().contribute(cookie, goal.id, {
+        version: 1,
+        amount,
+        date: "2026-11-24",
+      });
+      expect(response.status).toBe(400);
+    }
+    expect((await goals().get(cookie, goal.id)).body.data.saved).toBe(0);
+  });
+
   it("[FR-6.2] [FR-9.4] a future date returns 400; a stale version 409", async () => {
     const { cookie } = await ctx.signIn();
     const goal = await newGoal(cookie);

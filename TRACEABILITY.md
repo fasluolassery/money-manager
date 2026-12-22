@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 135 |
+| With at least one test | 136 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -62,7 +62,7 @@
 | FR-6.1 | Must | A goal has: | #48, #49 | goals | apps/api/src/modules/goals/goal-records.domain.test.ts<br>apps/api/src/modules/goals/goals.api.test.ts<br>apps/api/src/modules/goals/goals.collection.api.test.ts<br>apps/api/src/modules/goals/goals.edit.api.test.ts |
 | FR-6.2 | Must | I add money to a goal manually (e.g. "added ₹2,000 today"). Each contribution has an amount and a date, wit… | #48 | goals | apps/api/src/modules/goals/contributions.api.test.ts<br>apps/api/src/modules/goals/goals.collection.api.test.ts |
 | FR-6.3 | Must | Contributions are tracked only inside the goal. They do not create transactions and do not appear in spendi… | #48 | goals | apps/api/src/modules/goals/contributions.api.test.ts |
-| FR-6.4 | Must | Withdrawals from a goal are not allowed. | #48 | goals | not yet |
+| FR-6.4 | Must | Withdrawals from a goal are not allowed. | #48 | goals | apps/api/src/modules/goals/contributions.api.test.ts |
 | FR-6.5 | Must | I can edit or delete a contribution to fix mistakes. | #48 | goals | apps/api/src/modules/goals/contributions.api.test.ts<br>apps/api/src/modules/goals/goal-records.domain.test.ts |
 | FR-6.6 | Must | Progress: Each goal shows the amount saved, the amount remaining and the percentage reached. If it has a de… | #47, #49 | goals | apps/api/src/modules/goals/goal-records.domain.test.ts<br>apps/api/src/modules/goals/goals.api.test.ts<br>apps/api/src/modules/goals/goals.domain.test.ts<br>packages/shared/src/money.test.ts |
 | FR-6.7 | Must | Statuses: | #47, #49 | goals | apps/api/src/modules/goals/goals.api.test.ts<br>apps/api/src/modules/goals/goals.domain.test.ts<br>apps/api/src/modules/goals/goals.edit.api.test.ts |
