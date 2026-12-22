@@ -1,0 +1,116 @@
+import {
+  createTransactionBodySchema,
+  listTransactionsQuerySchema,
+  transactionListResponseSchema,
+  transactionParamsSchema,
+  transactionResponseSchema,
+  updateTransactionBodySchema,
+} from "@money-manager/shared";
+import type { AwilixContainer } from "awilix";
+import { Router } from "express";
+import type { AppCradle } from "../../container.js";
+import { getSessionUser } from "../../middleware/require-auth.js";
+import { validate } from "../../middleware/validate.js";
+import { createRespond } from "../../respond.js";
+import { registerRoute } from "../../route-registry.js";
+
+const notFound = { description: "No such transaction for this user (NOT_FOUND)" };
+const invalid = { description: "Invalid amount, date, text or cursor (VALIDATION_ERROR)" };
+
+registerRoute({
+  method: "GET",
+  path: "/api/v1/transactions",
+  summary: "The user's transactions, newest first, excluding the Trash; cursor-paginated",
+  auth: true,
+  responseSchema: transactionListResponseSchema,
+  additionalResponses: { 400: invalid },
+});
+
+registerRoute({
+  method: "POST",
+  path: "/api/v1/transactions",
+  summary:
+    "Create a manual transaction; a retry with the same idempotencyKey returns the first one with 200",
+  auth: true,
+  requestSchema: createTransactionBodySchema,
+  responseSchema: transactionResponseSchema,
+  additionalResponses: {
+    201: { description: "Created; the body is the same as for 200" },
+    400: invalid,
+    422: { description: "Category missing, Lending, or of the other type (RULE_VIOLATION)" },
+  },
+});
+
+registerRoute({
+  method: "GET",
+  path: "/api/v1/transactions/{id}",
+  summary: "One transaction",
+  auth: true,
+  responseSchema: transactionResponseSchema,
+  additionalResponses: { 404: notFound },
+});
+
+registerRoute({
+  method: "PATCH",
+  path: "/api/v1/transactions/{id}",
+  summary: "Edit a manual transaction; a new type needs a category of that type",
+  auth: true,
+  requestSchema: updateTransactionBodySchema,
+  responseSchema: transactionResponseSchema,
+  additionalResponses: {
+    400: invalid,
+    404: notFound,
+    409: { description: "The transaction changed on another device (STALE_RECORD)" },
+    422: { description: "Not a manual transaction, or the category doesn't fit (RULE_VIOLATION)" },
+  },
+});
+
+/** Transactions HTTP routes under `/api/v1` (DESIGN 4.1, 6.5). */
+export function createTransactionsRoutes(container: AwilixContainer<AppCradle>): Router {
+  const router = Router();
+  const { transactionsService, config, logger } = container.cradle;
+  const respond = createRespond(config.NODE_ENV, logger);
+
+  router.get("/transactions", async (req, res) => {
+    const { userId } = getSessionUser(req);
+    // Express 5 re-reads `req.query` on every access, so the parsed query is kept here.
+    const query = listTransactionsQuerySchema.parse(req.query);
+    respond(
+      res,
+      transactionListResponseSchema,
+      await transactionsService.listTransactions(userId, query),
+    );
+  });
+
+  router.post(
+    "/transactions",
+    validate({ body: createTransactionBodySchema }),
+    async (req, res) => {
+      const { userId } = getSessionUser(req);
+      const { transaction, created } = await transactionsService.createTransaction(
+        userId,
+        req.body,
+      );
+      respond(res, transactionResponseSchema, transaction, created ? 201 : 200);
+    },
+  );
+
+  router.get("/transactions/:id", async (req, res) => {
+    const { userId } = getSessionUser(req);
+    const { id } = transactionParamsSchema.parse(req.params);
+    respond(res, transactionResponseSchema, await transactionsService.getTransaction(userId, id));
+  });
+
+  router.patch(
+    "/transactions/:id",
+    validate({ body: updateTransactionBodySchema }),
+    async (req, res) => {
+      const { userId } = getSessionUser(req);
+      const { id } = transactionParamsSchema.parse(req.params);
+      const updated = await transactionsService.updateTransaction(userId, id, req.body);
+      respond(res, transactionResponseSchema, updated);
+    },
+  );
+
+  return router;
+}

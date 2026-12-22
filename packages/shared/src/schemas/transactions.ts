@@ -1,0 +1,99 @@
+import { z } from "zod";
+import { CURRENCY } from "../money.js";
+import {
+  amountSchema,
+  calendarDateSchema,
+  categoryIdSchema,
+  idempotencyKeySchema,
+  idSchema,
+  noteSchema,
+  payeeSchema,
+  VALIDATION_MESSAGES,
+  versionSchema,
+} from "./common.js";
+
+/** Expense or income (FR-4.2); transfers are out of scope (Spec Rule 17). */
+export const TRANSACTION_TYPES = ["expense", "income"] as const;
+export const transactionTypeSchema = z.enum(TRANSACTION_TYPES);
+export type TransactionType = z.infer<typeof transactionTypeSchema>;
+
+/** Where a transaction came from (Spec Rule 9, Entities). Only manual ones are edited directly. */
+export const TRANSACTION_SOURCE_KINDS = ["manual", "bill", "lending"] as const;
+export const transactionSourceKindSchema = z.enum(TRANSACTION_SOURCE_KINDS);
+export type TransactionSourceKind = z.infer<typeof transactionSourceKindSchema>;
+
+/** Cursor pagination limits for the transaction list (DESIGN 6.3). */
+export const TRANSACTION_PAGE_SIZE = { default: 50, max: 100 } as const;
+
+/**
+ * `POST /transactions` body (FR-4.5, FR-4.10–FR-4.12). "Not in the future" needs the user's
+ * timezone, so the API checks the date against today there (FR-4.11, FR-9.3).
+ */
+export const createTransactionBodySchema = z
+  .object({
+    type: transactionTypeSchema,
+    amount: amountSchema,
+    categoryId: categoryIdSchema,
+    date: calendarDateSchema,
+    payee: payeeSchema.optional(),
+    note: noteSchema.optional(),
+    idempotencyKey: idempotencyKeySchema.optional(),
+  })
+  .strict();
+
+/**
+ * `PATCH /transactions/:id` body: the record's `version` and the fields that change (DESIGN 4.7).
+ * Switching the type also needs a category of the new type, checked by the API (FR-4.4).
+ */
+export const updateTransactionBodySchema = z
+  .object({
+    version: versionSchema,
+    type: transactionTypeSchema.optional(),
+    amount: amountSchema.optional(),
+    categoryId: categoryIdSchema.optional(),
+    date: calendarDateSchema.optional(),
+    payee: payeeSchema.optional(),
+    note: noteSchema.optional(),
+  })
+  .strict();
+
+export const transactionParamsSchema = z.object({ id: idSchema }).strict();
+
+/** `GET /transactions` query: page size and the opaque cursor from the previous page (DESIGN 6.3). */
+export const listTransactionsQuerySchema = z
+  .object({
+    limit: z.coerce
+      .number({ error: VALIDATION_MESSAGES.invalid })
+      .int({ error: VALIDATION_MESSAGES.invalid })
+      .min(1, { error: VALIDATION_MESSAGES.invalid })
+      .max(TRANSACTION_PAGE_SIZE.max, { error: VALIDATION_MESSAGES.invalid })
+      .default(TRANSACTION_PAGE_SIZE.default),
+    cursor: z.string().min(1, { error: VALIDATION_MESSAGES.cursor }).optional(),
+  })
+  .strict();
+
+/** One transaction as the API returns it (DESIGN 6.6): no `userId`, `idempotencyKey` or `_id`. */
+export const transactionResponseSchema = z.object({
+  id: idSchema,
+  type: transactionTypeSchema,
+  amount: amountSchema,
+  currency: z.literal(CURRENCY),
+  categoryId: categoryIdSchema,
+  date: calendarDateSchema,
+  payee: z.string().nullable(),
+  note: z.string().nullable(),
+  source: z.object({ kind: transactionSourceKindSchema }),
+  version: versionSchema,
+});
+
+/** A page of transactions; `nextCursor` is null on the last page (DESIGN 6.3). */
+export const transactionListResponseSchema = z.object({
+  items: z.array(transactionResponseSchema),
+  nextCursor: z.string().nullable(),
+});
+
+export type CreateTransactionBody = z.infer<typeof createTransactionBodySchema>;
+export type UpdateTransactionBody = z.infer<typeof updateTransactionBodySchema>;
+export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
+export type TransactionResponse = z.infer<typeof transactionResponseSchema>;
+export type TransactionListResponse = z.infer<typeof transactionListResponseSchema>;

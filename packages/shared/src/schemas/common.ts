@@ -37,6 +37,8 @@ export const VALIDATION_MESSAGES = {
   person: buildTextMessages("Name", TEXT_LIMITS.person),
   payee: buildTextMessages("Payee", TEXT_LIMITS.payee),
   note: buildTextMessages("Note", TEXT_LIMITS.note),
+  idempotencyKey: "Retry key must be a UUID",
+  cursor: "This page link isn't valid. Reload the list.",
 } as const;
 
 const M = VALIDATION_MESSAGES;
@@ -129,6 +131,9 @@ export const versionSchema = z
   .number({ error: M.invalid })
   .int({ error: M.invalid })
   .min(1, { error: M.invalid });
+
+/** The UUID a form generates once, so a retried create can't make a duplicate (DESIGN 6.4). */
+export const idempotencyKeySchema = z.uuid({ error: M.idempotencyKey });
 
 /** New documents start at version 1 (DESIGN 4.7). */
 export const INITIAL_RECORD_VERSION = 1;
