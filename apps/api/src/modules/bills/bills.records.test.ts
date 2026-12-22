@@ -1,9 +1,16 @@
 import type { CalendarDate, CategoryId, Id, Paise } from "@money-manager/shared";
 import { describe, expect, it } from "vitest";
+import { RuleViolationError } from "../../errors.js";
 import {
+  assertNotPaused,
+  assertPaused,
   type Bill,
   buildBillChanges,
+  buildBillPayment,
+  buildCycle,
   buildNewBill,
+  closeCycle,
+  reopenCycle,
   toBillCycleResponse,
   toBillResponse,
 } from "./bills.domain.js";
@@ -118,5 +125,57 @@ describe("bill responses", () => {
       transactionId: null,
     };
     expect(toBillCycleResponse(cycle)).toEqual(cycle);
+  });
+});
+
+describe("bill actions", () => {
+  it("[FR-7.16] paying, skipping or pausing needs a running bill; resuming a paused one", () => {
+    expect(() => assertNotPaused({ paused: true })).toThrow(RuleViolationError);
+    expect(() => assertNotPaused({ paused: false })).not.toThrow();
+    expect(() => assertPaused({ paused: false })).toThrow(RuleViolationError);
+    expect(() => assertPaused({ paused: true })).not.toThrow();
+  });
+
+  it("[FR-7.14] [FR-7.15] closing a cycle moves on from the due date; [FR-7.19] undo goes back", () => {
+    expect(closeCycle(bill, NOW)).toEqual({ nextDueDate: "2026-12-31", updatedAt: NOW });
+    expect(reopenCycle({ dueDate: date("2026-10-31") }, NOW)).toEqual({
+      nextDueDate: "2026-10-31",
+      updatedAt: NOW,
+    });
+  });
+
+  it("[FR-7.13] [FR-7.18] a payment records the cycle and an expense named after the bill", () => {
+    const id = "6730f1a2b3c4d5e6f7a8b9bb" as Id;
+    const transactionId = "6730f1a2b3c4d5e6f7a8b9cc" as Id;
+    const paid = buildCycle(bill, {
+      id,
+      payment: { amount: 175_000 as Paise, transactionId },
+      now: NOW,
+    });
+    expect(paid).toMatchObject({
+      billId: bill.id,
+      dueDate: "2026-11-30",
+      status: "paid",
+      amount: 175_000,
+    });
+    expect(buildCycle(bill, { id, payment: null, now: NOW })).toMatchObject({
+      status: "skipped",
+      amount: null,
+      transactionId: null,
+    });
+    const expense = buildBillPayment(bill, {
+      amount: 175_000 as Paise,
+      today: date("2026-11-24"),
+      now: NOW,
+    });
+    expect(expense).toMatchObject({
+      type: "expense",
+      categoryId: BILLS,
+      date: "2026-11-24",
+      note: "Electricity",
+      payee: null,
+      source: { kind: "bill" },
+      version: 1,
+    });
   });
 });

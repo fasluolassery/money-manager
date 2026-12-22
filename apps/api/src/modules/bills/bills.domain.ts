@@ -15,8 +15,11 @@ import {
   INITIAL_RECORD_VERSION,
   monthOf,
   type Paise,
+  RULE_MESSAGES,
   type UpdateBillBody,
 } from "@money-manager/shared";
+import { RuleViolationError } from "../../errors.js";
+import type { NewTransaction } from "../transactions/transactions.domain.js";
 
 /** How many months one cycle of each frequency covers (FR-7.2). */
 const MONTHS_PER_CYCLE: Record<BillFrequency, number> = { monthly: 1, quarterly: 3 };
@@ -118,9 +121,12 @@ export function buildNewBill(
   };
 }
 
-/** What `PATCH /bills/:id` writes; the repository adds the version bump. */
+/** What an edit or an action writes; the repository adds the version bump. */
 export type BillChanges = Partial<
-  Pick<Bill, "name" | "amount" | "categoryId" | "frequency" | "dueDay" | "nextDueDate" | "note">
+  Pick<
+    Bill,
+    "name" | "amount" | "categoryId" | "frequency" | "dueDay" | "nextDueDate" | "note" | "paused"
+  >
 > & { updatedAt: Date };
 
 /** The fields that change; a new next due date also sets the remembered day (FR-7.6). */
@@ -155,4 +161,79 @@ export function toBillResponse(bill: Bill, today: CalendarDate): BillResponse {
 
 export function toBillCycleResponse(cycle: BillCycle): BillCycleResponse {
   return { ...cycle };
+}
+
+/** Paying or skipping needs a running bill (FR-7.16); a paused one is refused with `422`. */
+export function assertNotPaused(bill: Pick<Bill, "paused">): void {
+  if (bill.paused) throw new RuleViolationError(RULE_MESSAGES.billPaused);
+}
+
+/** Only a paused bill can be resumed (FR-7.16). */
+export function assertPaused(bill: Pick<Bill, "paused">): void {
+  if (!bill.paused) throw new RuleViolationError(RULE_MESSAGES.billNotPaused);
+}
+
+/**
+ * Closing the current cycle, paid or skipped, moves the next due date on by one cycle from the
+ * due date, never from today, so paying late doesn't shift the schedule (FR-7.5, FR-7.14, FR-7.15).
+ */
+export function closeCycle(
+  bill: Pick<Bill, "nextDueDate" | "dueDay" | "frequency">,
+  now: Date,
+): BillChanges {
+  return {
+    nextDueDate: nextDueDate(bill.nextDueDate, bill.dueDay, bill.frequency),
+    updatedAt: now,
+  };
+}
+
+/** Undoing the most recent cycle puts the next due date back on that cycle's (FR-7.19). */
+export function reopenCycle(cycle: Pick<BillCycle, "dueDate">, now: Date): BillChanges {
+  return { nextDueDate: cycle.dueDate, updatedAt: now };
+}
+
+/** A closed cycle as `billCycles` stores it (DESIGN 5.3). */
+export type NewBillCycle = BillCycle & { userId: string; billId: Id; createdAt: Date };
+
+/** The cycle that paying or skipping closes: the bill's current due date (FR-7.14, FR-7.15). */
+export function buildCycle(
+  bill: Pick<Bill, "id" | "userId" | "nextDueDate">,
+  closed: { id: Id; payment: { amount: Paise; transactionId: Id } | null; now: Date },
+): NewBillCycle {
+  return {
+    id: closed.id,
+    userId: bill.userId,
+    billId: bill.id,
+    dueDate: bill.nextDueDate,
+    status: closed.payment === null ? "skipped" : "paid",
+    amount: closed.payment?.amount ?? null,
+    transactionId: closed.payment?.transactionId ?? null,
+    createdAt: closed.now,
+  };
+}
+
+/**
+ * The expense a payment creates (FR-7.13): the amount paid, the bill's category, today's date in
+ * the user's timezone and the bill's name as the note. The repository marks it as the bill's.
+ */
+export function buildBillPayment(
+  bill: Pick<Bill, "userId" | "name" | "categoryId">,
+  paid: { amount: Paise; today: CalendarDate; now: Date },
+): NewTransaction {
+  return {
+    userId: bill.userId,
+    type: "expense",
+    amount: paid.amount,
+    currency: CURRENCY,
+    categoryId: bill.categoryId,
+    date: paid.today,
+    payee: null,
+    note: bill.name,
+    source: { kind: "bill" },
+    deletedAt: null,
+    idempotencyKey: null,
+    createdAt: paid.now,
+    updatedAt: paid.now,
+    version: INITIAL_RECORD_VERSION,
+  };
 }

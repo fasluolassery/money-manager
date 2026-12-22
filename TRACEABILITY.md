@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 103 |
+| With at least one test | 109 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -81,15 +81,15 @@
 | FR-7.8 | Must | A bill shows as "upcoming" from 3 days before its due date. | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts<br>packages/shared/src/dates.test.ts |
 | FR-7.9 | Must | A bill past its due date that hasn't been paid or skipped shows as "overdue". | #35, #39 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
 | FR-7.10 | Must | "Today" is calculated in my timezone (Rule 9). | #35 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
-| FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | not yet |
-| FR-7.12 | Must | The amount is pre-filled with the bill's amount and can be changed before confirming (for bills that vary, … | #37, #38 | bills | not yet |
-| FR-7.13 | Must | On confirming, the app creates an expense transaction with that amount, the bill's category, today's date, … | #37 | bills | not yet |
-| FR-7.14 | Must | The bill's next due date moves forward by its frequency. | #37 | bills | not yet |
-| FR-7.15 | Must | Skip this cycle: moves the next due date forward without creating a transaction (e.g. a subscription I didn… | #37, #38 | bills | not yet |
-| FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.domain.test.ts |
+| FR-7.11 | Must | I can pay a bill at any time, including early or late. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts |
+| FR-7.12 | Must | The amount is pre-filled with the bill's amount and can be changed before confirming (for bills that vary, … | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts |
+| FR-7.13 | Must | On confirming, the app creates an expense transaction with that amount, the bill's category, today's date, … | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.14 | Must | The bill's next due date moves forward by its frequency. | #37 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.15 | Must | Skip this cycle: moves the next due date forward without creating a transaction (e.g. a subscription I didn… | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.16 | Must | Pause: a paused bill shows no reminders and never becomes overdue. When I resume it, I choose its next due … | #35, #37, #38 | bills | apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.domain.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-7.17 | Must | Delete: deletes the bill permanently, after confirmation. Its past payment transactions are kept and become… | #36, #38 | bills | apps/api/src/modules/bills/bills.delete.api.test.ts |
-| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
-| FR-7.19 | Must | I can undo the most recent cycle only. Undoing a payment permanently removes its transaction and moves the … | #37, #38 | bills | not yet |
+| FR-7.18 | Must | Each bill shows a history of its cycles: each due date, whether it was paid or skipped, and the amount paid. | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.collection.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
+| FR-7.19 | Must | I can undo the most recent cycle only. Undoing a payment permanently removes its transaction and moves the … | #37, #38 | bills | apps/api/src/modules/bills/bills.actions.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts<br>apps/api/src/modules/bills/bills.records.test.ts |
 | FR-8.1 | Must | A record has: | #42 | lending | not yet |
 | FR-8.2 | Must | The person field suggests names I've used before. | #42, #44 | lending | not yet |
 | FR-8.3 | Must | Partial repayments are allowed. Each repayment has an amount and a date. | #43 | lending | not yet |
@@ -146,7 +146,7 @@
 | FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.11 | Must | No third-party analytics or tracking. | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-10.12 | Must | Account deletion: I can delete my account. This permanently deletes the account and all its data, after I c… | #54 | users | not yet |
-| FR-11.1 | Must | Actions that write more than one record (paying, skipping or undoing a bill cycle, recording or changing a … | #10, #37 | db/ | apps/api/src/db/db.api.test.ts |
+| FR-11.1 | Must | Actions that write more than one record (paying, skipping or undoing a bill cycle, recording or changing a … | #10, #37 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts |
 | FR-11.2 | Must | The frontend and the API must be served from the same site. Otherwise browsers treat the session cookie as … | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-11.3 | Must | The server must stay always on. A host that sleeps when idle is ruled out, because a slow first load breaks… | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-12.1 | Must | Navigation: a bottom tab bar on phones and a sidebar on laptops, with these sections: | #13 | apps/web | apps/web/src/app/layout/AppShell.test.tsx |

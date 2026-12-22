@@ -46,7 +46,18 @@ export const updateBillBodySchema = z
   })
   .strict();
 
+/** `DELETE /bills/:id`, `POST /bills/:id/skip`, `/undo` and `/pause` body (DESIGN 4.7). */
 export const billVersionBodySchema = z.object({ version: versionSchema }).strict();
+
+/** `POST /bills/:id/pay` body: the amount, pre-filled from the bill but changeable (FR-7.12). */
+export const payBillBodySchema = z
+  .object({ version: versionSchema, amount: amountSchema })
+  .strict();
+
+/** `POST /bills/:id/resume` body: the next due date I choose, which sets the day (FR-7.16). */
+export const resumeBillBodySchema = z
+  .object({ version: versionSchema, nextDueDate: calendarDateSchema })
+  .strict();
 export const billParamsSchema = z.object({ id: idSchema }).strict();
 
 /** One bill as the API returns it, with its status today (DESIGN 6.6): no `userId` or `_id`. */
@@ -84,6 +95,8 @@ export const deletedBillResponseSchema = z.object({ id: idSchema });
 
 export type CreateBillBody = z.infer<typeof createBillBodySchema>;
 export type UpdateBillBody = z.infer<typeof updateBillBodySchema>;
+export type PayBillBody = z.infer<typeof payBillBodySchema>;
+export type ResumeBillBody = z.infer<typeof resumeBillBodySchema>;
 export type BillResponse = z.infer<typeof billResponseSchema>;
 export type BillCycleResponse = z.infer<typeof billCycleResponseSchema>;
 export type BillDetailResponse = z.infer<typeof billDetailResponseSchema>;

@@ -5,45 +5,26 @@ import {
   type CreateBillBody,
   type DeletedBillResponse,
   type Id,
-  todayIn,
   type UpdateBillBody,
   VALIDATION_MESSAGES,
 } from "@money-manager/shared";
-import type { Clock } from "../../clock.js";
-import type { MongoClient } from "../../db/client.js";
 import { withTransaction } from "../../db/transaction.js";
-import { NotFoundError, ValidationError } from "../../errors.js";
-import type { CategoriesRepository } from "../categories/categories.repository.js";
+import { ValidationError } from "../../errors.js";
 import { assertCategoryFits } from "../transactions/transactions.domain.js";
-import type { TransactionsRepository } from "../transactions/transactions.repository.js";
-import type { UsersRepository } from "../users/users.repository.js";
+import { createBillActions } from "./bill-actions.js";
+import { type BillsServiceDeps, loadBill, todayFor } from "./bills.context.js";
 import {
   buildBillChanges,
   buildNewBill,
   toBillCycleResponse,
   toBillResponse,
 } from "./bills.domain.js";
-import type { BillsRepository } from "./bills.repository.js";
 
 export type BillsService = ReturnType<typeof createBillsService>;
-
-export type BillsServiceDeps = {
-  billsRepository: BillsRepository;
-  categoriesRepository: CategoriesRepository;
-  transactionsRepository: TransactionsRepository;
-  usersRepository: UsersRepository;
-  mongoClient: MongoClient;
-  clock: Clock;
-};
+export type { BillsServiceDeps } from "./bills.context.js";
 
 /** The default category for a new bill (FR-7.1). */
 const DEFAULT_BILL_CATEGORY = "Bills";
-
-async function todayFor({ usersRepository, clock }: BillsServiceDeps, userId: string) {
-  const profile = await usersRepository.findByUserId(userId);
-  if (profile === null) throw new NotFoundError();
-  return todayIn(profile.timezone, clock.now());
-}
 
 /** The bill's category: the one asked for, which must be an expense one, or Bills (FR-7.1). */
 async function settleCategory(
@@ -63,12 +44,6 @@ async function settleCategory(
     ]);
   }
   return bills.id;
-}
-
-async function loadBill({ billsRepository }: BillsServiceDeps, userId: string, id: Id) {
-  const bill = await billsRepository.findById(userId, id);
-  if (bill === null) throw new NotFoundError();
-  return bill;
 }
 
 /**
@@ -94,6 +69,8 @@ async function deleteBill(deps: BillsServiceDeps, userId: string, id: Id, versio
 export function createBillsService(deps: BillsServiceDeps) {
   const { billsRepository, clock } = deps;
   return {
+    ...createBillActions(deps),
+
     async listBills(userId: string): Promise<BillResponse[]> {
       const today = await todayFor(deps, userId);
       return (await billsRepository.listByUser(userId)).map((bill) => toBillResponse(bill, today));

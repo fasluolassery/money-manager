@@ -6,6 +6,8 @@ import {
   billVersionBodySchema,
   createBillBodySchema,
   deletedBillResponseSchema,
+  payBillBodySchema,
+  resumeBillBodySchema,
   updateBillBodySchema,
 } from "@money-manager/shared";
 import type { AwilixContainer } from "awilix";
@@ -21,7 +23,50 @@ const answers = {
   notFound: { description: "No such bill for this user (NOT_FOUND)" },
   stale: { description: "The bill changed on another device (STALE_RECORD)" },
   badCategory: { description: "Category missing, Lending, or not an expense one (RULE_VIOLATION)" },
+  stateless: { description: "Not allowed in the bill's state (RULE_VIOLATION)" },
 };
+
+// The actions that send only the bill's version (DESIGN 4.7, 6.5).
+const VERSION_ACTIONS = {
+  skip: "Skip the current cycle: the next due date moves on and no transaction is made",
+  undo: "Undo the most recent cycle; a payment's transaction is removed for good",
+  pause: "Pause the bill: no reminders and never overdue",
+} as const;
+
+const actionAnswers = { 404: answers.notFound, 409: answers.stale, 422: answers.stateless };
+
+registerRoute({
+  method: "POST",
+  path: "/api/v1/bills/{id}/pay",
+  summary:
+    "Pay the current cycle: saves the expense, records the cycle and moves the next due date on, all or nothing; a cycle already closed returns 409",
+  auth: true,
+  requestSchema: payBillBodySchema,
+  responseSchema: billResponseSchema,
+  additionalResponses: { 400: answers.invalid, ...actionAnswers },
+});
+
+for (const [action, summary] of Object.entries(VERSION_ACTIONS)) {
+  registerRoute({
+    method: "POST",
+    path: `/api/v1/bills/{id}/${action}`,
+    summary,
+    auth: true,
+    requestSchema: billVersionBodySchema,
+    responseSchema: billResponseSchema,
+    additionalResponses: actionAnswers,
+  });
+}
+
+registerRoute({
+  method: "POST",
+  path: "/api/v1/bills/{id}/resume",
+  summary: "Resume a paused bill on the next due date I choose, which also sets the day",
+  auth: true,
+  requestSchema: resumeBillBodySchema,
+  responseSchema: billResponseSchema,
+  additionalResponses: { 400: answers.invalid, ...actionAnswers },
+});
 
 registerRoute({
   method: "GET",
@@ -119,6 +164,31 @@ export function createBillsRoutes(container: AwilixContainer<AppCradle>): Router
     const { version } = billVersionBodySchema.parse(req.body);
     const deleted = await billsService.deleteBill(userId, idOf(req), version);
     respond(res, deletedBillResponseSchema, deleted);
+  });
+
+  router.post("/bills/:id/pay", async (req, res) => {
+    const { userId } = getSessionUser(req);
+    const body = payBillBodySchema.parse(req.body);
+    respond(res, billResponseSchema, await billsService.payBill(userId, idOf(req), body));
+  });
+
+  const versionActions = {
+    skip: billsService.skipBill,
+    undo: billsService.undoBill,
+    pause: billsService.pauseBill,
+  } satisfies Record<keyof typeof VERSION_ACTIONS, unknown>;
+  for (const [action, run] of Object.entries(versionActions)) {
+    router.post(`/bills/:id/${action}`, async (req, res) => {
+      const { userId } = getSessionUser(req);
+      const { version } = billVersionBodySchema.parse(req.body);
+      respond(res, billResponseSchema, await run(userId, idOf(req), version));
+    });
+  }
+
+  router.post("/bills/:id/resume", async (req, res) => {
+    const { userId } = getSessionUser(req);
+    const body = resumeBillBodySchema.parse(req.body);
+    respond(res, billResponseSchema, await billsService.resumeBill(userId, idOf(req), body));
   });
 
   return router;
