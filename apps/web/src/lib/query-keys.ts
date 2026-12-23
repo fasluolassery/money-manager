@@ -38,6 +38,9 @@ export const queryKeys = {
   },
   lending: {
     all: () => ["lending"] as const,
+    list: (direction: string, status: string) => ["lending", "list", direction, status] as const,
+    detail: (id: string) => ["lending", "detail", id] as const,
+    people: (q: string) => ["lending", "people", q] as const,
   },
   people: {
     all: () => ["people"] as const,

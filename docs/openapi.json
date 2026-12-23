@@ -4405,6 +4405,10 @@
                                   "kind": {
                                     "type": "string",
                                     "enum": ["manual", "bill", "lending"]
+                                  },
+                                  "recordId": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{24}$"
                                   }
                                 },
                                 "required": ["kind"],
@@ -4986,6 +4990,10 @@
                                   "kind": {
                                     "type": "string",
                                     "enum": ["manual", "bill", "lending"]
+                                  },
+                                  "recordId": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{24}$"
                                   }
                                 },
                                 "required": ["kind"],
@@ -5089,6 +5097,10 @@
                             "kind": {
                               "type": "string",
                               "enum": ["manual", "bill", "lending"]
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{24}$"
                             }
                           },
                           "required": ["kind"],
@@ -5289,6 +5301,10 @@
                             "kind": {
                               "type": "string",
                               "enum": ["manual", "bill", "lending"]
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{24}$"
                             }
                           },
                           "required": ["kind"],
@@ -5384,6 +5400,10 @@
                             "kind": {
                               "type": "string",
                               "enum": ["manual", "bill", "lending"]
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{24}$"
                             }
                           },
                           "required": ["kind"],
@@ -5541,6 +5561,10 @@
                             "kind": {
                               "type": "string",
                               "enum": ["manual", "bill", "lending"]
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{24}$"
                             }
                           },
                           "required": ["kind"],
@@ -5674,6 +5698,10 @@
                                   "kind": {
                                     "type": "string",
                                     "enum": ["manual", "bill", "lending"]
+                                  },
+                                  "recordId": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{24}$"
                                   }
                                 },
                                 "required": ["kind"],
@@ -5785,6 +5813,10 @@
                             "kind": {
                               "type": "string",
                               "enum": ["manual", "bill", "lending"]
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{24}$"
                             }
                           },
                           "required": ["kind"],

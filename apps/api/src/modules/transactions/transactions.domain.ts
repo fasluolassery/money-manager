@@ -27,12 +27,15 @@ export type Transaction = {
   date: CalendarDate;
   payee: string | null;
   note: string | null;
-  source: { kind: TransactionSourceKind };
+  /** A lending transaction names its record (DESIGN 5.3). */
+  source: { kind: TransactionSourceKind; recordId?: Id };
   deletedAt: Date | null;
   version: number;
 };
 
-export type NewTransaction = Omit<Transaction, "id"> & {
+/** A transaction to save; a lending source's record id is set where its record is saved. */
+export type NewTransaction = Omit<Transaction, "id" | "source"> & {
+  source: { kind: TransactionSourceKind };
   idempotencyKey: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -138,7 +141,7 @@ export function toTransactionResponse(transaction: Transaction): TransactionResp
     date: transaction.date,
     payee: transaction.payee,
     note: transaction.note,
-    source: { kind: transaction.source.kind },
+    source: transaction.source,
     version: transaction.version,
   };
 }

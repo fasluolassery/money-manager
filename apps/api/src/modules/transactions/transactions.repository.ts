@@ -53,7 +53,10 @@ function toTransaction(document: WithId<TransactionDocument>): Transaction {
     date: document.date as CalendarDate,
     payee: document.payee,
     note: document.note,
-    source: { kind: document.source.kind },
+    source:
+      document.source.recordId === undefined
+        ? { kind: document.source.kind }
+        : { kind: document.source.kind, recordId: document.source.recordId.toHexString() as Id },
     deletedAt: document.deletedAt,
     version: document.version,
   };

@@ -24,6 +24,15 @@ export function goalResponse(overrides: Record<string, unknown> = {}) {
 }
 
 export type Call = { url: string; method: string; body: unknown };
+
+/** A reply that fails as the API does, e.g. a 422 rule violation with its message. */
+export class ApiFailure {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly message: string,
+  ) {}
+}
 type Reply = (call: Call) => unknown;
 
 /**
@@ -48,6 +57,10 @@ export function stubApi(routes: Record<string, Reply>) {
         : url.endsWith("/me")
           ? { timezone: "Asia/Kolkata" }
           : null;
+      if (data instanceof ApiFailure) {
+        const error = { code: data.code, message: data.message };
+        return { ok: false, status: data.status, json: async () => ({ success: false, error }) };
+      }
       return { ok: true, status: 200, json: async () => ({ success: true, data }) };
     }),
   );

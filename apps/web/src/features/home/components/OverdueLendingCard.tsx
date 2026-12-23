@@ -4,13 +4,7 @@ import { Amount } from "@/components/Amount.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
 import { dueLabel } from "@/features/bills/due-label.js";
-
-type Record = HomeResponse["overdueLending"][number];
-
-/** "Rahul owes you" or "You owe Vikram", as UI.md 3.1 words it (glossary: "lending record"). */
-function owedLine(record: Record): string {
-  return record.direction === "lent" ? `${record.person} owes you` : `You owe ${record.person}`;
-}
+import { owedLine } from "@/features/lending/lending-copy.js";
 
 interface OverdueLendingCardProps {
   records: HomeResponse["overdueLending"];
