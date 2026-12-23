@@ -1,4 +1,10 @@
-import type { CalendarDate, CategoryId, Id, Paise } from "@money-manager/shared";
+import type {
+  CalendarDate,
+  CategoryId,
+  Id,
+  Paise,
+  TransactionFilters,
+} from "@money-manager/shared";
 import { type Collection, type Db, type Filter, ObjectId, type WithId } from "mongodb";
 import { AGGREGATION_MAX_TIME_MS } from "../../db/client.js";
 import {
@@ -12,6 +18,7 @@ import {
   isDuplicateKeyError,
   translateDriverError,
 } from "../../db/errors.js";
+import { containsIgnoringCase } from "../../db/regex.js";
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
 import {
@@ -91,8 +98,31 @@ async function readPage(
   return { items, nextCursor: hasMore ? cursorOf(last) : null };
 }
 
+/**
+ * The list's filters as a query (FR-5.10): dates inclusive, one category, and the search as plain
+ * text anywhere in the note or payee, ignoring case; its special characters match themselves.
+ */
+function filterQuery(filters: TransactionFilters): Filter<TransactionDocument>[] {
+  const parts: Filter<TransactionDocument>[] = [];
+  if (filters.from !== undefined) parts.push({ date: { $gte: filters.from } });
+  if (filters.to !== undefined) parts.push({ date: { $lte: filters.to } });
+  if (filters.categoryId !== undefined) {
+    parts.push({ categoryId: new ObjectId(filters.categoryId) });
+  }
+  if (filters.q !== undefined) {
+    const contains = containsIgnoringCase(filters.q);
+    parts.push({ $or: [{ note: contains }, { payee: contains }] });
+  }
+  return parts;
+}
+
 /** Transactions: newest date first, then newest `_id`; new items never shift a page (6.3). */
-function listPage(transactions: Transactions, userId: string, page: PageRequest) {
+function listPage(
+  transactions: Transactions,
+  userId: string,
+  page: PageRequest,
+  filters: TransactionFilters = {},
+) {
   const cursor = page.cursor === undefined ? undefined : decodeDateCursor(page.cursor);
   const after: Filter<TransactionDocument> =
     cursor === undefined
@@ -103,7 +133,11 @@ function listPage(transactions: Transactions, userId: string, page: PageRequest)
             { date: cursor.date, _id: { $lt: new ObjectId(cursor.id) } },
           ],
         };
-  const filter = { userId, deletedAt: null, ...after };
+  const filter: Filter<TransactionDocument> = {
+    userId,
+    deletedAt: null,
+    $and: [after, ...filterQuery(filters)],
+  };
   return readPage(
     transactions,
     { filter, sort: { date: -1, _id: -1 }, limit: page.limit },
@@ -242,7 +276,8 @@ export function createTransactionsRepository({ db }: { db: Db }) {
       findOne(transactions, { _id: objectId(id), userId }),
     insertTransaction: (transaction: NewTransaction) =>
       insertTransaction(transactions, transaction),
-    listPage: (userId: string, page: PageRequest) => listPage(transactions, userId, page),
+    listPage: (userId: string, page: PageRequest, filters?: TransactionFilters) =>
+      listPage(transactions, userId, page, filters),
     listTrashPage: (userId: string, page: PageRequest) => listTrashPage(transactions, userId, page),
     updateTransaction: (transaction: Owned, version: number, changes: TransactionChanges) =>
       updateVersioned(db, at(transaction, version), toDocumentChanges(changes)),

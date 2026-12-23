@@ -63,18 +63,42 @@ export const transactionVersionBodySchema = z.object({ version: versionSchema })
 
 export const transactionParamsSchema = z.object({ id: idSchema }).strict();
 
-/** `GET /transactions` query: page size and the opaque cursor from the previous page (DESIGN 6.3). */
-export const listTransactionsQuerySchema = z
-  .object({
-    limit: z.coerce
-      .number({ error: VALIDATION_MESSAGES.invalid })
-      .int({ error: VALIDATION_MESSAGES.invalid })
-      .min(1, { error: VALIDATION_MESSAGES.invalid })
-      .max(TRANSACTION_PAGE_SIZE.max, { error: VALIDATION_MESSAGES.invalid })
-      .default(TRANSACTION_PAGE_SIZE.default),
-    cursor: z.string().min(1, { error: VALIDATION_MESSAGES.cursor }).optional(),
-  })
-  .strict();
+const pageFields = {
+  limit: z.coerce
+    .number({ error: VALIDATION_MESSAGES.invalid })
+    .int({ error: VALIDATION_MESSAGES.invalid })
+    .min(1, { error: VALIDATION_MESSAGES.invalid })
+    .max(TRANSACTION_PAGE_SIZE.max, { error: VALIDATION_MESSAGES.invalid })
+    .default(TRANSACTION_PAGE_SIZE.default),
+  cursor: z.string().min(1, { error: VALIDATION_MESSAGES.cursor }).optional(),
+};
+
+/** The Trash's query: page size and the opaque cursor from the previous page (DESIGN 6.3). */
+export const listTransactionsQuerySchema = z.object(pageFields).strict();
+
+/** The longest search the list takes; a note is 500 characters, so a match fits in one. */
+export const TRANSACTION_SEARCH_MAX = 100;
+
+/**
+ * The list's filters (FR-5.10): a date range (either end optional, both inclusive), one category,
+ * and `q`, a case-insensitive piece of the note or payee, matched as plain text.
+ */
+export const transactionFilterFields = {
+  from: calendarDateSchema.optional(),
+  to: calendarDateSchema.optional(),
+  categoryId: categoryIdSchema.optional(),
+  q: z.string().trim().min(1).max(TRANSACTION_SEARCH_MAX).optional(),
+};
+
+/** `GET /transactions` query: the page, then the filters (FR-5.10, DESIGN 6.3). */
+export const listTransactionFiltersQuerySchema = z
+  .object({ ...pageFields, ...transactionFilterFields })
+  .strict()
+  .superRefine((query, ctx) => {
+    if (query.from !== undefined && query.to !== undefined && query.to < query.from) {
+      ctx.addIssue({ code: "custom", path: ["to"], message: VALIDATION_MESSAGES.dateRangeOrder });
+    }
+  });
 
 /** `GET /transactions/payees` query: what has been typed in the payee field so far (FR-4.13). */
 export const payeeSuggestionsQuerySchema = z
@@ -128,6 +152,8 @@ export const deletedTransactionResponseSchema = z.object({ id: idSchema });
 export type CreateTransactionBody = z.infer<typeof createTransactionBodySchema>;
 export type UpdateTransactionBody = z.infer<typeof updateTransactionBodySchema>;
 export type ListTransactionsQuery = z.infer<typeof listTransactionsQuerySchema>;
+export type ListTransactionFiltersQuery = z.infer<typeof listTransactionFiltersQuerySchema>;
+export type TransactionFilters = Omit<ListTransactionFiltersQuery, "limit" | "cursor">;
 export type PayeeSuggestionsQuery = z.infer<typeof payeeSuggestionsQuerySchema>;
 export type PayeeSuggestionsResponse = z.infer<typeof payeeSuggestionsResponseSchema>;
 export type TransactionResponse = z.infer<typeof transactionResponseSchema>;

@@ -1,6 +1,7 @@
 import type {
   CreateTransactionBody,
   PayeeSuggestionsResponse,
+  TransactionFilters,
   TransactionListResponse,
   TransactionResponse,
   TrashedTransactionResponse,
@@ -94,12 +95,23 @@ export function useMoveToTrash() {
 const pagePath = (base: string, cursor: string | null) =>
   cursor === null ? base : `${base}?cursor=${encodeURIComponent(cursor)}`;
 
-/** Every transaction, newest first, a page at a time as the list scrolls (FR-5.1, DESIGN 6.3). */
-export function useTransactionPages() {
+/** The list's path: its filters, then the cursor of the page wanted (FR-5.10, DESIGN 6.3). */
+function filteredPagePath(filters: TransactionFilters, cursor: string | null) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) query.set(key, String(value));
+  if (cursor !== null) query.set("cursor", cursor);
+  return query.size === 0 ? "/transactions" : `/transactions?${query}`;
+}
+
+/**
+ * Transactions, newest first, a page at a time as the list scrolls, filtered by dates, category
+ * and a search (FR-5.1, FR-5.10, DESIGN 6.3).
+ */
+export function useTransactionPages(filters: TransactionFilters = {}) {
   return useInfiniteQuery({
-    queryKey: queryKeys.transactions.pages(),
+    queryKey: queryKeys.transactions.pages(filters),
     queryFn: ({ pageParam }) =>
-      apiRequest<TransactionListResponse>(pagePath("/transactions", pageParam)),
+      apiRequest<TransactionListResponse>(filteredPagePath(filters, pageParam)),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
   });
