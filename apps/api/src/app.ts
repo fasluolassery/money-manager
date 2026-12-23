@@ -7,6 +7,7 @@ import helmet from "helmet";
 import type pino from "pino";
 import { pinoHttp } from "pino-http";
 import { z } from "zod";
+import { createE2eSignInRouter } from "./auth/e2e-sign-in.js";
 import type { Config } from "./config.js";
 import type { AppCradle } from "./container.js";
 import { NotFoundError } from "./errors.js";
@@ -222,6 +223,11 @@ export function createApp(
 
   if (options.container !== undefined) {
     app.use("/api/v1", createApiV1Router(config, options.container));
+  }
+
+  // Test-only sign-in for end-to-end runs; never mounted in production (DESIGN 10.2).
+  if (options.container !== undefined && config.E2E_AUTH) {
+    app.use("/api/test", createE2eSignInRouter(options.container));
   }
 
   options.registerApiRoutes?.(app);
