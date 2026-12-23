@@ -100,7 +100,8 @@ export const transactionResponseSchema = z.object({
   date: calendarDateSchema,
   payee: z.string().nullable(),
   note: z.string().nullable(),
-  source: z.object({ kind: transactionSourceKindSchema }),
+  /** Where it came from; a lending one names its record, so the list can open it (UI.md 2.1). */
+  source: z.object({ kind: transactionSourceKindSchema, recordId: idSchema.optional() }),
   version: versionSchema,
 });
 

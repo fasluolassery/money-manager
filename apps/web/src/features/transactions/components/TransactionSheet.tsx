@@ -1,4 +1,5 @@
 import { formatListDate, type TransactionResponse } from "@money-manager/shared";
+import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -7,7 +8,7 @@ import { AddTransactionForm } from "./AddTransactionForm.js";
 
 const SOURCE_NOTES = {
   bill: "This is a bill payment. To change or undo it, open the bill on Plan.",
-  lending: "This comes from a lending record. To change it, open the record on Plan.",
+  lending: "This comes from a lending record. To change it, open the record.",
 } as const;
 
 /** A bill or lending transaction, read-only: its source owns it (Spec Rule 9). */
@@ -24,6 +25,14 @@ function SourceDetails({ transaction }: { transaction: TransactionResponse }) {
           .join(" · ")}
       </p>
       <p className="text-caption text-text-muted">{SOURCE_NOTES[kind]}</p>
+      {transaction.source.recordId !== undefined && (
+        <Link
+          to={`/plan/lending/${transaction.source.recordId}`}
+          className="text-label text-primary"
+        >
+          Open lending record
+        </Link>
+      )}
     </div>
   );
 }

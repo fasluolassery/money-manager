@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
 import { fixedClock } from "../../test-support/clock.js";
 import { lendingRequests } from "../../test-support/lending-requests.js";
-import { defaultCategoryId } from "../../test-support/transaction-requests.js";
+import { defaultCategoryId, transactionRequests } from "../../test-support/transaction-requests.js";
 
 // 15:30 on 24 Nov 2026 in India.
 const NOW = "2026-11-24T10:00:00.000Z";
@@ -64,6 +64,18 @@ describe("POST /lending", () => {
     expect(transaction?.categoryId.toHexString()).toBe(
       await defaultCategoryId(ctx.db.db, userId, "Lending"),
     );
+  });
+});
+
+describe("Lending transactions in the list", () => {
+  it("[FR-8.8] [FR-12.6] a lending transaction names its record, so the list can open it", async () => {
+    const { cookie } = await ctx.signIn();
+    const record = (await lending().create(cookie, rahul)).body.data;
+
+    const list = await transactionRequests(ctx.app, ctx.config.APP_URL).list(cookie);
+
+    expect(list.status).toBe(200);
+    expect(list.body.data.items[0].source).toEqual({ kind: "lending", recordId: record.id });
   });
 });
 

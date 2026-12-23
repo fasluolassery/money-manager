@@ -158,3 +158,26 @@ describe("TransactionsPage: edit and delete", () => {
     expect(within(dialog).queryByRole("button", { name: "Save" })).toBeNull();
   });
 });
+
+describe("TransactionsPage: lending transactions", () => {
+  it("[FR-12.6] opens a lending transaction read-only, with a link to its record", async () => {
+    const recordId = "6730f1a2b3c4d5e6f7a8b9f1";
+    const loan = transaction("6730f1a2b3c4d5e6f7a8b9a5", "2026-11-24", {
+      payee: "Rahul",
+      source: { kind: "lending", recordId },
+    });
+    stubTransactionsApi((call) =>
+      call.method === "GET" && call.url === "/api/v1/transactions"
+        ? { items: [loan], nextCursor: null }
+        : routes(call),
+    );
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: /Rahul/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Transaction" });
+    expect(within(dialog).getByText(/This comes from a lending record/)).toBeTruthy();
+    const link = within(dialog).getByRole("link", { name: "Open lending record" });
+    expect(link.getAttribute("href")).toBe(`/plan/lending/${recordId}`);
+  });
+});
