@@ -138,3 +138,8 @@ jobs:
 
       - name: End-to-end tests
         run: pnpm test:e2e
+
+      # No artifact upload yet, so a failing browser test prints its page snapshot to the log.
+      - name: Show end-to-end failure context
+        if: failure()
+        run: find e2e/test-results -name error-context.md -exec cat {} + || true
