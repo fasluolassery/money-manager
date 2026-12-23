@@ -28,6 +28,8 @@ export const queryKeys = {
   },
   bills: {
     all: () => ["bills"] as const,
+    list: () => ["bills", "list"] as const,
+    detail: (id: string) => ["bills", "detail", id] as const,
   },
   goals: {
     all: () => ["goals"] as const,
