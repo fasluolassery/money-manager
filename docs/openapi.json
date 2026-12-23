@@ -4929,7 +4929,7 @@
     },
     "/api/v1/transactions": {
       "get": {
-        "summary": "The user's transactions, newest first, excluding the Trash; cursor-paginated",
+        "summary": "The user's transactions, newest first, excluding the Trash; cursor-paginated and filtered by dates, category and a search of note or payee",
         "operationId": "getv1_transactions",
         "responses": {
           "200": {
@@ -5033,12 +5033,73 @@
             }
           },
           "400": {
-            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+            "description": "Invalid amount, date, text, filter or cursor (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "YYYY-MM-DD"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "description": "YYYY-MM-DD"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          }
+        ]
       },
       "post": {
         "summary": "Create a manual transaction; a retry with the same idempotencyKey returns the first one with 200",
@@ -5135,7 +5196,7 @@
             "description": "Created; the body is the same as for 200"
           },
           "400": {
-            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+            "description": "Invalid amount, date, text, filter or cursor (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"
@@ -5435,7 +5496,7 @@
             }
           },
           "400": {
-            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+            "description": "Invalid amount, date, text, filter or cursor (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"
@@ -5747,7 +5808,7 @@
             }
           },
           "400": {
-            "description": "Invalid amount, date, text or cursor (VALIDATION_ERROR)"
+            "description": "Invalid amount, date, text, filter or cursor (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"

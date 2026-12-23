@@ -2,6 +2,7 @@ import {
   type CreateTransactionBody,
   type DeletedTransactionResponse,
   type Id,
+  type ListTransactionFiltersQuery,
   type ListTransactionsQuery,
   type PayeeSuggestionsResponse,
   type TransactionListResponse,
@@ -106,11 +107,13 @@ export function createTransactionsService({
       return { transaction: toTransactionResponse(result.transaction), created: result.created };
     },
 
+    /** One page of the list, filtered by dates, category and a search (FR-5.10, DESIGN 6.3). */
     async listTransactions(
       userId: string,
-      query: ListTransactionsQuery,
+      query: ListTransactionFiltersQuery,
     ): Promise<TransactionListResponse> {
-      const page = await transactionsRepository.listPage(userId, query);
+      const { limit, cursor, ...filters } = query;
+      const page = await transactionsRepository.listPage(userId, { limit, cursor }, filters);
       return { items: page.items.map(toTransactionResponse), nextCursor: page.nextCursor };
     },
 

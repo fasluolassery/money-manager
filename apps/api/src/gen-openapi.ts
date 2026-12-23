@@ -21,6 +21,25 @@ function schemaToJsonSchema(schema: z.ZodType): object {
   return z.toJSONSchema(schema, { target: "openapi-3.1", unrepresentable: "any" });
 }
 
+/** Each property of a query schema as an OpenAPI query parameter. */
+function queryParameters(schema: z.ZodType): object[] {
+  // As the client sends it, so a field with a default is optional.
+  const json = z.toJSONSchema(schema, {
+    target: "openapi-3.1",
+    unrepresentable: "any",
+    io: "input",
+  }) as {
+    properties?: Record<string, object>;
+    required?: string[];
+  };
+  return Object.entries(json.properties ?? {}).map(([name, property]) => ({
+    name,
+    in: "query",
+    required: json.required?.includes(name) ?? false,
+    schema: property,
+  }));
+}
+
 function buildOperation(entry: RouteEntry): object {
   const operationId =
     entry.method.toLowerCase() +
@@ -80,6 +99,8 @@ function buildOperation(entry: RouteEntry): object {
   if (!entry.auth) {
     op.security = [];
   }
+
+  if (entry.querySchema !== undefined) op.parameters = queryParameters(entry.querySchema);
 
   if (entry.requestSchema !== undefined) {
     op.requestBody = {

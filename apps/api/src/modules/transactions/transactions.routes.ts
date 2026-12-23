@@ -1,6 +1,7 @@
 import {
   createTransactionBodySchema,
   deletedTransactionResponseSchema,
+  listTransactionFiltersQuerySchema,
   listTransactionsQuerySchema,
   payeeSuggestionsQuerySchema,
   payeeSuggestionsResponseSchema,
@@ -22,13 +23,17 @@ import { createRespond } from "../../respond.js";
 import { registerRoute } from "../../route-registry.js";
 
 const notFound = { description: "No such transaction for this user (NOT_FOUND)" };
-const invalid = { description: "Invalid amount, date, text or cursor (VALIDATION_ERROR)" };
+const invalid = {
+  description: "Invalid amount, date, text, filter or cursor (VALIDATION_ERROR)",
+};
 
 registerRoute({
   method: "GET",
   path: "/api/v1/transactions",
-  summary: "The user's transactions, newest first, excluding the Trash; cursor-paginated",
+  summary:
+    "The user's transactions, newest first, excluding the Trash; cursor-paginated and filtered by dates, category and a search of note or payee",
   auth: true,
+  querySchema: listTransactionFiltersQuerySchema,
   responseSchema: transactionListResponseSchema,
   additionalResponses: { 400: invalid },
 });
@@ -185,7 +190,7 @@ export function createTransactionsRoutes(container: AwilixContainer<AppCradle>):
   router.get("/transactions", async (req, res) => {
     const { userId } = getSessionUser(req);
     // Express 5 re-reads `req.query` on every access, so the parsed query is kept here.
-    const query = listTransactionsQuerySchema.parse(req.query);
+    const query = listTransactionFiltersQuerySchema.parse(req.query);
     respond(
       res,
       transactionListResponseSchema,

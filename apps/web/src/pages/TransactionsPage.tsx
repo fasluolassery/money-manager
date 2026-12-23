@@ -3,6 +3,7 @@ import {
   DEFAULT_TIMEZONE,
   type TransactionResponse,
   todayIn,
+  toLocalDate,
 } from "@money-manager/shared";
 import { Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -13,8 +14,10 @@ import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useTransactionPages } from "@/features/transactions/api.js";
 import { TransactionDayList } from "@/features/transactions/components/TransactionDayList.js";
+import { TransactionFiltersBar } from "@/features/transactions/components/TransactionFiltersBar.js";
 import { TransactionSheet } from "@/features/transactions/components/TransactionSheet.js";
 import { groupByDay } from "@/features/transactions/group-by-day.js";
+import { useTransactionFilters } from "@/features/transactions/use-transaction-filters.js";
 import { useMe } from "@/features/users/api.js";
 import { useOpenAddTransaction } from "@/lib/add-transaction.js";
 import { ApiError } from "@/lib/api-client.js";
@@ -35,15 +38,34 @@ function TransactionsHeader() {
   );
 }
 
+/** What an empty list says: nothing at all yet, or nothing that matches the filters (UI.md 9). */
+function EmptyList({ filtered, onClear }: { filtered: boolean; onClear: () => void }) {
+  const openAdd = useOpenAddTransaction();
+  return filtered ? (
+    <EmptyState
+      message="No matches. Try a different search."
+      actionLabel="Clear filters"
+      onAction={onClear}
+    />
+  ) : (
+    <EmptyState
+      message="Nothing here yet. Tap + to add your first expense."
+      actionLabel="Add your first expense"
+      onAction={openAdd}
+    />
+  );
+}
+
 /**
  * Every transaction, grouped by date with each day's spending, loading more as it scrolls
- * (FR-12.4, UI.md 3.3). A row opens the edit sheet, or a read-only one for bills and lending.
+ * (FR-12.4, UI.md 3.3), with search and filters kept in the URL (FR-5.10). A row opens the edit
+ * sheet, or a read-only one for bills and lending.
  */
 export default function TransactionsPage() {
   usePageTitle("Transactions");
-  const pages = useTransactionPages();
+  const filterState = useTransactionFilters();
+  const pages = useTransactionPages(filterState.filters);
   const { data: me } = useMe();
-  const openAdd = useOpenAddTransaction();
   const [open, setOpen] = useState<TransactionResponse | null>(null);
   const showSkeleton = useDelayedLoading(pages.isPending);
   const days = useMemo(
@@ -65,13 +87,7 @@ export default function TransactionsPage() {
   } else if (pages.data === undefined) {
     body = showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />;
   } else if (days.length === 0) {
-    body = (
-      <EmptyState
-        message="Nothing here yet. Tap + to add your first expense."
-        actionLabel="Add your first expense"
-        onAction={openAdd}
-      />
-    );
+    body = <EmptyList filtered={filterState.active} onClear={filterState.clear} />;
   } else {
     body = (
       <>
@@ -100,6 +116,7 @@ export default function TransactionsPage() {
   return (
     <div className="flex flex-col gap-4">
       <TransactionsHeader />
+      <TransactionFiltersBar state={filterState} today={toLocalDate(today)} />
       {body}
       <TransactionSheet transaction={open} onClose={() => setOpen(null)} />
     </div>

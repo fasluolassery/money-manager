@@ -35,6 +35,7 @@ export const VALIDATION_MESSAGES = {
   billCategoryRequired: "Choose an expense category for this bill",
   monthOutOfRange: "Choose a month from your first month with data up to this month",
   dueDateBeforeDate: "Due date can't be before the date",
+  dateRangeOrder: "The end date can't be before the start date",
   timezone: "Choose a valid timezone",
   categoryName: buildTextMessages("Category name", TEXT_LIMITS.categoryName),
   billName: buildTextMessages("Bill name", TEXT_LIMITS.billName),

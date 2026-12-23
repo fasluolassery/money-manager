@@ -1,0 +1,122 @@
+import {
+  type CalendarDate,
+  fromLocalDate,
+  TRANSACTION_SEARCH_MAX,
+  type TransactionFilters,
+  toLocalDate,
+} from "@money-manager/shared";
+import { SlidersHorizontal } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CategoryPicker } from "@/components/CategoryPicker.js";
+import { DateField } from "@/components/DateField.js";
+import { TextField } from "@/components/TextField.js";
+import { Button } from "@/components/ui/button.js";
+import { useCategories } from "@/features/categories/api.js";
+import { useDebouncedValue } from "@/lib/use-debounced-value.js";
+import type { useTransactionFilters } from "../use-transaction-filters.js";
+
+const SEARCH_DELAY_MS = 300;
+
+type FilterState = ReturnType<typeof useTransactionFilters>;
+
+const asDate = (day: CalendarDate | undefined) =>
+  day === undefined ? undefined : toLocalDate(day);
+const asDay = (date: Date | undefined) => (date === undefined ? undefined : fromLocalDate(date));
+
+/** Note or payee search, sent once typing pauses; Clear empties it too (FR-5.10). */
+function SearchField({ state }: { state: FilterState }) {
+  const [typed, setTyped] = useState(state.filters.q ?? "");
+  const settled = useDebouncedValue(typed.trim(), SEARCH_DELAY_MS);
+  const { change } = state;
+  const q = state.filters.q ?? "";
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a settled search writes the URL
+  useEffect(() => {
+    if (settled !== q) change({ q: settled });
+  }, [settled]);
+  // A filter cleared elsewhere (Clear, a link) empties the field.
+  useEffect(() => {
+    if (q === "") setTyped((current) => (current.trim() === "" ? current : ""));
+  }, [q]);
+  return (
+    <TextField
+      label="Search"
+      placeholder="Note or payee"
+      type="search"
+      value={typed}
+      onChange={(event) => setTyped(event.target.value)}
+      maxLength={TRANSACTION_SEARCH_MAX}
+    />
+  );
+}
+
+/** Category and a date range; picking a start after the end clears the end (FR-5.10). */
+function FilterPanel({ state, today }: { state: FilterState; today: Date }) {
+  const { data: categories = [] } = useCategories();
+  const { filters, change } = state;
+  const pickFrom = (date: Date | undefined) => {
+    const from = asDay(date);
+    const endBefore = from !== undefined && filters.to !== undefined && filters.to < from;
+    change(endBefore ? { from, to: undefined } : { from });
+  };
+  return (
+    <div className="flex flex-col gap-4">
+      <CategoryPicker
+        label="Category"
+        categories={categories}
+        value={filters.categoryId ?? null}
+        onChange={(categoryId) =>
+          change({ categoryId: categoryId === filters.categoryId ? undefined : categoryId })
+        }
+      />
+      <DateField
+        label="From"
+        value={asDate(filters.from)}
+        onChange={pickFrom}
+        today={today}
+        disableFuture
+      />
+      <DateField
+        label="To"
+        value={asDate(filters.to)}
+        onChange={(date) => change({ to: asDay(date) })}
+        today={today}
+        disableFuture
+      />
+    </div>
+  );
+}
+
+/** How many of the panel's filters are on, so a closed panel still says so. */
+const panelCount = (filters: TransactionFilters) =>
+  [filters.categoryId, filters.from, filters.to].filter((value) => value !== undefined).length;
+
+interface TransactionFiltersBarProps {
+  state: FilterState;
+  today: Date;
+}
+
+/**
+ * Search, filters and Clear above the list (UI.md 3.3, FR-5.10). Every value lives in the URL, so
+ * a refresh or a shared link keeps it (DESIGN 8.3).
+ */
+export function TransactionFiltersBar({ state, today }: TransactionFiltersBarProps) {
+  const count = panelCount(state.filters);
+  const [open, setOpen] = useState(count > 0);
+  return (
+    <div className="flex flex-col gap-3">
+      <SearchField state={state} />
+      <div className="flex items-center gap-2">
+        <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <SlidersHorizontal className="mr-1 h-4 w-4" aria-hidden />
+          {count === 0 ? "Filters" : `Filters (${count})`}
+        </Button>
+        {state.active && (
+          <Button type="button" variant="ghost" onClick={state.clear}>
+            Clear
+          </Button>
+        )}
+      </div>
+      {open && <FilterPanel state={state} today={today} />}
+    </div>
+  );
+}

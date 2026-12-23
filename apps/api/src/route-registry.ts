@@ -13,6 +13,8 @@ export type RouteEntry = {
   summary: string;
   /** Whether the endpoint requires a valid session (DESIGN 6.1). */
   auth: boolean;
+  /** Query parameters, documented one by one (DESIGN 6.8). */
+  querySchema?: z.ZodType;
   /** Request body schema for POST / PATCH endpoints. */
   requestSchema?: z.ZodType;
   /** Success-response data schema. For /api/v1 routes this is the `data` field inside the envelope. */
