@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: process.env.CI === undefined ? "list" : [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
+    // A stuck step fails on its own, with its call log, before the whole test times out.
+    actionTimeout: 10_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
