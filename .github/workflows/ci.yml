@@ -132,3 +132,9 @@ jobs:
             if (!/api[\s\S]*NetworkOnly/.test(sw)) { console.error('SW missing NetworkOnly rule for /api/'); process.exit(1); }
             console.log('OK: service worker routes /api to NetworkOnly');
           "
+
+      - name: Install Chrome for end-to-end tests
+        run: pnpm --filter @money-manager/e2e exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e

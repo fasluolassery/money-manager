@@ -1,5 +1,6 @@
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
+import { testUtils } from "better-auth/plugins";
 import type pino from "pino";
 import type { Config } from "../config.js";
 import type { Db, MongoClient } from "../db/client.js";
@@ -88,15 +89,17 @@ export type CreateAuthDeps = Omit<AuthDeps, "onUserCreated"> & {
 
 // Named dependencies, not a rest spread: the container's cradle must only resolve what is used.
 export function createAuth({ config, logger, db, mongoClient, usersService }: CreateAuthDeps) {
-  return betterAuth(
-    buildAuthOptions({
+  return betterAuth({
+    ...buildAuthOptions({
       config,
       logger,
       db,
       mongoClient,
       onUserCreated: (userId) => usersService.ensureProfile(userId),
     }),
-  );
+    // Better Auth's test helpers, only for end-to-end runs; config refuses them in production.
+    plugins: config.E2E_AUTH ? [testUtils()] : [],
+  });
 }
 
 export type Auth = ReturnType<typeof createAuth>;

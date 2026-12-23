@@ -14,4 +14,5 @@ export const TEST_CONFIG: Config = {
   RATE_LIMIT_AUTH: 30,
   RATE_LIMIT_BACKUP: 10,
   RATE_LIMIT_DELETE_ACCOUNT: 3,
+  E2E_AUTH: false,
 };

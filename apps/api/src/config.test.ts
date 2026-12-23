@@ -131,3 +131,22 @@ describe("loadConfig: auth and rate limits", () => {
     });
   });
 });
+
+describe("loadConfig: the end-to-end sign-in flag", () => {
+  it("[FR-3.4] is off unless E2E_AUTH is 'true'", () => {
+    withEnv({ ...VALID_ENV, E2E_AUTH: undefined }, () => {
+      expect(loadConfig().E2E_AUTH).toBe(false);
+    });
+    withEnv({ ...VALID_ENV, E2E_AUTH: "true" }, () => {
+      expect(loadConfig().E2E_AUTH).toBe(true);
+    });
+  });
+
+  it("[FR-3.4] exits with an error when E2E_AUTH=true and NODE_ENV=production", () => {
+    withEnv({ ...VALID_ENV, NODE_ENV: "production", E2E_AUTH: "true" }, () => {
+      expect(() => loadConfig()).toThrow("process.exit called");
+    });
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(stderrSpy).toHaveBeenCalledWith(expect.stringContaining("E2E_AUTH"));
+  });
+});
