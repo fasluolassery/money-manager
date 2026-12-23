@@ -39,6 +39,23 @@ test("[FR-5.1] [FR-3.4] adds an expense, edits it, deletes it and undoes the del
     .getByRole("button", { name: "Delete" })
     .click();
   await expect(row(page, payee)).toHaveCount(0);
-  await page.getByRole("button", { name: "Undo" }).click();
+  const undo = page.getByRole("button", { name: "Undo" });
+  await expect(undo).toBeVisible();
+  await page.waitForTimeout(1000);
+  const where = await undo.evaluate((button) => {
+    const box = button.getBoundingClientRect();
+    const toaster = button.closest("[data-sonner-toaster]");
+    const style = toaster === null ? null : getComputedStyle(toaster);
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return JSON.stringify({
+      box: [box.x, box.y, box.width, box.height],
+      viewport: [innerWidth, innerHeight],
+      toaster: style && [style.position, style.zIndex, style.pointerEvents, style.bottom],
+      top: top === null ? null : `${top.tagName}.${String(top.className)}`.slice(0, 100),
+      bodyPointerEvents: getComputedStyle(document.body).pointerEvents,
+    });
+  });
+  expect(where, where).toContain('"top":"BUTTON');
+  await undo.click();
   await expect(row(page, payee)).toContainText("₹420");
 });
