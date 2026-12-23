@@ -33,15 +33,24 @@ export function useInvalidateAuthSession() {
   return () => queryClient.removeQueries({ queryKey: queryKeys.session() });
 }
 
-/** Current session only (DESIGN 7.3). */
-export async function signOutCurrentSession(): Promise<void> {
-  const response = await fetch("/api/auth/sign-out", {
+async function postAuth(path: string): Promise<void> {
+  const response = await fetch(`/api/auth/${path}`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: "{}",
   });
   if (!response.ok) {
-    throw new Error("sign-out failed");
+    throw new Error(`${path} failed`);
   }
+}
+
+/** Current session only (DESIGN 7.3). */
+export function signOutCurrentSession(): Promise<void> {
+  return postAuth("sign-out");
+}
+
+/** Every session of the user, this device included (FR-10.9, DESIGN 7.3). */
+export function signOutAllSessions(): Promise<void> {
+  return postAuth("revoke-sessions");
 }

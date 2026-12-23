@@ -638,7 +638,7 @@ All paths below are under `/api/v1`. Fixed sub-paths (`/transactions/trash`, `/t
 | GET    | `/me/backup`        | download all data as a JSON file; updates `lastBackupAt`     |
 | DELETE | `/me`               | delete account; body `{ confirmation }` must match the phrase |
 
-Log out and log out of all devices use Better Auth's endpoints under `/api/auth/*`.
+Log out and log out of all devices use Better Auth's endpoints under `/api/auth/*`: `POST /api/auth/sign-out` and `POST /api/auth/revoke-sessions`.
 
 **Health** (no auth, outside `/api/v1`)
 

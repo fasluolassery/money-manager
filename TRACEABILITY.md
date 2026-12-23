@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 139 |
+| With at least one test | 140 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -142,7 +142,7 @@
 | FR-10.6 | Must | All traffic uses HTTPS. | #8 | app.ts, main.ts | apps/api/src/app.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
 | FR-10.8 | Must | Sessions are stored in httpOnly, Secure, SameSite cookies, never in localStorage. A session expires after 3… | #16 | auth/ (adapter) | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
-| FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | not yet |
+| FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | apps/api/src/auth/log-out-everywhere.api.test.ts<br>apps/web/src/pages/SettingsPage.logout.test.tsx |
 | FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/pages/SettingsPage.backup.test.tsx |
 | FR-10.11 | Must | No third-party analytics or tracking. | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-10.12 | Must | Account deletion: I can delete my account. This permanently deletes the account and all its data, after I c… | #54 | users | not yet |
@@ -155,7 +155,7 @@
 | FR-12.4 | Must | Transactions: the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash. | #25 | apps/web | not yet |
 | FR-12.5 | Must | Reports: a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rul… | #32 | apps/web | apps/web/src/pages/ReportsPage.test.tsx |
 | FR-12.6 | Must | Plan: the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button. | #38, #44, #49 | apps/web | apps/web/src/pages/plan/PlanGoalsPage.test.tsx |
-| FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | apps/web/src/lib/theme.test.ts<br>apps/web/src/pages/SettingsPage.test.tsx |
+| FR-12.7 | Must | Settings: categories, opening balance and date, timezone, theme (follow device, light or dark; remembered p… | #27 | apps/web | apps/web/src/lib/theme.test.ts<br>apps/web/src/pages/SettingsPage.logout.test.tsx<br>apps/web/src/pages/SettingsPage.test.tsx |
 | FR-13.1 | Must | On first sign-in, my account is created with the default categories (Rule 5), the built-in Lending category… | #18 | users | apps/api/src/modules/users/users.collection.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.ensure-profile.api.test.ts |
 | FR-13.2 | Must | The welcome screen shows the timezone detected from my device (I can change it) and asks for an opening bal… | #18 | users | apps/api/src/modules/users/users.api.test.ts<br>apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/features/users/components/TimezonePicker.test.tsx<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/me.test.ts |
 | FR-13.3 | Must | Continue saves all three. Skip saves only the timezone; I can set the opening balance later in Settings. | #18 | users | apps/api/src/modules/users/users.domain.test.ts<br>apps/api/src/modules/users/users.patch.api.test.ts<br>apps/web/src/pages/WelcomePage.test.tsx<br>packages/shared/src/schemas/me.test.ts |
