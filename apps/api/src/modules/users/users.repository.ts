@@ -18,6 +18,7 @@ function toProfile(document: WithId<ProfileDocument>): Profile {
     currency: document.currency,
     lastBackupAt: document.lastBackupAt,
     onboardedAt: document.onboardedAt,
+    createdAt: document.createdAt,
     version: document.version,
   };
 }

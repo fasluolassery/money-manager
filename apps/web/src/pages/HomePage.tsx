@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useHome } from "@/features/home/api.js";
+import { BackupReminderCard } from "@/features/home/components/BackupReminderCard.js";
 import { BillsDueCard } from "@/features/home/components/BillsDueCard.js";
 import { HomeSummaryCard } from "@/features/home/components/HomeSummaryCard.js";
 import { OverdueLendingCard } from "@/features/home/components/OverdueLendingCard.js";
@@ -51,6 +52,7 @@ export default function HomePage() {
       <RecentCard transactions={home.recent} today={today} />
       <BillsDueCard bills={home.billsDue} today={today} />
       <OverdueLendingCard records={home.overdueLending} today={today} />
+      <BackupReminderCard show={home.backupReminder} />
     </div>
   );
 }

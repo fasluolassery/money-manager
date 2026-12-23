@@ -19,10 +19,12 @@ export type Profile = {
   currency: typeof CURRENCY;
   lastBackupAt: Date | null;
   onboardedAt: Date | null;
+  /** When the profile was made, at first sign-in: the start for the backup reminder (FR-10.5). */
+  createdAt: Date;
   version: number;
 };
 
-export type NewProfile = Omit<Profile, "id"> & { createdAt: Date; updatedAt: Date };
+export type NewProfile = Omit<Profile, "id"> & { updatedAt: Date };
 
 /** What `PATCH /me` writes; the repository adds the version bump. */
 export type ProfileChanges = Partial<
@@ -82,4 +84,20 @@ export function toMeResponse(profile: Profile, identity: UserIdentity): MeRespon
     onboardedAt: profile.onboardedAt?.toISOString() ?? null,
     version: profile.version,
   };
+}
+
+/** Days without a backup before Home reminds the user (FR-10.5, D-18). */
+export const BACKUP_REMINDER_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * True once 30 days have passed since the last backup, or since signup when there has never been
+ * one (FR-10.5). Counted in elapsed time, so the user's timezone doesn't matter.
+ */
+export function isBackupDue(
+  profile: Pick<Profile, "lastBackupAt" | "createdAt">,
+  now: Date,
+): boolean {
+  const since = profile.lastBackupAt ?? profile.createdAt;
+  return now.getTime() - since.getTime() >= BACKUP_REMINDER_DAYS * DAY_MS;
 }

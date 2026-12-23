@@ -23,6 +23,7 @@ import { toLendingResponse } from "../lending/lending.domain.js";
 import type { LendingRepository } from "../lending/lending.repository.js";
 import { toTransactionResponse } from "../transactions/transactions.domain.js";
 import type { TransactionsRepository } from "../transactions/transactions.repository.js";
+import { isBackupDue } from "../users/users.domain.js";
 import type { UsersRepository } from "../users/users.repository.js";
 import {
   balanceFromTotals,
@@ -75,7 +76,8 @@ async function labelled<T extends { categoryId: string }>(
 /**
  * Home (Spec Rule 12): the balance, and this month's spent, income, top 3 categories and 5 newest
  * transactions in the user's timezone. Home always includes Lending (FR-9.22), and its totals are
- * the Reports summary's for the current month.
+ * the Reports summary's for the current month. It also says whether to remind about a backup
+ * (FR-10.5).
  */
 async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeResponse> {
   const { transactionsRepository, billsRepository, lendingRepository } = deps;
@@ -102,6 +104,7 @@ async function getHome(deps: ReportsServiceDeps, userId: string): Promise<HomeRe
     recent: recent.items.map(toTransactionResponse),
     billsDue: due.map((bill) => toBillResponse(bill, profile.today)),
     overdueLending: overdue.map((record) => toLendingResponse(record, profile.today)),
+    backupReminder: isBackupDue(profile, deps.clock.now()),
   };
 }
 
