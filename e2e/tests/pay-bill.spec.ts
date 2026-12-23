@@ -1,3 +1,4 @@
+// biome-ignore-all lint: temporary trace for the closing Pay sheet
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
@@ -14,27 +15,58 @@ test("[FR-7.12] [FR-3.4] pays a bill and sees the expense in the transactions", 
   page.on("console", (m) => console.log("PAGE", m.text()));
   await page.addInitScript(() => {
     const log = (...a: unknown[]) => console.log("[trace]", performance.now().toFixed(0), ...a);
-    document.addEventListener("focusin", (e) => log("focusin", (e.target as Element).outerHTML.slice(0, 100)), true);
-    document.addEventListener("pointerdown", (e) => log("pointerdown", (e.target as Element).outerHTML.slice(0, 80)), true);
+    document.addEventListener(
+      "focusin",
+      (e) => log("focusin", (e.target as Element).outerHTML.slice(0, 100)),
+      true,
+    );
+    document.addEventListener(
+      "pointerdown",
+      (e) => log("pointerdown", (e.target as Element).outerHTML.slice(0, 80)),
+      true,
+    );
     document.addEventListener("keydown", (e) => log("keydown", e.key), true);
     const push = history.pushState.bind(history);
-    history.pushState = (...a) => { log("pushState", String(a[2])); push(...a); };
+    history.pushState = (...a) => {
+      log("pushState", String(a[2]));
+      push(...a);
+    };
     const replace = history.replaceState.bind(history);
-    history.replaceState = (...a) => { log("replaceState", String(a[2])); replace(...a); };
+    history.replaceState = (...a) => {
+      log("replaceState", String(a[2]));
+      replace(...a);
+    };
     new MutationObserver((ms) => {
       for (const m of ms) {
         for (const n of m.removedNodes) {
-          if (n instanceof Element && (n.matches("[role=dialog]") || n.querySelector("[role=dialog]")))
+          if (
+            n instanceof Element &&
+            (n.matches("[role=dialog]") || n.querySelector("[role=dialog]"))
+          )
             log("dialog removed", new Error().stack);
-          if (n instanceof Element && n.querySelector("h1")) log("h1 subtree removed", n.outerHTML.slice(0, 80));
+          if (n instanceof Element && n.querySelector("h1"))
+            log("h1 subtree removed", n.outerHTML.slice(0, 80));
         }
         for (const n of m.addedNodes) {
-          if (n instanceof Element && (n.matches("[role=dialog]") || n.querySelector("[role=dialog]"))) log("dialog added");
+          if (
+            n instanceof Element &&
+            (n.matches("[role=dialog]") || n.querySelector("[role=dialog]"))
+          )
+            log("dialog added");
         }
-        if (m.type === "attributes" && m.target instanceof Element && m.target.getAttribute("role") === "dialog")
+        if (
+          m.type === "attributes" &&
+          m.target instanceof Element &&
+          m.target.getAttribute("role") === "dialog"
+        )
           log("dialog attr", m.attributeName, m.target.getAttribute(m.attributeName ?? ""));
       }
-    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+    }).observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-state"],
+    });
   });
 
   await test.step("add the bill (UI.md 3.5)", async () => {
