@@ -12,6 +12,8 @@ export const queryKeys = {
   transactions: {
     all: () => ["transactions"] as const,
     list: (filters: unknown) => ["transactions", "list", filters] as const,
+    pages: () => ["transactions", "pages"] as const,
+    trash: () => ["transactions", "trash"] as const,
   },
   reports: {
     all: () => ["reports"] as const,

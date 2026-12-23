@@ -1,19 +1,22 @@
 import type { TransactionResponse } from "@money-manager/shared";
+import type { ReactNode } from "react";
 import { Amount } from "@/components/Amount.js";
 
 export interface TransactionRowProps {
   transaction: TransactionResponse;
   /** The transaction's category, when it's known. */
   category: { name: string; emoji: string } | undefined;
-  /** How the date reads in this list, e.g. "Today" or "10 Nov 2026". */
-  dateLabel: string;
+  /** How the date reads in this list, e.g. "Today" or "10 Nov 2026"; left out under a date heading. */
+  dateLabel?: string;
+  /** A tag after the title, such as "Bill" for a bill payment (UI.md 3.3). */
+  badge?: ReactNode;
 }
 
 /**
  * One transaction in a list (UI.md 5.3): the category's emoji, the payee (or the category's name),
  * the date, category and note underneath, and the amount on the right (Spec Rule 14).
  */
-export function TransactionRow({ transaction, category, dateLabel }: TransactionRowProps) {
+export function TransactionRow({ transaction, category, dateLabel, badge }: TransactionRowProps) {
   const title = transaction.payee ?? category?.name ?? "Transaction";
   const details = [dateLabel, category?.name, transaction.note].filter(Boolean).join(" · ");
   return (
@@ -22,7 +25,10 @@ export function TransactionRow({ transaction, category, dateLabel }: Transaction
         {category?.emoji ?? "•"}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-body text-text">{title}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate text-body text-text">{title}</span>
+          {badge}
+        </span>
         <span className="truncate text-caption text-text-muted">{details}</span>
       </div>
       <Amount paise={transaction.amount} variant={transaction.type} />

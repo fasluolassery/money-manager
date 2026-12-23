@@ -1,4 +1,4 @@
-import { TEXT_LIMITS, type TransactionType } from "@money-manager/shared";
+import { TEXT_LIMITS, type TransactionResponse, type TransactionType } from "@money-manager/shared";
 import { ChevronDown } from "lucide-react";
 import * as React from "react";
 import { Controller } from "react-hook-form";
@@ -97,15 +97,29 @@ function MoreFields({ form, today, disabled }: { form: AddForm; today: Date; dis
   );
 }
 
+interface AddTransactionFormProps {
+  onSaved: () => void;
+  /** A manual transaction to edit, prefilled, with Delete (UI.md 2.2). */
+  transaction?: TransactionResponse;
+  /** Delete in the edit sheet; only shown when editing. */
+  onDelete?: () => void;
+}
+
 /**
  * The Add sheet's content (UI.md 3.2): type, a big focused amount, recent-first category tiles,
- * More for payee, note and date, and Save. Amount, one tile and Save is enough (FR-4.9).
+ * More for payee, note and date, and Save. Amount, one tile and Save is enough (FR-4.9). With a
+ * `transaction`, it's the edit sheet: prefilled, with Delete. Switching the type clears the
+ * category, so one of the new type must be picked (FR-4.4).
  */
-export function AddTransactionForm({ onSaved }: { onSaved: () => void }) {
-  const { form, today, submit, changeType, canSave, isSaving } = useAddTransactionForm({ onSaved });
+export function AddTransactionForm({ onSaved, transaction, onDelete }: AddTransactionFormProps) {
+  const { form, today, submit, changeType, canSave, isSaving } = useAddTransactionForm({
+    onSaved,
+    transaction,
+  });
   const { control, formState, watch } = form;
   const { errors } = formState;
-  const [moreOpen, setMoreOpen] = React.useState(false);
+  const editing = transaction !== undefined;
+  const [moreOpen, setMoreOpen] = React.useState(editing);
   const type = watch("type");
   const tiles = useCategoryTiles(type);
 
@@ -125,7 +139,7 @@ export function AddTransactionForm({ onSaved }: { onSaved: () => void }) {
           <MoneyInput
             label="Amount"
             size="xl"
-            autoFocus
+            autoFocus={!editing}
             value={field.value}
             onChange={field.onChange}
             error={errors.amount?.message}
@@ -151,6 +165,11 @@ export function AddTransactionForm({ onSaved }: { onSaved: () => void }) {
       <Button type="submit" size="lg" busy={isSaving} disabled={!canSave}>
         Save
       </Button>
+      {editing && onDelete !== undefined && (
+        <Button type="button" variant="danger-ghost" onClick={onDelete} disabled={isSaving}>
+          Delete
+        </Button>
+      )}
     </form>
   );
 }

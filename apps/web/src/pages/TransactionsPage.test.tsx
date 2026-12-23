@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import TransactionsPage from "./TransactionsPage.js";
+import {
+  BILLS,
+  type Call,
+  stubTransactionsApi,
+  transaction,
+} from "./transactions/transactions-test-server.js";
+
+vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
+
+const SWIGGY = transaction("6730f1a2b3c4d5e6f7a8b9a1", "2026-11-24", { payee: "Swiggy" });
+const SALARY = transaction("6730f1a2b3c4d5e6f7a8b9a2", "2026-11-24", {
+  type: "income",
+  amount: 5_000_000,
+  categoryId: "6730f1a2b3c4d5e6f7a8b903",
+  payee: "Acme",
+});
+const POWER = transaction("6730f1a2b3c4d5e6f7a8b9a3", "2026-11-23", {
+  amount: 180_000,
+  categoryId: BILLS,
+  payee: "Electricity",
+  source: { kind: "bill" },
+});
+const OLDER = transaction("6730f1a2b3c4d5e6f7a8b9a4", "2026-11-02", { payee: "Uber" });
+
+let calls: Call[];
+
+function routes(call: Call) {
+  if (call.method === "GET" && call.url === "/api/v1/transactions")
+    return { items: [SWIGGY, SALARY, POWER], nextCursor: "page-2" };
+  if (call.method === "GET" && call.url === "/api/v1/transactions?cursor=page-2")
+    return { items: [POWER, OLDER], nextCursor: null };
+  if (call.method === "PATCH") return { ...SWIGGY, ...(call.body as object), version: 2 };
+  if (call.method === "DELETE") return { ...SWIGGY, version: 2, deletedAt: "2026-11-24T10:00:00Z" };
+  if (call.method === "POST") return { ...SWIGGY, version: 3 };
+  return undefined;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-11-24T10:00:00.000Z"));
+  calls = stubTransactionsApi(routes);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  toast.success.mockReset();
+});
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <TransactionsPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe("TransactionsPage: the list", () => {
+  it("[FR-12.4] groups by date with each day's spending, and badges a bill payment", async () => {
+    renderPage();
+
+    const today = await screen.findByRole("region", { name: "Today" });
+    expect(within(today).getByText("₹350 spent")).toBeTruthy();
+    expect(within(today).getByText("Swiggy")).toBeTruthy();
+    expect(within(today).getByText("Acme")).toBeTruthy();
+    const yesterday = screen.getByRole("region", { name: "Yesterday" });
+    expect(within(yesterday).getByText("₹1,800 spent")).toBeTruthy();
+    expect(within(yesterday).getByText("Bill")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Trash" }).getAttribute("href")).toBe(
+      "/transactions/trash",
+    );
+  });
+
+  it("[FR-5.1] loading more adds the next page with no duplicates", async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Load more" }));
+
+    const older = await screen.findByRole("region", { name: "2 Nov 2026" });
+    expect(within(older).getByText("Uber")).toBeTruthy();
+    expect(screen.getAllByText("Electricity")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
+  });
+
+  it("[FR-12.4] shows the empty state when there are no transactions", async () => {
+    calls = stubTransactionsApi(() => undefined);
+    renderPage();
+
+    expect(
+      await screen.findByText("Nothing here yet. Tap + to add your first expense."),
+    ).toBeTruthy();
+  });
+});
+
+describe("TransactionsPage: edit and delete", () => {
+  it("[FR-5.1] [FR-4.4] edits a manual transaction in the prefilled form", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /Swiggy/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit transaction" });
+    const amount = within(dialog).getByLabelText("Amount");
+    expect((amount as HTMLInputElement).value).toBe("350");
+
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "400");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Expense updated"));
+    const patch = calls.find((c) => c.method === "PATCH");
+    expect(patch?.url).toBe(`/api/v1/transactions/${SWIGGY.id}`);
+    expect(patch?.body).toMatchObject({
+      version: 1,
+      amount: 40_000,
+      categoryId: SWIGGY.categoryId,
+    });
+  });
+
+  it("[FR-5.1] [D-15] Delete moves it to the Trash, and Undo restores it", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /Swiggy/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit transaction" });
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Moved to Trash", expect.anything()),
+    );
+    expect(calls.find((c) => c.method === "DELETE")?.body).toEqual({ version: 1 });
+    const [, options] = toast.success.mock.calls[0] as [
+      string,
+      { action: { onClick: () => void } },
+    ];
+    options.action.onClick();
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Restored"));
+    const restore = calls.find((c) => c.method === "POST");
+    expect(restore?.url).toBe(`/api/v1/transactions/${SWIGGY.id}/restore`);
+    expect(restore?.body).toEqual({ version: 2 });
+  });
+
+  it("[FR-5.1] opens a bill payment read-only", async () => {
+    renderPage();
+
+    await userEvent.click(await screen.findByRole("button", { name: /Electricity/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Transaction" });
+    expect(within(dialog).getByText(/This is a bill payment/)).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: "Save" })).toBeNull();
+  });
+});
