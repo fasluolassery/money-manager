@@ -34,6 +34,37 @@ function detectExtraFields(schema: z.ZodType, data: unknown): string[] {
 }
 
 /**
+ * Checks `data` against `schema` the way `respond` does: in development and tests an unlisted
+ * field throws, so a leak fails the test (D-40, DESIGN 6.6); in production unlisted fields are
+ * stripped and logged.
+ */
+function parseForResponse<T>(
+  nodeEnv: string,
+  logger: pino.Logger | undefined,
+  schema: z.ZodType<T>,
+  data: unknown,
+): T {
+  const extra = detectExtraFields(schema, data);
+
+  if (extra.length > 0 && nodeEnv !== "production") {
+    throw new Error(
+      `Data leak: respond() got fields not in schema: ${extra.join(", ")} (DESIGN 6.6, D-40)`,
+    );
+  }
+
+  // Force strip mode so .strict() response schemas don't throw on extras.
+  const parseWith: z.ZodType<T> =
+    schema instanceof z.ZodObject ? (schema.strip() as z.ZodType<T>) : schema;
+  const parsed = parseWith.parse(data);
+
+  // Log AFTER a successful parse — no misleading entry when parse throws.
+  if (extra.length > 0) {
+    logger?.warn({ extra }, "respond: stripped unlisted fields — possible data leak (DESIGN 6.6)");
+  }
+  return parsed;
+}
+
+/**
  * Factory that returns a `respond` helper bound to `nodeEnv` and `logger`.
  *
  * Usage in route creators: `const respond = createRespond(config.NODE_ENV, logger);`
@@ -51,27 +82,26 @@ export function createRespond(nodeEnv: string, logger?: pino.Logger) {
     data: unknown,
     status = 200,
   ): void {
-    const extra = detectExtraFields(schema, data);
-
-    if (extra.length > 0 && nodeEnv !== "production") {
-      throw new Error(
-        `Data leak: respond() got fields not in schema: ${extra.join(", ")} (DESIGN 6.6, D-40)`,
-      );
-    }
-
-    // Force strip mode so .strict() response schemas don't throw on extras.
-    const parseWith: z.ZodType<T> =
-      schema instanceof z.ZodObject ? (schema.strip() as z.ZodType<T>) : schema;
-    const parsed = parseWith.parse(data);
-
-    // Log AFTER a successful parse — no misleading entry when parse throws.
-    if (extra.length > 0) {
-      logger?.warn(
-        { extra },
-        "respond: stripped unlisted fields — possible data leak (DESIGN 6.6)",
-      );
-    }
-
+    const parsed = parseForResponse(nodeEnv, logger, schema, data);
     res.status(status).json({ success: true, data: parsed });
+  };
+}
+
+/**
+ * The same checks as `respond`, for a file download: the body is the parsed data itself, not the
+ * envelope, sent as a JSON attachment named `fileName` (the backup, DESIGN 6.6).
+ */
+export function createRespondAttachment(nodeEnv: string, logger?: pino.Logger) {
+  return function respondAttachment<T>(
+    res: Response,
+    schema: z.ZodType<T>,
+    data: unknown,
+    fileName: string,
+  ): void {
+    const parsed = parseForResponse(nodeEnv, logger, schema, data);
+    res
+      .attachment(fileName)
+      .type("application/json")
+      .send(JSON.stringify(parsed, null, 2));
   };
 }

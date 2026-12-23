@@ -2,6 +2,7 @@ import { formatRupees, type MeResponse } from "@money-manager/shared";
 import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
+import { DownloadBackupRow } from "@/features/settings/components/DownloadBackupRow.js";
 import { LogOutButton } from "@/features/settings/components/LogOutButton.js";
 import { OpeningBalanceSheet } from "@/features/settings/components/OpeningBalanceSheet.js";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/SettingsRow.js";
@@ -41,6 +42,9 @@ function SettingsSections({ me }: { me: MeResponse }) {
         />
         <TimezoneSetting me={me} />
       </SettingsSection>
+      <SettingsSection title="Data">
+        <DownloadBackupRow />
+      </SettingsSection>
       <SettingsSection title="Account">
         <p className="px-2 text-body text-text-muted">{me.email}</p>
         <LogOutButton />
@@ -60,7 +64,7 @@ function SettingsSections({ me }: { me: MeResponse }) {
   );
 }
 
-/** Settings (UI.md 3.7, FR-12.7). Backup, log out of all devices and account deletion come later. */
+/** Settings (UI.md 3.7, FR-12.7). Log out of all devices and account deletion come later. */
 export default function SettingsPage() {
   usePageTitle("Settings");
   const me = useMe();

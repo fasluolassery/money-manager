@@ -36,11 +36,22 @@ function isEnvelope(value: unknown): value is Envelope<unknown> {
   return typeof value === "object" && value !== null && "success" in value;
 }
 
+function isAbortError(error: unknown): boolean {
+  // Runtimes differ: browsers often throw DOMException; some throw Error.
+  // jsdom's DOMException is not an Error subclass, so check by name.
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    (error as { name: unknown }).name === "AbortError"
+  );
+}
+
 /**
- * Fetches from `/api/v1`, unwraps `{ success, data }`, throws `ApiError` on failure (DESIGN 8.4).
- * Redirects to `/sign-in` on 401. Times out after 15 s with NETWORK_ERROR (DESIGN 15.6).
+ * Sends one request to `/api/v1` with the session cookie. Redirects to `/sign-in` on 401. Times
+ * out after 15 s with NETWORK_ERROR (DESIGN 15.6); no fetch error text reaches the user (9.6).
  */
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function send(path: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => {
     controller.abort();
@@ -55,45 +66,75 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
       headers: { "Content-Type": "application/json", ...init.headers },
     });
   } catch (error) {
-    clearTimeout(timer);
     // AbortError = our 15 s timeout fired (DESIGN 15.6, UI.md 9.3).
-    // Runtimes differ: browsers often throw DOMException; some throw Error.
-    // jsdom's DOMException is not an Error subclass, so check by name.
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "name" in error &&
-      (error as { name: unknown }).name === "AbortError"
-    ) {
+    if (isAbortError(error)) {
       throw new ApiError(
         "NETWORK_ERROR",
         "That took too long. Check your connection and try again.",
       );
     }
     throw new ApiError("NETWORK_ERROR", ERROR_MESSAGES.NETWORK_ERROR);
+  } finally {
+    clearTimeout(timer);
   }
-  clearTimeout(timer);
 
   if (response.status === 401) {
     window.location.href = "/sign-in";
     throw new ApiError("UNAUTHENTICATED", ERROR_MESSAGES.UNAUTHENTICATED);
   }
+  return response;
+}
 
+/** Reads the envelope from a response; anything else is INTERNAL_ERROR (DESIGN 9.6). */
+async function readEnvelope(response: Response): Promise<Envelope<unknown>> {
   let body: unknown;
   try {
     body = await response.json();
   } catch {
     throw new ApiError("INTERNAL_ERROR", ERROR_MESSAGES.INTERNAL_ERROR);
   }
-
   if (!isEnvelope(body)) {
     throw new ApiError("INTERNAL_ERROR", ERROR_MESSAGES.INTERNAL_ERROR);
   }
+  return body;
+}
 
+function toApiError(body: Extract<Envelope<unknown>, { success: false }>): ApiError {
+  const { error } = body;
+  return new ApiError(error.code, error.message, error.requestId, error.details);
+}
+
+/**
+ * Fetches from `/api/v1`, unwraps `{ success, data }`, throws `ApiError` on failure (DESIGN 8.4).
+ * Redirects to `/sign-in` on 401. Times out after 15 s with NETWORK_ERROR (DESIGN 15.6).
+ */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const body = await readEnvelope(await send(path, init));
   if (body.success === true) {
     return body.data as T;
   }
+  throw toApiError(body);
+}
 
-  const { error } = body;
-  throw new ApiError(error.code, error.message, error.requestId, error.details);
+export type DownloadedFile = { blob: Blob; fileName: string };
+
+/** The name a `Content-Disposition: attachment; filename=…` header gives, quoted or not. */
+function attachmentName(header: string | null): string | null {
+  return header?.match(/filename="?([^";]+)"?/)?.[1] ?? null;
+}
+
+/**
+ * Downloads a file from `/api/v1` (the backup, FR-10.3): the body as a blob and the server's
+ * file name. A failure still comes back in the envelope and throws `ApiError` (DESIGN 8.4).
+ */
+export async function apiDownload(path: string, fallbackName: string): Promise<DownloadedFile> {
+  const response = await send(path, {});
+  if (!response.ok) {
+    const body = await readEnvelope(response);
+    throw body.success === false
+      ? toApiError(body)
+      : new ApiError("INTERNAL_ERROR", ERROR_MESSAGES.INTERNAL_ERROR);
+  }
+  const fileName = attachmentName(response.headers.get("Content-Disposition")) ?? fallbackName;
+  return { blob: await response.blob(), fileName };
 }

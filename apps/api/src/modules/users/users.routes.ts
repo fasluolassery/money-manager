@@ -1,10 +1,11 @@
-import { meResponseSchema, patchMeBodySchema } from "@money-manager/shared";
+import { backupFileSchema, meResponseSchema, patchMeBodySchema } from "@money-manager/shared";
 import type { AwilixContainer } from "awilix";
 import { Router } from "express";
 import type { AppCradle } from "../../container.js";
+import { createRateLimit, HOURLY_RATE_LIMIT_WINDOW_MS } from "../../middleware/rate-limit.js";
 import { getSessionUser } from "../../middleware/require-auth.js";
 import { validate } from "../../middleware/validate.js";
-import { createRespond } from "../../respond.js";
+import { createRespond, createRespondAttachment } from "../../respond.js";
 import { registerRoute } from "../../route-registry.js";
 
 registerRoute({
@@ -29,11 +30,28 @@ registerRoute({
   },
 });
 
+registerRoute({
+  method: "GET",
+  path: "/api/v1/me/backup",
+  summary:
+    "Download everything as a JSON file named outgo-backup-YYYY-MM-DD.json; records lastBackupAt",
+  auth: true,
+  responseSchema: backupFileSchema,
+  additionalResponses: {
+    429: { description: "More than the hourly limit of backups (RATE_LIMITED)" },
+  },
+});
+
 /** Users HTTP routes under `/api/v1` (DESIGN 4.1, 6.5). */
 export function createUsersRoutes(container: AwilixContainer<AppCradle>): Router {
   const router = Router();
-  const { usersService, config, logger } = container.cradle;
+  const { usersService, backupService, config, logger } = container.cradle;
   const respond = createRespond(config.NODE_ENV, logger);
+  const respondAttachment = createRespondAttachment(config.NODE_ENV, logger);
+  const backupLimit = createRateLimit({
+    windowMs: HOURLY_RATE_LIMIT_WINDOW_MS,
+    limit: config.RATE_LIMIT_BACKUP,
+  });
 
   router.get("/me", async (req, res) => {
     const { userId, identity } = getSessionUser(req);
@@ -43,6 +61,13 @@ export function createUsersRoutes(container: AwilixContainer<AppCradle>): Router
   router.patch("/me", validate({ body: patchMeBodySchema }), async (req, res) => {
     const { userId, identity } = getSessionUser(req);
     respond(res, meResponseSchema, await usersService.patchMe(userId, identity, req.body));
+  });
+
+  // FR-10.3, FR-10.4; tighter limit per user on top of the /api/v1 one (DESIGN 7.4, FR-10.10).
+  router.get("/me/backup", backupLimit, async (req, res) => {
+    const { userId } = getSessionUser(req);
+    const { file, fileName } = await backupService.exportBackup(userId);
+    respondAttachment(res, backupFileSchema, file, fileName);
   });
 
   return router;

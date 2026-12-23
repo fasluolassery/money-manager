@@ -25,6 +25,8 @@ import type {
   TransactionsService,
   TransactionsTrashService,
 } from "./modules/transactions/transactions.service.js";
+import type { BackupRepository } from "./modules/users/backup.repository.js";
+import type { BackupService } from "./modules/users/backup.service.js";
 import { registerUsersModule } from "./modules/users/users.register.js";
 import type { UsersRepository } from "./modules/users/users.repository.js";
 import type { UsersService } from "./modules/users/users.service.js";
@@ -51,6 +53,8 @@ export type AppCradle = {
   transactionsTrashService: TransactionsTrashService;
   usersRepository: UsersRepository;
   usersService: UsersService;
+  backupRepository: BackupRepository;
+  backupService: BackupService;
 };
 
 export type CreateContainerInput = {

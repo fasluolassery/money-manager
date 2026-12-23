@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 137 |
+| With at least one test | 139 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -136,14 +136,14 @@
 | FR-9.28 | Must | Goals, bills and lending records have no Trash. Deleting them is permanent and always asks for confirmation. | #36, #42, #48 | bills, lending, goals | apps/api/src/modules/bills/bills.delete.api.test.ts<br>apps/api/src/modules/goals/goals.edit.api.test.ts<br>apps/api/src/modules/lending/lending.edit.api.test.ts |
 | FR-10.1 | Must | Storage: All data is stored in a cloud database, so it syncs across my devices (Rule 2). | #15, #115 | Deployment (Section 11) | not yet |
 | FR-10.2 | Must | Hosting cost: The app server runs on a paid managed platform, at most ₹500/month. Everything else (database… | #15, #115 | Deployment (Section 11) | not yet |
-| FR-10.3 | Must | The app has a Download backup button that downloads all my data as one JSON file. | #51 | users | apps/api/src/modules/users/users.api.test.ts |
-| FR-10.4 | Must | The file includes a format version number and the export date, so a restore feature can be added later. | #51 | users | not yet |
-| FR-10.5 | Must | If I haven't downloaded a backup in 30 days, the Home screen shows a reminder. | #52 | users | not yet |
+| FR-10.3 | Must | The app has a Download backup button that downloads all my data as one JSON file. | #51 | users | apps/api/src/modules/users/backup.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts<br>apps/api/src/respond.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/pages/SettingsPage.backup.test.tsx |
+| FR-10.4 | Must | The file includes a format version number and the export date, so a restore feature can be added later. | #51 | users | apps/api/src/modules/users/backup.api.test.ts |
+| FR-10.5 | Must | If I haven't downloaded a backup in 30 days, the Home screen shows a reminder. | #52 | users | apps/api/src/modules/users/backup.api.test.ts |
 | FR-10.6 | Must | All traffic uses HTTPS. | #8 | app.ts, main.ts | apps/api/src/app.test.ts<br>apps/api/src/config.test.ts |
-| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
+| FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
 | FR-10.8 | Must | Sessions are stored in httpOnly, Secure, SameSite cookies, never in localStorage. A session expires after 3… | #16 | auth/ (adapter) | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | not yet |
-| FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
+| FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/pages/SettingsPage.backup.test.tsx |
 | FR-10.11 | Must | No third-party analytics or tracking. | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-10.12 | Must | Account deletion: I can delete my account. This permanently deletes the account and all its data, after I c… | #54 | users | not yet |
 | FR-11.1 | Must | Actions that write more than one record (paying, skipping or undoing a bill cycle, recording or changing a … | #10, #37 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts |

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { createRespond } from "./respond.js";
+import { createRespond, createRespondAttachment } from "./respond.js";
 
 function makeMockRes() {
   const json = vi.fn();
@@ -95,5 +95,41 @@ describe("createRespond — strip mode (production)", () => {
     respond(res, userSchema, { id: "1", name: "Bob" });
 
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe("createRespondAttachment (the backup file, DESIGN 6.6)", () => {
+  function makeAttachmentRes() {
+    const send = vi.fn();
+    const type = vi.fn().mockReturnValue({ send });
+    const attachment = vi.fn().mockReturnValue({ type });
+    const res = { attachment } as unknown as Parameters<
+      ReturnType<typeof createRespondAttachment>
+    >[0];
+    return { res, attachment, type, send };
+  }
+
+  it("[FR-10.3] sends the parsed data itself as a named JSON attachment, not the envelope", () => {
+    const { res, attachment, type, send } = makeAttachmentRes();
+    createRespondAttachment("test")(res, userSchema, { id: "1", name: "Bob" }, "file.json");
+    expect(attachment).toHaveBeenCalledWith("file.json");
+    expect(type).toHaveBeenCalledWith("application/json");
+    expect(JSON.parse(send.mock.calls[0]?.[0] as string)).toEqual({ id: "1", name: "Bob" });
+  });
+
+  it("[D-40] throws on a field the schema doesn't list, before anything is sent", () => {
+    const { res, send } = makeAttachmentRes();
+    const respondAttachment = createRespondAttachment("test");
+    expect(() =>
+      respondAttachment(res, userSchema, { id: "1", name: "Bob", userId: "u1" }, "file.json"),
+    ).toThrow(/userId/);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("[D-40] strips an unlisted field in production", () => {
+    const { res, send } = makeAttachmentRes();
+    const respondAttachment = createRespondAttachment("production");
+    respondAttachment(res, userSchema, { id: "1", name: "Bob", userId: "u1" }, "file.json");
+    expect(JSON.parse(send.mock.calls[0]?.[0] as string)).toEqual({ id: "1", name: "Bob" });
   });
 });

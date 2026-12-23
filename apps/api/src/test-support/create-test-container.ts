@@ -8,6 +8,11 @@ import {
   type CategoriesRepository,
   createCategoriesRepository,
 } from "../modules/categories/categories.repository.js";
+import {
+  type BackupRepository,
+  createBackupRepository,
+} from "../modules/users/backup.repository.js";
+import { createBackupService } from "../modules/users/backup.service.js";
 import { createUsersRepository, type UsersRepository } from "../modules/users/users.repository.js";
 import { createUsersService } from "../modules/users/users.service.js";
 import { TEST_CONFIG } from "./test-config.js";
@@ -22,6 +27,7 @@ export type TestContainerOverrides = {
   clock?: Clock;
   usersRepository?: UsersRepository;
   categoriesRepository?: CategoriesRepository;
+  backupRepository?: BackupRepository;
 };
 
 /**
@@ -55,6 +61,11 @@ export function createTestContainer(
         ? asValue(overrides.categoriesRepository)
         : asFunction(createCategoriesRepository).singleton(),
     usersService: asFunction(createUsersService).singleton(),
+    backupRepository:
+      overrides.backupRepository !== undefined
+        ? asValue(overrides.backupRepository)
+        : asFunction(createBackupRepository).singleton(),
+    backupService: asFunction(createBackupService).singleton(),
   });
   return container;
 }
