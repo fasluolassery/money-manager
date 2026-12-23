@@ -4,10 +4,13 @@ import type {
   TransactionListResponse,
   TransactionResponse,
   TrashedTransactionResponse,
+  TrashListResponse,
+  UpdateTransactionBody,
 } from "@money-manager/shared";
 import {
   keepPreviousData,
   type QueryClient,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -84,5 +87,72 @@ export function useMoveToTrash() {
         body: JSON.stringify({ version: transaction.version }),
       }),
     onSuccess: () => refreshAfterTransactionChange(queryClient),
+  });
+}
+
+/** The path for one page of a cursor-paged list (DESIGN 6.3). */
+const pagePath = (base: string, cursor: string | null) =>
+  cursor === null ? base : `${base}?cursor=${encodeURIComponent(cursor)}`;
+
+/** Every transaction, newest first, a page at a time as the list scrolls (FR-5.1, DESIGN 6.3). */
+export function useTransactionPages() {
+  return useInfiniteQuery({
+    queryKey: queryKeys.transactions.pages(),
+    queryFn: ({ pageParam }) =>
+      apiRequest<TransactionListResponse>(pagePath("/transactions", pageParam)),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+}
+
+/** The Trash, newest deletion first, a page at a time (FR-9.25). */
+export function useTrashPages() {
+  return useInfiniteQuery({
+    queryKey: queryKeys.transactions.trash(),
+    queryFn: ({ pageParam }) =>
+      apiRequest<TrashListResponse>(pagePath("/transactions/trash", pageParam)),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+}
+
+/** Saves an edit to a manual transaction (FR-5.1); the body carries the version it last saw. */
+export function useUpdateTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: UpdateTransactionBody }) =>
+      apiRequest<TransactionResponse>(`/transactions/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(body),
+      }),
+    onSuccess: () => refreshAfterTransactionChange(queryClient),
+  });
+}
+
+type Versioned = Pick<TransactionResponse, "id" | "version">;
+
+/** Brings a transaction back from the Trash (FR-9.25). */
+export function useRestoreTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (transaction: Versioned) =>
+      apiRequest<TransactionResponse>(`/transactions/${transaction.id}/restore`, {
+        method: "POST",
+        body: JSON.stringify({ version: transaction.version }),
+      }),
+    onSuccess: () => refreshAfterTransactionChange(queryClient),
+  });
+}
+
+/** Deletes a transaction in the Trash for good (FR-9.25); it can't be undone. */
+export function useDeletePermanently() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (transaction: Versioned) =>
+      apiRequest<{ id: string }>(`/transactions/${transaction.id}/permanent`, {
+        method: "DELETE",
+        body: JSON.stringify({ version: transaction.version }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.transactions.trash() }),
   });
 }
