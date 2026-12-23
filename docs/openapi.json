@@ -4631,6 +4631,9 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "backupReminder": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -4641,7 +4644,8 @@
                         "topCategories",
                         "recent",
                         "billsDue",
-                        "overdueLending"
+                        "overdueLending",
+                        "backupReminder"
                       ],
                       "additionalProperties": false
                     }
