@@ -12,6 +12,7 @@ const configSchema = z.object({
   RATE_LIMIT_API: z.coerce.number().int().positive().default(300),
   RATE_LIMIT_AUTH: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_BACKUP: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_DELETE_ACCOUNT: z.coerce.number().int().positive().default(3),
 });
 
 export type Config = z.infer<typeof configSchema>;

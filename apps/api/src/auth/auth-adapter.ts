@@ -7,6 +7,7 @@ import type { Auth } from "./auth.js";
 /** The slice of Better Auth the adapter uses, so tests can pass a test-only instance. */
 export type AuthCore = Pick<Auth, "handler"> & {
   api: Pick<Auth["api"], "getSession">;
+  $context: Promise<{ internalAdapter: { deleteUser: (userId: string) => Promise<void> } }>;
 };
 
 export type SessionLookup = {
@@ -22,6 +23,8 @@ export type AuthAdapter = {
   /** Serves Better Auth's own endpoints under `/api/auth/*`. */
   handler: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
   getSession: (headers: IncomingHttpHeaders) => Promise<SessionLookup>;
+  /** Deletes the Better Auth user with their sessions and linked accounts (DESIGN 5.5). */
+  deleteUser: (userId: string) => Promise<void>;
 };
 
 /**
@@ -50,6 +53,10 @@ export function createAuthAdapter({ auth }: { auth: AuthCore }): AuthAdapter {
         }
         throw error;
       }
+    },
+    async deleteUser(userId) {
+      const { internalAdapter } = await auth.$context;
+      await internalAdapter.deleteUser(userId);
     },
   };
 }

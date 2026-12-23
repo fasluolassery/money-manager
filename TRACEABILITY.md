@@ -9,7 +9,7 @@
 | Requirements | 150 (149 Must, 1 Should) |
 | With at least one issue | 150 |
 | With a module | 150 |
-| With at least one test | 140 |
+| With at least one test | 141 |
 | Finished milestones | none yet |
 
 ## Requirements
@@ -143,9 +143,9 @@
 | FR-10.7 | Must | Access rules are enforced on the server: a user can only read or change their own data, whatever the client… | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/modules/reports/reports.api.test.ts<br>apps/api/src/modules/transactions/transactions.api.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/api/src/modules/users/users.api.test.ts |
 | FR-10.8 | Must | Sessions are stored in httpOnly, Secure, SameSite cookies, never in localStorage. A session expires after 3… | #16 | auth/ (adapter) | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts |
 | FR-10.9 | Must | I can log out of all devices, which ends every session. | #53 | auth/ (adapter) | apps/api/src/auth/log-out-everywhere.api.test.ts<br>apps/web/src/pages/SettingsPage.logout.test.tsx |
-| FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/pages/SettingsPage.backup.test.tsx |
+| FR-10.10 | Must | The API is rate limited per user and per IP address, with tighter limits on expensive or dangerous actions … | #16 | middleware/ | apps/api/src/auth/auth.api.test.ts<br>apps/api/src/config.test.ts<br>apps/api/src/modules/users/account.api.test.ts<br>apps/api/src/modules/users/backup.api.test.ts<br>apps/web/src/lib/api-client.test.ts<br>apps/web/src/pages/SettingsPage.backup.test.tsx |
 | FR-10.11 | Must | No third-party analytics or tracking. | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
-| FR-10.12 | Must | Account deletion: I can delete my account. This permanently deletes the account and all its data, after I c… | #54 | users | not yet |
+| FR-10.12 | Must | Account deletion: I can delete my account. This permanently deletes the account and all its data, after I c… | #54 | users | apps/api/src/modules/users/account.api.test.ts<br>apps/api/src/modules/users/account.repository.test.ts<br>apps/web/src/pages/SettingsPage.delete.test.tsx |
 | FR-11.1 | Must | Actions that write more than one record (paying, skipping or undoing a bill cycle, recording or changing a … | #10, #37 | db/ | apps/api/src/db/db.api.test.ts<br>apps/api/src/modules/bills/bills.actions.guard.api.test.ts |
 | FR-11.2 | Must | The frontend and the API must be served from the same site. Otherwise browsers treat the session cookie as … | #8 | app.ts, main.ts | apps/api/src/app.test.ts |
 | FR-11.3 | Must | The server must stay always on. A host that sleeps when idle is ruled out, because a slow first load breaks… | #8 | app.ts, main.ts | apps/api/src/app.test.ts |

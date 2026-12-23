@@ -1352,6 +1352,7 @@ flowchart LR
 | `RATE_LIMIT_API`       | optional; requests per 5 minutes per user on `/api/v1`, default `300` (Section 7.4) |
 | `RATE_LIMIT_AUTH`      | optional; requests per 5 minutes per IP on `/api/auth/*`, default `30` (Section 7.4) |
 | `RATE_LIMIT_BACKUP`    | optional; backup downloads per hour per user, default `10` (Section 7.4) |
+| `RATE_LIMIT_DELETE_ACCOUNT` | optional; account deletion attempts per hour per user, default `3` (Section 7.4) |
 
 - Production values are stored in Railway's variables. Local values live in `apps/api/.env`, which is git-ignored.
 - `apps/api/.env.example` lists every variable with no real values and is committed.

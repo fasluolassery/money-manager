@@ -1,4 +1,10 @@
-import { backupFileSchema, meResponseSchema, patchMeBodySchema } from "@money-manager/shared";
+import {
+  backupFileSchema,
+  deleteAccountBodySchema,
+  deletedAccountResponseSchema,
+  meResponseSchema,
+  patchMeBodySchema,
+} from "@money-manager/shared";
 import type { AwilixContainer } from "awilix";
 import { Router } from "express";
 import type { AppCradle } from "../../container.js";
@@ -42,16 +48,30 @@ registerRoute({
   },
 });
 
+registerRoute({
+  method: "DELETE",
+  path: "/api/v1/me",
+  summary:
+    "Permanently delete the account and all its data; the body's confirmation must be exactly 'delete my account'",
+  auth: true,
+  requestSchema: deleteAccountBodySchema,
+  responseSchema: deletedAccountResponseSchema,
+  additionalResponses: {
+    400: { description: "The confirmation phrase doesn't match (VALIDATION_ERROR)" },
+    429: { description: "More than the hourly limit of attempts (RATE_LIMITED)" },
+  },
+});
+
 /** Users HTTP routes under `/api/v1` (DESIGN 4.1, 6.5). */
 export function createUsersRoutes(container: AwilixContainer<AppCradle>): Router {
   const router = Router();
-  const { usersService, backupService, config, logger } = container.cradle;
+  const { usersService, backupService, accountService, config, logger } = container.cradle;
   const respond = createRespond(config.NODE_ENV, logger);
   const respondAttachment = createRespondAttachment(config.NODE_ENV, logger);
-  const backupLimit = createRateLimit({
-    windowMs: HOURLY_RATE_LIMIT_WINDOW_MS,
-    limit: config.RATE_LIMIT_BACKUP,
-  });
+  const hourly = (limit: number) =>
+    createRateLimit({ windowMs: HOURLY_RATE_LIMIT_WINDOW_MS, limit });
+  const backupLimit = hourly(config.RATE_LIMIT_BACKUP);
+  const deleteAccountLimit = hourly(config.RATE_LIMIT_DELETE_ACCOUNT);
 
   router.get("/me", async (req, res) => {
     const { userId, identity } = getSessionUser(req);
@@ -69,6 +89,18 @@ export function createUsersRoutes(container: AwilixContainer<AppCradle>): Router
     const { file, fileName } = await backupService.exportBackup(userId);
     respondAttachment(res, backupFileSchema, file, fileName);
   });
+
+  // FR-10.12: the limit counts every attempt, a wrong phrase included (DESIGN 7.4).
+  router.delete(
+    "/me",
+    deleteAccountLimit,
+    validate({ body: deleteAccountBodySchema }),
+    async (req, res) => {
+      const { userId } = getSessionUser(req);
+      await accountService.deleteAccount(userId);
+      respond(res, deletedAccountResponseSchema, { deleted: true });
+    },
+  );
 
   return router;
 }

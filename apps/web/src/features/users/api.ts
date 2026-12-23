@@ -1,4 +1,4 @@
-import type { MeResponse, PatchMeBody } from "@money-manager/shared";
+import type { DeleteAccountBody, MeResponse, PatchMeBody } from "@money-manager/shared";
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -60,6 +60,21 @@ export function useDownloadBackup() {
     },
     onError: (error) => {
       toast.error(saveErrorMessage(error));
+    },
+  });
+}
+
+/**
+ * Deletes the account and all its data (FR-10.12). Nothing cached may outlive the account, so
+ * on success every query is dropped; the caller then goes to the sign-in screen.
+ */
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: DeleteAccountBody) =>
+      apiRequest<{ deleted: true }>("/me", { method: "DELETE", body: JSON.stringify(body) }),
+    onSuccess: () => {
+      queryClient.clear();
     },
   });
 }

@@ -1,5 +1,6 @@
 import { type AwilixContainer, asFunction, asValue, createContainer, InjectionMode } from "awilix";
 import pino from "pino";
+import type { AuthAdapter } from "../auth/auth-adapter.js";
 import { type Clock, systemClock } from "../clock.js";
 import type { Config } from "../config.js";
 import type { AppCradle } from "../container.js";
@@ -8,6 +9,11 @@ import {
   type CategoriesRepository,
   createCategoriesRepository,
 } from "../modules/categories/categories.repository.js";
+import {
+  type AccountRepository,
+  createAccountRepository,
+} from "../modules/users/account.repository.js";
+import { createAccountService } from "../modules/users/account.service.js";
 import {
   type BackupRepository,
   createBackupRepository,
@@ -28,6 +34,19 @@ export type TestContainerOverrides = {
   usersRepository?: UsersRepository;
   categoriesRepository?: CategoriesRepository;
   backupRepository?: BackupRepository;
+  accountRepository?: AccountRepository;
+  authAdapter?: AuthAdapter;
+};
+
+const notConfigured = () => {
+  throw new Error("authAdapter isn't set in this test container");
+};
+
+/** Stands in for Better Auth in containers built without it; any call fails the test. */
+const UNCONFIGURED_AUTH: AuthAdapter = {
+  handler: notConfigured,
+  getSession: notConfigured,
+  deleteUser: notConfigured,
 };
 
 /**
@@ -66,6 +85,12 @@ export function createTestContainer(
         ? asValue(overrides.backupRepository)
         : asFunction(createBackupRepository).singleton(),
     backupService: asFunction(createBackupService).singleton(),
+    accountRepository:
+      overrides.accountRepository !== undefined
+        ? asValue(overrides.accountRepository)
+        : asFunction(createAccountRepository).singleton(),
+    authAdapter: asValue(overrides.authAdapter ?? UNCONFIGURED_AUTH),
+    accountService: asFunction(createAccountService).singleton(),
   });
   return container;
 }
