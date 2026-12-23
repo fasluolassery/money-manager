@@ -112,7 +112,7 @@ describe("PlanBillsPage", () => {
 
   it("[FR-12.6] adds a bill, starting in the Bills category", async () => {
     renderPage();
-    await userEvent.click(await screen.findByRole("button", { name: "New bill" }));
+    await userEvent.click(await screen.findByRole("button", { name: "New", exact: true }));
     const dialog = await screen.findByRole("dialog", { name: "New bill" });
 
     await userEvent.type(within(dialog).getByLabelText("Name"), "Gym");

@@ -13,7 +13,8 @@ test("[FR-7.12] [FR-3.4] pays a bill and sees the expense in the transactions", 
 
   await test.step("add the bill (UI.md 3.5)", async () => {
     await page.goto("/plan/bills");
-    await page.getByRole("button", { name: "New bill" }).click();
+    // The tab's own New button; an empty list also offers "New bill".
+    await page.getByRole("button", { name: "New", exact: true }).click();
     const form = page.getByRole("dialog", { name: "New bill" });
     await form.getByLabel("Name").fill(name);
     await form.getByLabel("Amount").fill("999");

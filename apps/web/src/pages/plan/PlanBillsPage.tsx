@@ -65,7 +65,7 @@ export default function PlanBillsPage() {
     <div className="flex flex-col gap-4">
       <BillFormSheet bill={null} open={adding} onOpenChange={setAdding} />
       <div className="flex justify-end">
-        <Button onClick={() => setAdding(true)} variant="ghost" aria-label="New bill">
+        <Button onClick={() => setAdding(true)} variant="ghost">
           <Plus aria-hidden className="mr-1 h-4 w-4" />
           New
         </Button>
