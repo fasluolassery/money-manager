@@ -2468,3 +2468,32 @@ CI's security audit (`pnpm audit --prod --audit-level=high`, DESIGN 10.2) starte
 ## Out of scope
 
 - Other dependency updates; Dependabot proposes those separately.
+
+@@@ issue
+key: page-theme-colours
+title: Give the page its theme background and text colour
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: ui-tokens, e2e-setup
+flags: ui
+implements: FR-12.7
+decisions: D-24, D-43, D-44
+
+## Context
+
+{{ui-tokens}} defined the `background` and `text` tokens (UI.md 4.1) for both themes, but nothing applies them to the page itself. Only the sidebar, the top bar, the bottom bar and the sign-in screen set a background, so in the dark theme every other screen shows near-white text on the browser's default white page and can't be read. Text without a colour class stays black in both themes. The end-to-end tests run in the light theme only, so they passed.
+
+## Scope
+
+- A base style in `apps/web/src/styles.css` gives the page the `background` and `text` tokens.
+- The existing expense flow in the end-to-end tests also checks the page's colours in the device's dark and light themes. It's a step in a critical flow, not a new flow (D-44, DESIGN 10.2).
+
+## Acceptance criteria
+
+- [ ] With the device in the dark theme, the page background is the dark `background` token and default text is the dark `text` token (UI.md 4.1), on a phone and a laptop.
+- [ ] With the device in the light theme, both are the light tokens.
+- [ ] The end-to-end check fails without the base style and passes with it.
+
+## Out of scope
+
+- Changing any token's value.

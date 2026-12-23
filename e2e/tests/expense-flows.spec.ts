@@ -3,12 +3,18 @@ import { expect, type Page, test } from "@playwright/test";
 /** The row of the transaction with this payee in the list. */
 const row = (page: Page, payee: string) => page.getByRole("button", { name: new RegExp(payee) });
 
+/** The `background` and `text` tokens (UI.md 4.1), as the browser reports them. */
+const PAGE_COLOURS = {
+  dark: { background: "rgb(23, 23, 28)", text: "rgb(244, 243, 247)" },
+  light: { background: "rgb(250, 249, 252)", text: "rgb(28, 26, 34)" },
+} as const;
+
 test.beforeEach(async ({ page }) => {
   const signIn = await page.request.post("/api/test/sign-in");
   expect(signIn.status()).toBe(204);
 });
 
-test("[FR-5.1] [FR-3.4] adds an expense, edits it, deletes it and undoes the delete", async ({
+test("[FR-5.1] [FR-3.4] [FR-12.7] adds an expense, edits it, deletes it and undoes the delete", async ({
   page,
 }, testInfo) => {
   // Both profiles sign in as the same user, so each names its own expense.
@@ -24,6 +30,15 @@ test("[FR-5.1] [FR-3.4] adds an expense, edits it, deletes it and undoes the del
     await add.getByLabel("Payee").fill(payee);
     await add.getByRole("button", { name: "Save" }).click();
     await expect(row(page, payee)).toContainText("₹350");
+  });
+
+  await test.step("the page follows the device's theme (UI.md 4.1)", async () => {
+    for (const colorScheme of ["dark", "light"] as const) {
+      await page.emulateMedia({ colorScheme });
+      const body = page.locator("body");
+      await expect(body).toHaveCSS("background-color", PAGE_COLOURS[colorScheme].background);
+      await expect(body).toHaveCSS("color", PAGE_COLOURS[colorScheme].text);
+    }
   });
 
   await test.step("edit (UI.md 2.2)", async () => {
