@@ -87,12 +87,13 @@ describe("GET /transactions", () => {
     expect(res.body.data.items.map((item: { note: string }) => item.note)).toEqual(["kept"]);
   });
 
-  it("rejects a page size over 100 and a made-up cursor with 400", async () => {
+  it("rejects a page size over 100, a made-up cursor and an unknown parameter with 400", async () => {
     const { cookie } = await ctx.signIn();
 
     expect((await api().list(cookie, { limit: "101" })).status).toBe(400);
     expect((await api().list(cookie, { cursor: "not-a-cursor" })).status).toBe(400);
-    expect((await api().list(cookie, { from: "2026-11-01" })).status).toBe(400);
+    // `from` is a filter now (FR-5.10); a parameter the list doesn't know is still refused.
+    expect((await api().list(cookie, { sort: "amount" })).status).toBe(400);
   });
 
   it("[FR-9.9] lists only the signed-in user's transactions", async () => {
