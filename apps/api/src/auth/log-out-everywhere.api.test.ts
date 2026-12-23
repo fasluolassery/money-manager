@@ -4,8 +4,9 @@ import { type AuthTestContext, createAuthTestContext } from "../test-support/aut
 
 let ctx: AuthTestContext;
 
+// Better Auth's Origin check on, as in production.
 beforeEach(async () => {
-  ctx = await createAuthTestContext();
+  ctx = await createAuthTestContext({}, undefined, { authOriginCheck: true });
 });
 
 afterEach(async () => {
@@ -55,7 +56,7 @@ describe("log out of all devices (Better Auth's revoke-sessions)", () => {
       .set("Origin", "https://evil.example")
       .send({});
 
-    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBe(403);
     expect((await getMe(user.cookie)).status).toBe(200);
   });
 });

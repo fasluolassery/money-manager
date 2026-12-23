@@ -54,6 +54,11 @@ export async function createAuthTestContext(
     clock?: Clock;
     /** Replaces registrations before the app is built, e.g. a repository that fails mid-way. */
     register?: (container: AwilixContainer<AppCradle>, db: DbHandle) => void;
+    /**
+     * Turns Better Auth's own Origin check back on. It skips that check when it sees a test run,
+     * so tests of `/api/auth/*` from another site need it, as production always has it.
+     */
+    authOriginCheck?: boolean;
   } = {},
 ): Promise<AuthTestContext> {
   const uri = await getMemoryMongoUri();
@@ -65,14 +70,19 @@ export async function createAuthTestContext(
   if (options.clock !== undefined) container.register({ clock: asValue(options.clock) });
   options.register?.(container, db);
   // Same options as production, including the hook that runs `ensureProfile` (DESIGN 7.2).
+  const authOptions = buildAuthOptions({
+    config,
+    logger,
+    db: db.db,
+    mongoClient: db.client,
+    onUserCreated: (userId) => container.cradle.usersService.ensureProfile(userId),
+  });
   const testAuth = betterAuth({
-    ...buildAuthOptions({
-      config,
-      logger,
-      db: db.db,
-      mongoClient: db.client,
-      onUserCreated: (userId) => container.cradle.usersService.ensureProfile(userId),
-    }),
+    ...authOptions,
+    advanced: {
+      ...authOptions.advanced,
+      ...(options.authOriginCheck === true ? { disableOriginCheck: false } : {}),
+    },
     plugins: [testUtils()],
   });
   container.register({
