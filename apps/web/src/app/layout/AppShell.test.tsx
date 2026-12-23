@@ -128,6 +128,38 @@ describe("AppShell desktop layout", () => {
   });
 });
 
+describe("AppShell page transitions", () => {
+  it("[FR-12.1] a leaving page keeps showing itself while it fades, not a second copy of the next", async () => {
+    vi.mocked(useMediaQuery).mockReturnValue(false);
+    const r = createMemoryRouter(
+      [
+        {
+          element: <AppShell />,
+          children: [
+            { path: "/", element: <p>First page</p> },
+            { path: "/next", element: <p>Next page</p> },
+          ],
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    render(
+      <LazyMotion features={domAnimation}>
+        <RouterProvider router={r} />
+      </LazyMotion>,
+    );
+
+    await act(() => r.navigate("/next"));
+
+    // While the first page fades out, it is still the first page.
+    expect(screen.getByText("First page")).toBeDefined();
+    expect(screen.queryByText("Next page")).toBeNull();
+    expect(await screen.findByText("Next page")).toBeDefined();
+    expect(screen.getAllByText("Next page")).toHaveLength(1);
+    expect(screen.queryByText("First page")).toBeNull();
+  });
+});
+
 // ─── OfflineBanner (FR-3.8) ───────────────────────────────────────────────────
 
 describe("OfflineBanner", () => {

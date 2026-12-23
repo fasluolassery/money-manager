@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
-import { Outlet, useLocation, useMatches } from "react-router";
+import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { Button } from "@/components/ui/button.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
@@ -11,6 +11,17 @@ import { AddTransactionDrawer, preloadAddTransactionForm } from "./AddTransactio
 import { BottomNav } from "./BottomNav.js";
 import { Sidebar } from "./Sidebar.js";
 import { TopBar } from "./TopBar.js";
+
+/**
+ * The page as it was when its wrapper mounted. A leaving page keeps showing itself while it fades
+ * out; a live `<Outlet />` there would draw the next page a second time, under the first, where a
+ * tap could open a sheet that vanishes when the leaving copy is removed.
+ */
+function FrozenOutlet() {
+  const outlet = useOutlet();
+  const [frozen] = useState(outlet);
+  return frozen;
+}
 
 function AnimatedOutlet() {
   const location = useLocation();
@@ -28,7 +39,7 @@ function AnimatedOutlet() {
         exit="exit"
         className="h-full"
       >
-        <Outlet />
+        <FrozenOutlet />
       </m.div>
     </AnimatePresence>
   );
