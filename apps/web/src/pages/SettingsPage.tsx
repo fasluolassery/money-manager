@@ -4,6 +4,7 @@ import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { DownloadBackupRow } from "@/features/settings/components/DownloadBackupRow.js";
 import { LogOutButton } from "@/features/settings/components/LogOutButton.js";
+import { LogOutEverywhereButton } from "@/features/settings/components/LogOutEverywhereButton.js";
 import { OpeningBalanceSheet } from "@/features/settings/components/OpeningBalanceSheet.js";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/SettingsRow.js";
 import {
@@ -48,6 +49,7 @@ function SettingsSections({ me }: { me: MeResponse }) {
       <SettingsSection title="Account">
         <p className="px-2 text-body text-text-muted">{me.email}</p>
         <LogOutButton />
+        <LogOutEverywhereButton />
       </SettingsSection>
       <OpeningBalanceSheet
         me={me}
@@ -64,7 +66,7 @@ function SettingsSections({ me }: { me: MeResponse }) {
   );
 }
 
-/** Settings (UI.md 3.7, FR-12.7). Log out of all devices and account deletion come later. */
+/** Settings (UI.md 3.7, FR-12.7). Account deletion comes later. */
 export default function SettingsPage() {
   usePageTitle("Settings");
   const me = useMe();

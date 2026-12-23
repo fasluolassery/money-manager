@@ -31,6 +31,8 @@ export type AuthTestContext = {
   container: AwilixContainer<AppCradle>;
   /** Creates a user with a valid session, as Google sign-in would (DESIGN 10.8). */
   signIn: () => Promise<SignedInUser>;
+  /** Another session for a user who already signed in, as from a second device. */
+  signInAgain: (userId: string) => Promise<SignedInUser>;
   /**
    * Creates a user through Better Auth's own create path, so its after-user-created hook
    * runs, without a session (DESIGN 7.2).
@@ -52,6 +54,11 @@ export async function createAuthTestContext(
     clock?: Clock;
     /** Replaces registrations before the app is built, e.g. a repository that fails mid-way. */
     register?: (container: AwilixContainer<AppCradle>, db: DbHandle) => void;
+    /**
+     * Turns Better Auth's own Origin check back on. It skips that check when it sees a test run,
+     * so tests of `/api/auth/*` from another site need it, as production always has it.
+     */
+    authOriginCheck?: boolean;
   } = {},
 ): Promise<AuthTestContext> {
   const uri = await getMemoryMongoUri();
@@ -63,14 +70,19 @@ export async function createAuthTestContext(
   if (options.clock !== undefined) container.register({ clock: asValue(options.clock) });
   options.register?.(container, db);
   // Same options as production, including the hook that runs `ensureProfile` (DESIGN 7.2).
+  const authOptions = buildAuthOptions({
+    config,
+    logger,
+    db: db.db,
+    mongoClient: db.client,
+    onUserCreated: (userId) => container.cradle.usersService.ensureProfile(userId),
+  });
   const testAuth = betterAuth({
-    ...buildAuthOptions({
-      config,
-      logger,
-      db: db.db,
-      mongoClient: db.client,
-      onUserCreated: (userId) => container.cradle.usersService.ensureProfile(userId),
-    }),
+    ...authOptions,
+    advanced: {
+      ...authOptions.advanced,
+      ...(options.authOriginCheck === true ? { disableOriginCheck: false } : {}),
+    },
     plugins: [testUtils()],
   });
   container.register({
@@ -81,12 +93,17 @@ export async function createAuthTestContext(
     container,
   });
 
+  async function signInAgain(userId: string): Promise<SignedInUser> {
+    const { test } = await testAuth.$context;
+    const { cookies, token } = await test.login({ userId });
+    const cookie = cookies.map(({ name, value }) => `${name}=${value}`).join("; ");
+    return { userId, cookie, sessionToken: token };
+  }
+
   async function signIn(): Promise<SignedInUser> {
     const { test } = await testAuth.$context;
     const user = await test.saveUser(test.createUser());
-    const { cookies, token } = await test.login({ userId: user.id });
-    const cookie = cookies.map(({ name, value }) => `${name}=${value}`).join("; ");
-    return { userId: user.id, cookie, sessionToken: token };
+    return signInAgain(user.id);
   }
 
   async function createUser(): Promise<{ userId: string }> {
@@ -99,5 +116,14 @@ export async function createAuthTestContext(
     return { userId: user.id };
   }
 
-  return { app, db, config, container, signIn, createUser, close: () => db.close() };
+  return {
+    app,
+    db,
+    config,
+    container,
+    signIn,
+    signInAgain,
+    createUser,
+    close: () => db.close(),
+  };
 }
