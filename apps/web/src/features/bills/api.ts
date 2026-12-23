@@ -1,5 +1,11 @@
-import type { BillResponse, PayBillBody } from "@money-manager/shared";
-import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import type {
+  BillDetailResponse,
+  BillResponse,
+  CreateBillBody,
+  PayBillBody,
+  UpdateBillBody,
+} from "@money-manager/shared";
+import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
 
@@ -42,6 +48,74 @@ export function useUndoBillCycle() {
         method: "POST",
         body: JSON.stringify({ version: bill.version }),
       }),
+    onSuccess: () => refreshAfterBillCycle(queryClient),
+  });
+}
+
+const send = (method: string, body: object) => ({ method, body: JSON.stringify(body) });
+
+/** Every bill, next due first (FR-7.1, DESIGN 6.5). */
+export function useBills() {
+  return useQuery({
+    queryKey: queryKeys.bills.list(),
+    queryFn: () => apiRequest<BillResponse[]>("/bills"),
+  });
+}
+
+/** One bill with its cycle history, newest first (FR-7.18). */
+export function useBill(id: string) {
+  return useQuery({
+    queryKey: queryKeys.bills.detail(id),
+    queryFn: () => apiRequest<BillDetailResponse>(`/bills/${id}`),
+  });
+}
+
+/** A bill change refreshes the bills and Home, where bills due are shown (DESIGN 8.11). */
+function useBillChange<T>(request: (variables: T) => Promise<BillResponse>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: () => refreshAfterBillCycle(queryClient),
+  });
+}
+
+export function useCreateBill() {
+  return useBillChange((body: CreateBillBody) =>
+    apiRequest<BillResponse>("/bills", send("POST", body)),
+  );
+}
+
+export function useUpdateBill() {
+  return useBillChange(({ id, body }: { id: string; body: UpdateBillBody }) =>
+    apiRequest<BillResponse>(`/bills/${id}`, send("PATCH", body)),
+  );
+}
+
+/** Skip, pause and resume (FR-7.15, FR-7.16): each sends the version it last saw. */
+export function useBillAction(action: "skip" | "pause") {
+  return useBillChange(({ bill }: BillAction) =>
+    apiRequest<BillResponse>(
+      `/bills/${bill.id}/${action}`,
+      send("POST", { version: bill.version }),
+    ),
+  );
+}
+
+export function useResumeBill() {
+  return useBillChange(({ bill, nextDueDate }: BillAction & { nextDueDate: string }) =>
+    apiRequest<BillResponse>(
+      `/bills/${bill.id}/resume`,
+      send("POST", { version: bill.version, nextDueDate }),
+    ),
+  );
+}
+
+/** Deletes the bill and its history; its past payments stay as transactions (FR-7.17). */
+export function useDeleteBill() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ bill }: BillAction) =>
+      apiRequest<{ id: string }>(`/bills/${bill.id}`, send("DELETE", { version: bill.version })),
     onSuccess: () => refreshAfterBillCycle(queryClient),
   });
 }
