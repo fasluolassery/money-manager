@@ -2,6 +2,7 @@ import { formatRupees, type MeResponse } from "@money-manager/shared";
 import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
+import { DeleteAccountButton } from "@/features/settings/components/DeleteAccountButton.js";
 import { DownloadBackupRow } from "@/features/settings/components/DownloadBackupRow.js";
 import { LogOutButton } from "@/features/settings/components/LogOutButton.js";
 import { LogOutEverywhereButton } from "@/features/settings/components/LogOutEverywhereButton.js";
@@ -51,6 +52,9 @@ function SettingsSections({ me }: { me: MeResponse }) {
         <LogOutButton />
         <LogOutEverywhereButton />
       </SettingsSection>
+      <SettingsSection title="Danger zone">
+        <DeleteAccountButton />
+      </SettingsSection>
       <OpeningBalanceSheet
         me={me}
         open={sheet === "openingBalance"}
@@ -66,7 +70,7 @@ function SettingsSections({ me }: { me: MeResponse }) {
   );
 }
 
-/** Settings (UI.md 3.7, FR-12.7). Account deletion comes later. */
+/** Settings (UI.md 3.7, FR-12.7). */
 export default function SettingsPage() {
   usePageTitle("Settings");
   const me = useMe();

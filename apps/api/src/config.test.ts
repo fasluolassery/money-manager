@@ -99,7 +99,7 @@ describe("loadConfig", () => {
 });
 
 describe("loadConfig: auth and rate limits", () => {
-  it("[FR-10.10] defaults the rate limits to 300 per user, 30 per IP and 10 backups an hour", () => {
+  it("[FR-10.10] defaults the rate limits: 300 per user, 30 per IP, 10 backups and 3 deletions an hour", () => {
     const unset = {
       RATE_LIMIT_API: undefined,
       RATE_LIMIT_AUTH: undefined,
@@ -110,6 +110,7 @@ describe("loadConfig: auth and rate limits", () => {
       expect(config.RATE_LIMIT_API).toBe(300);
       expect(config.RATE_LIMIT_AUTH).toBe(30);
       expect(config.RATE_LIMIT_BACKUP).toBe(10);
+      expect(config.RATE_LIMIT_DELETE_ACCOUNT).toBe(3);
     });
   });
 

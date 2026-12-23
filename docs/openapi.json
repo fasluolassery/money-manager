@@ -6147,6 +6147,67 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Permanently delete the account and all its data; the body's confirmation must be exactly 'delete my account'",
+        "operationId": "deletev1_me",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "data"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "deleted": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": ["deleted"],
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The confirmation phrase doesn't match (VALIDATION_ERROR)"
+          },
+          "401": {
+            "description": "No valid session"
+          },
+          "429": {
+            "description": "More than the hourly limit of attempts (RATE_LIMITED)"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string",
+                    "const": "delete my account"
+                  }
+                },
+                "required": ["confirmation"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/me/backup": {

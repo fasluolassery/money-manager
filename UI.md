@@ -873,7 +873,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 | **Delete a category** that is in use             | **ConfirmDialog** with the "move to" picker |
 | **Undo the latest bill cycle** from its history  | **ConfirmDialog**                          |
 | **Log out of all devices**                       | **ConfirmDialog**                          |
-| **Delete account**                               | typed confirmation phrase (Spec Rule 10)   |
+| **Delete account**                               | typed confirmation phrase (Spec Rule 10), then toast "Account deleted" on the sign-in screen |
 | Save or delete rejected as stale                 | error toast "This was changed on another device" · **Reload** (Section 3.15) |
 
 ### 7.2 Toasts

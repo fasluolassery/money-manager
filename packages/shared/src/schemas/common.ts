@@ -45,6 +45,7 @@ export const VALIDATION_MESSAGES = {
   emoji: "Choose one emoji",
   idempotencyKey: "Retry key must be a UUID",
   cursor: "This page link isn't valid. Reload the list.",
+  deleteAccountPhrase: "Type 'delete my account' to confirm",
 } as const;
 
 const M = VALIDATION_MESSAGES;

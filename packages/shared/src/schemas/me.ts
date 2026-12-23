@@ -51,5 +51,21 @@ export const patchMeBodySchema = z
     }
   });
 
+/** The phrase that confirms account deletion, typed exactly (FR-10.12, UI.md 9). */
+export const DELETE_ACCOUNT_PHRASE = "delete my account";
+
+/** `DELETE /me` body: the confirmation phrase, exactly (FR-10.12, DESIGN 6.5). */
+export const deleteAccountBodySchema = z
+  .object({
+    confirmation: z.literal(DELETE_ACCOUNT_PHRASE, {
+      error: VALIDATION_MESSAGES.deleteAccountPhrase,
+    }),
+  })
+  .strict();
+
+/** `DELETE /me` answer: the account and all its data are gone. */
+export const deletedAccountResponseSchema = z.object({ deleted: z.literal(true) });
+
 export type MeResponse = z.infer<typeof meResponseSchema>;
+export type DeleteAccountBody = z.infer<typeof deleteAccountBodySchema>;
 export type PatchMeBody = z.infer<typeof patchMeBodySchema>;
