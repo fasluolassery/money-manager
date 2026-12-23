@@ -3,7 +3,7 @@ import request from "supertest";
 import { afterEach, describe, expect, it } from "vitest";
 import { seedDevData } from "../../seed/seed.service.js";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
-import { buildObjectId } from "../../test-support/builders.js";
+import { billRequests } from "../../test-support/bill-requests.js";
 import { fixedClock } from "../../test-support/clock.js";
 import { APP_COLLECTIONS } from "./account.repository.js";
 
@@ -26,7 +26,7 @@ const deleteAccount = (cookie: string, confirmation: string) =>
     .set("Origin", new URL(ctx.config.APP_URL).origin)
     .send({ confirmation });
 
-/** A signed-in user with the sample data in every collection. */
+/** A signed-in user with the sample data and a paid bill, so every collection has some. */
 async function userWithData(name: string) {
   const user = await ctx.signIn();
   await seedDevData(ctx.container.cradle, {
@@ -34,6 +34,13 @@ async function userWithData(name: string) {
     name,
     email: `${name}@example.com`,
   });
+  const bills = billRequests(ctx.app, ctx.config.APP_URL);
+  const [bill] = (await bills.list(user.cookie)).body.data;
+  const paid = await bills.act(user.cookie, bill.id, "pay", {
+    version: bill.version,
+    amount: bill.amount,
+  });
+  expect(paid.status).toBe(200);
   return user;
 }
 
@@ -47,11 +54,9 @@ async function counts(userId: string) {
   return Object.fromEntries(entries);
 }
 
-/** Better Auth's user document, stored under an ObjectId or a string id. */
+/** Better Auth's user document; the tests check it's found before relying on it being gone. */
 const authUser = (userId: string) =>
-  ctx.db.db.collection("user").findOne({
-    _id: { $in: [userId, buildObjectId({ hex: userId })] as never[] },
-  });
+  ctx.db.db.collection("user").findOne({ $or: [{ _id: userId as never }, { id: userId }] });
 
 describe("DELETE /me: the confirmation", () => {
   it("[FR-10.12] a wrong phrase returns 400 and deletes nothing", async () => {
@@ -93,6 +98,7 @@ describe("DELETE /me: the deletion", () => {
     const user = await userWithData("owner");
     const before = await counts(user.userId);
     expect(Object.values(before).every((count) => count > 0)).toBe(true);
+    expect(await authUser(user.userId)).not.toBeNull();
 
     const res = await deleteAccount(user.cookie, "delete my account");
 
