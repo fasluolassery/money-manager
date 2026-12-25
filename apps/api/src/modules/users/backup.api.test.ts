@@ -88,7 +88,7 @@ describe("GET /me/backup: the file", () => {
       `attachment; filename=outgo-backup-${LOCAL_DATE}.json`,
     );
     const file = backupFileSchema.parse(JSON.parse(res.text));
-    expect(file).toMatchObject({ formatVersion: 2, exportedAt: NOW });
+    expect(file).toMatchObject({ formatVersion: 3, exportedAt: NOW });
     expect(file.categories.find((c) => c.name === "Food")).toMatchObject({
       icon: "burger",
       colour: "orange",

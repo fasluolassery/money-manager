@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Amount } from "@/components/Amount.js";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
@@ -73,9 +74,7 @@ function GoalSummary({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="text-display" aria-hidden>
-          {goal.icon}
-        </span>
+        <IconTile icon={goal.icon} colour={goal.colour} size="lg" />
         <h1 className="flex-1 text-heading text-text">{goal.name}</h1>
         {goal.status === "overdue" && goal.deadline !== null && (
           <Badge variant="overdue">{overdueLabel(goal.deadline, today)}</Badge>

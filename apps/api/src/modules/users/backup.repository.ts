@@ -80,6 +80,7 @@ function toGoal(document: WithId<GoalDocument>) {
     currency: document.currency,
     deadline: document.deadline,
     icon: document.icon,
+    colour: document.colour,
     contributions: document.contributions.map(({ _id, amount, date }) => ({
       id: _id.toHexString(),
       amount,

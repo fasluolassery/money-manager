@@ -1,9 +1,10 @@
+import { PLAIN_LOOK } from "@money-manager/shared/icons";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Autocomplete } from "@/components/Autocomplete.js";
 import { DateField } from "@/components/DateField.js";
-import { EmojiPicker } from "@/components/emoji-picker/index.js";
+import { IconField } from "@/components/IconField.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
 import { TextArea } from "@/components/TextArea.js";
@@ -214,20 +215,12 @@ export function SegmentedProgressSection() {
   );
 }
 
-export function EmojiSection() {
-  const [emoji, setEmoji] = useState("🍕");
-  const [open, setOpen] = useState(false);
+export function IconPickerSection() {
+  const [look, setLook] = useState(PLAIN_LOOK);
   return (
     <section>
-      <h2 className="text-heading mb-4">EmojiPicker (UI.md 5.4)</h2>
-      <div className="flex items-center gap-4">
-        <Button variant="secondary" onClick={() => setOpen(true)}>
-          <span className="text-heading mr-2">{emoji}</span>
-          Change emoji
-        </Button>
-        <span className="text-label text-text-muted">Selected: {emoji}</span>
-      </div>
-      <EmojiPicker open={open} onOpenChange={setOpen} value={emoji} onChange={setEmoji} />
+      <h2 className="text-heading mb-4">IconPicker (UI.md 5.4)</h2>
+      <IconField value={look} onChange={setLook} disabled={false} />
     </section>
   );
 }

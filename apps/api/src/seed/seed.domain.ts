@@ -309,7 +309,8 @@ export function sampleGoals(today: CalendarDate): SampleGoal[] {
         name: "Goa trip",
         targetAmount: 2_000_000 as Paise,
         deadline: addDays(today, 60),
-        icon: "🏖️",
+        icon: "beach",
+        colour: "blue",
       },
       contributions: [
         { amount: 800_000 as Paise, date: addDays(today, -50) },
@@ -317,11 +318,21 @@ export function sampleGoals(today: CalendarDate): SampleGoal[] {
       ],
     },
     {
-      goal: { name: "New laptop", targetAmount: 8_000_000 as Paise, icon: "💻" },
+      goal: {
+        name: "New laptop",
+        targetAmount: 8_000_000 as Paise,
+        icon: "laptop",
+        colour: "slate",
+      },
       contributions: [{ amount: 500_000 as Paise, date: addDays(today, -5) }],
     },
     {
-      goal: { name: "Emergency fund", targetAmount: 1_000_000 as Paise, icon: "🛟" },
+      goal: {
+        name: "Emergency fund",
+        targetAmount: 1_000_000 as Paise,
+        icon: "lifebuoy",
+        colour: "orange",
+      },
       contributions: [
         { amount: 600_000 as Paise, date: addDays(today, -80) },
         { amount: 400_000 as Paise, date: addDays(today, -40) },

@@ -45,6 +45,7 @@ export function buildNewGoal(userId: string, body: CreateGoalBody, now: Date): N
     currency: CURRENCY,
     deadline: body.deadline ?? null,
     icon: body.icon,
+    colour: body.colour,
     contributions: [],
     completedAt: null,
     idempotencyKey: body.idempotencyKey ?? null,
@@ -56,7 +57,10 @@ export function buildNewGoal(userId: string, body: CreateGoalBody, now: Date): N
 
 /** What an edit or a contribution change writes; the repository adds the version bump. */
 export type GoalChanges = Partial<
-  Pick<Goal, "name" | "targetAmount" | "deadline" | "icon" | "contributions" | "completedAt">
+  Pick<
+    Goal,
+    "name" | "targetAmount" | "deadline" | "icon" | "colour" | "contributions" | "completedAt"
+  >
 > & { updatedAt: Date };
 
 /**
@@ -114,6 +118,7 @@ export function toGoalResponse(goal: Goal, today: CalendarDate): GoalResponse {
     currency: CURRENCY,
     deadline: goal.deadline,
     icon: goal.icon,
+    colour: goal.colour,
     ...progress(goal),
     status: goalStatus(goal, today),
     completedAt: goal.completedAt?.toISOString() ?? null,

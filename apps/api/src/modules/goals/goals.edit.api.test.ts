@@ -54,13 +54,15 @@ describe("PATCH /goals/:id target", () => {
     const renamed = await goals().update(cookie, id, {
       version: 3,
       name: "Goa, finally",
-      icon: "🌴",
+      icon: "plane",
+      colour: "teal",
     });
     const reopened = await goals().update(cookie, id, { version: 4, targetAmount: 1_500_000 });
 
     expect(renamed.body.data).toMatchObject({
       name: "Goa, finally",
-      icon: "🌴",
+      icon: "plane",
+      colour: "teal",
       status: "completed",
     });
     expect(reopened.body.data).toMatchObject({

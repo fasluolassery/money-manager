@@ -15,7 +15,8 @@ const GOA = goalResponse();
 const LATE = goalResponse({
   id: "6730f1a2b3c4d5e6f7a8b9f2",
   name: "Bike service",
-  icon: "🚲",
+  icon: "bike",
+  colour: "green",
   deadline: "2026-11-21",
   status: "overdue",
 });
@@ -77,11 +78,12 @@ describe("PlanGoalsPage", () => {
     expect(await screen.findByText("Saving for something? Add a goal to track it.")).toBeTruthy();
   });
 
-  it("[FR-6.1] New opens the goal form; saving creates the goal with 🎯 and no deadline", async () => {
+  it("[FR-6.1] New opens the goal form; saving creates the goal with the violet target and no deadline", async () => {
     const calls = stubApi({
       "status=active": () => [],
       "status=completed": () => [],
-      "POST /goals": () => goalResponse({ name: "Laptop", icon: "🎯", deadline: null }),
+      "POST /goals": () =>
+        goalResponse({ name: "Laptop", icon: "target", colour: "violet", deadline: null }),
     });
     renderGoals();
 
@@ -94,9 +96,36 @@ describe("PlanGoalsPage", () => {
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Laptop saved"));
     expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
       name: "Laptop",
-      icon: "🎯",
+      icon: "target",
+      colour: "violet",
       targetAmount: 8_000_000,
       deadline: null,
+    });
+  });
+});
+
+describe("PlanGoalsPage icons", () => {
+  it("[FR-6.1] saves the icon and colour I choose for a goal", async () => {
+    const calls = stubApi({
+      "status=active": () => [],
+      "status=completed": () => [],
+      "POST /goals": () => goalResponse({ name: "Laptop" }),
+    });
+    renderGoals();
+
+    await userEvent.click(await screen.findByRole("button", { name: "New" }));
+    await userEvent.type(await screen.findByLabelText("Name"), "Laptop");
+    await userEvent.type(screen.getByLabelText("Target"), "80000");
+    await userEvent.click(screen.getByRole("button", { name: "Change icon: violet target" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Laptop" }));
+    await userEvent.click(screen.getByRole("button", { name: "Blue" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({
+      icon: "laptop",
+      colour: "blue",
     });
   });
 });

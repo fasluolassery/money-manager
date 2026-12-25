@@ -3,7 +3,6 @@ export const APP_NAME = "Outgo";
 
 export * from "./assert-never.js";
 export * from "./dates.js";
-export * from "./emoji.js";
 export * from "./errors.js";
 export * from "./icons.js";
 export * from "./money.js";

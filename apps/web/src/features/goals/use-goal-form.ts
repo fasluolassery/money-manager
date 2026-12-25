@@ -1,12 +1,12 @@
 import {
   createGoalBodySchema,
-  DEFAULT_GOAL_ICON,
   fromLocalDate,
   type GoalResponse,
   type Paise,
   toLocalDate,
   updateGoalBodySchema,
 } from "@money-manager/shared";
+import { GOAL_LOOK, type IconLook } from "@money-manager/shared/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -17,21 +17,20 @@ import { queryKeys } from "@/lib/query-keys.js";
 import { useCreateGoal, useUpdateGoal } from "./api.js";
 
 export type GoalValues = {
-  icon: string;
+  look: IconLook;
   name: string;
   targetAmount: Paise | null;
   deadline: Date | undefined;
 };
 
-const FIELDS = ["icon", "name", "targetAmount", "deadline"] as const;
+const FIELDS = ["name", "targetAmount", "deadline"] as const;
 const isField = (name: string): name is (typeof FIELDS)[number] =>
   (FIELDS as readonly string[]).includes(name);
 
 function startingValues(goal: GoalResponse | null): GoalValues {
-  if (goal === null)
-    return { icon: DEFAULT_GOAL_ICON, name: "", targetAmount: null, deadline: undefined };
+  if (goal === null) return { look: GOAL_LOOK, name: "", targetAmount: null, deadline: undefined };
   return {
-    icon: goal.icon,
+    look: { icon: goal.icon, colour: goal.colour },
     name: goal.name,
     targetAmount: goal.targetAmount,
     deadline: goal.deadline === null ? undefined : toLocalDate(goal.deadline),
@@ -69,7 +68,7 @@ export function useGoalForm(goal: GoalResponse | null, onSaved: () => void) {
 
   const submit = form.handleSubmit((values) => {
     const fields = {
-      icon: values.icon,
+      ...values.look,
       name: values.name,
       targetAmount: values.targetAmount ?? undefined,
       deadline: values.deadline === undefined ? null : fromLocalDate(values.deadline),

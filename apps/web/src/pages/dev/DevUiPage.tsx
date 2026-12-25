@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton.js";
 import { IconsSection } from "./DevUiIconsSection.js";
 import {
   DateAutoSection,
-  EmojiSection,
+  IconPickerSection,
   RhfFormSection,
   SegmentedProgressSection,
   TextFieldsSection,
@@ -414,7 +414,7 @@ export default function DevUiPage() {
         <RhfFormSection />
         <DateAutoSection />
         <SegmentedProgressSection />
-        <EmojiSection />
+        <IconPickerSection />
         <IconsSection />
         <section>
           <h2 className="text-heading mb-4">OfflineBanner (UI.md 5.1)</h2>

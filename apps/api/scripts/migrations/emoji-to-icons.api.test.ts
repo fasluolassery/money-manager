@@ -1,9 +1,14 @@
+import { PLAIN_LOOK } from "@money-manager/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ensureIndexes } from "../../src/db/indexes.js";
 import { DEFAULT_CATEGORIES } from "../../src/modules/categories/categories.domain.js";
 import { type AuthTestContext, createAuthTestContext } from "../../src/test-support/auth-app.js";
-import { buildCategoryDocument, buildUserId } from "../../src/test-support/builders.js";
-import { lookForEmoji, migrateCategoryIcons } from "./category-icons.js";
+import {
+  buildCategoryDocument,
+  buildGoalDocument,
+  buildUserId,
+} from "../../src/test-support/builders.js";
+import { lookForEmoji, migrateEmojiToIcons } from "./emoji-to-icons.js";
 
 const NOW = new Date("2026-12-25T10:00:00.000Z");
 const OLD_DEFAULTS = ["🍔", "🚌", "🏠", "🧾", "🛍️", "💊", "🎬", "📦", "💼", "💰", "🤝"];
@@ -33,17 +38,20 @@ async function insertWithEmoji(emojis: Record<string, string>) {
 
 describe("lookForEmoji", () => {
   it("[FR-5.4] gives each old default emoji the look new users get", () => {
-    expect(OLD_DEFAULTS.map(lookForEmoji)).toEqual(
+    expect(OLD_DEFAULTS.map((emoji) => lookForEmoji(emoji, PLAIN_LOOK))).toEqual(
       DEFAULT_CATEGORIES.map(({ icon, colour }) => ({ icon, colour })),
     );
   });
 });
 
-describe("migrateCategoryIcons", () => {
+describe("migrateEmojiToIcons", () => {
   it("[FR-5.3] converts every category, with the tag for an emoji that has no match", async () => {
     await insertWithEmoji({ Cafe: "☕", Food: "🍔", Odd: "🦄" });
 
-    expect(await migrateCategoryIcons(ctx.db.db, { apply: true, now: NOW })).toBe(3);
+    expect(await migrateEmojiToIcons(ctx.db.db, { apply: true, now: NOW })).toEqual({
+      categories: 3,
+      goals: 0,
+    });
 
     const after = await stored();
     expect(after).toMatchObject([
@@ -61,12 +69,42 @@ describe("migrateCategoryIcons", () => {
     await insertWithEmoji({ Food: "🍔" });
     const before = await stored();
 
-    expect(await migrateCategoryIcons(ctx.db.db, { apply: false, now: NOW })).toBe(1);
+    expect(await migrateEmojiToIcons(ctx.db.db, { apply: false, now: NOW })).toEqual({
+      categories: 1,
+      goals: 0,
+    });
     expect(await stored()).toEqual(before);
 
-    await migrateCategoryIcons(ctx.db.db, { apply: true, now: NOW });
+    await migrateEmojiToIcons(ctx.db.db, { apply: true, now: NOW });
     const converted = await stored();
-    expect(await migrateCategoryIcons(ctx.db.db, { apply: true, now: new Date() })).toBe(0);
+    expect(await migrateEmojiToIcons(ctx.db.db, { apply: true, now: new Date() })).toEqual({
+      categories: 0,
+      goals: 0,
+    });
     expect(await stored()).toEqual(converted);
+  });
+
+  it("[FR-6.1] converts every goal once, with the target for an emoji that has no match", async () => {
+    const goals = ctx.db.db.collection("goals");
+    const old = [
+      ["Goa trip", "🏖️"],
+      ["Mystery", "🦄"],
+    ].map(([name = "", icon]) => {
+      const { colour: _colour, ...rest } = buildGoalDocument({ name });
+      return { ...rest, icon };
+    });
+    await goals.insertMany(old, { bypassDocumentValidation: true });
+
+    const first = await migrateEmojiToIcons(ctx.db.db, { apply: true, now: NOW });
+    const converted = await goals.find().sort({ name: 1 }).toArray();
+    const second = await migrateEmojiToIcons(ctx.db.db, { apply: true, now: new Date() });
+
+    expect(first).toEqual({ categories: 0, goals: 2 });
+    expect(converted).toMatchObject([
+      { name: "Goa trip", icon: "beach", colour: "blue", version: 2, targetAmount: 2_000_000 },
+      { name: "Mystery", icon: "target", colour: "violet", version: 2 },
+    ]);
+    expect(second).toEqual({ categories: 0, goals: 0 });
+    expect(await goals.find().sort({ name: 1 }).toArray()).toEqual(converted);
   });
 });

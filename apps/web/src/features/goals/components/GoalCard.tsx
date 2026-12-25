@@ -1,5 +1,6 @@
 import type { CalendarDate, GoalResponse } from "@money-manager/shared";
 import { Link } from "react-router";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
@@ -20,9 +21,7 @@ export function GoalCard({ goal, today }: GoalCardProps) {
     <Link to={`/plan/goals/${goal.id}`} className="block rounded-[var(--radius-md)]">
       <Card className="flex flex-col gap-2 p-4 md:p-5">
         <div className="flex items-center gap-3">
-          <span className="text-heading" aria-hidden>
-            {goal.icon}
-          </span>
+          <IconTile icon={goal.icon} colour={goal.colour} />
           <span className="flex-1 truncate text-body font-medium text-text">{goal.name}</span>
           {goal.status === "overdue" && goal.deadline !== null && (
             <Badge variant="overdue">{overdueLabel(goal.deadline, today)}</Badge>

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { type CalendarDate, isCalendarDate, isMonth, isTimezone, type Month } from "../dates.js";
-import { isExactlyOneEmoji } from "../emoji.js";
 import { ICON_COLOURS, ICON_NAMES } from "../icons.js";
 import { MAX_AMOUNT_PAISE } from "../money.js";
 
@@ -44,7 +43,6 @@ export const VALIDATION_MESSAGES = {
   person: buildTextMessages("Name", TEXT_LIMITS.person),
   payee: buildTextMessages("Payee", TEXT_LIMITS.payee),
   note: buildTextMessages("Note", TEXT_LIMITS.note),
-  emoji: "Choose one emoji",
   icon: "Choose an icon from the list",
   colour: "Choose a colour from the list",
   idempotencyKey: "Retry key must be a UUID",
@@ -101,16 +99,9 @@ const optionalTextSchema = (max: number, messages: { tooLong: string }) =>
     .transform((text) => text || null)
     .nullable();
 
-/** One of our own icons, and one of its colours (FR-5.3, UI.md 4.6). */
+/** One of our own icons, and one of its colours (FR-5.3, FR-6.1, UI.md 4.6). */
 export const iconNameSchema = z.enum(ICON_NAMES, { error: M.icon });
 export const iconColourSchema = z.enum(ICON_COLOURS, { error: M.colour });
-
-/** Exactly one emoji: a goal's icon (FR-6.1). */
-export const emojiSchema = z
-  .string({ error: M.emoji })
-  .trim()
-  .refine(isExactlyOneEmoji, { error: M.emoji })
-  .meta({ type: "string", description: "Exactly one emoji" });
 
 export const categoryNameSchema = requiredTextSchema(TEXT_LIMITS.categoryName, M.categoryName);
 export const billNameSchema = requiredTextSchema(TEXT_LIMITS.billName, M.billName);

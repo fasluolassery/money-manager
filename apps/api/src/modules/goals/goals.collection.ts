@@ -1,4 +1,11 @@
-import { CURRENCY, MAX_AMOUNT_PAISE, TEXT_LIMITS } from "@money-manager/shared";
+import {
+  CURRENCY,
+  ICON_COLOURS,
+  ICON_NAMES,
+  type IconLook,
+  MAX_AMOUNT_PAISE,
+  TEXT_LIMITS,
+} from "@money-manager/shared";
 import type { ObjectId } from "../../db/client.js";
 import { idempotencyKeyIndex, RECORD_PROPERTIES, registerCollection } from "../../db/indexes.js";
 
@@ -17,13 +24,12 @@ export type ContributionDocument = {
 };
 
 /** How a goal is stored (DESIGN 5.3). */
-export type GoalDocument = {
+export type GoalDocument = IconLook & {
   userId: string;
   name: string;
   targetAmount: number;
   currency: typeof CURRENCY;
   deadline: string | null;
-  icon: string;
   contributions: ContributionDocument[];
   completedAt: Date | null;
   idempotencyKey: string | null;
@@ -48,6 +54,7 @@ registerCollection({
       "currency",
       "deadline",
       "icon",
+      "colour",
       "contributions",
       "completedAt",
       "createdAt",
@@ -60,7 +67,8 @@ registerCollection({
       targetAmount: amountProperty,
       currency: { enum: [CURRENCY] },
       deadline: { bsonType: ["string", "null"], pattern: DATE_PATTERN },
-      icon: { bsonType: "string", minLength: 1 },
+      icon: { enum: [...ICON_NAMES] },
+      colour: { enum: [...ICON_COLOURS] },
       contributions: {
         bsonType: "array",
         items: {

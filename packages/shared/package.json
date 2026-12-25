@@ -12,10 +12,6 @@
       "types": "./dist/dates.d.ts",
       "default": "./dist/dates.js"
     },
-    "./emoji": {
-      "types": "./dist/emoji.d.ts",
-      "default": "./dist/emoji.js"
-    },
     "./errors": {
       "types": "./dist/errors.d.ts",
       "default": "./dist/errors.js"
