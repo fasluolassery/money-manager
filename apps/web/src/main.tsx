@@ -1,3 +1,6 @@
+// First, so its requests go out before the router starts downloading the screen's code.
+import "./app/start.js";
+
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";

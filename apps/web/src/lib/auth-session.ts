@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./query-keys.js";
 
 export type AuthSession = {
@@ -20,13 +20,15 @@ export async function fetchAuthSession(): Promise<AuthSession | null> {
   return data as AuthSession;
 }
 
+export const sessionQuery = queryOptions({
+  queryKey: queryKeys.session(),
+  queryFn: fetchAuthSession,
+  staleTime: 60_000,
+  retry: false,
+});
+
 export function useAuthSession() {
-  return useQuery({
-    queryKey: queryKeys.session(),
-    queryFn: fetchAuthSession,
-    staleTime: 60_000,
-    retry: false,
-  });
+  return useQuery(sessionQuery);
 }
 
 /** Drop cached session after sign-in/out so guards see the new state. */

@@ -1,10 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { LazyMotion, MotionConfig } from "motion/react";
 import { type ReactNode, useEffect } from "react";
 import { Toaster } from "@/components/Toaster.js";
 import { UpdatePrompt } from "@/components/UpdatePrompt.js";
-import { shouldRetry } from "@/lib/should-retry.js";
 import { applyThemeColor, readThemeChoice } from "@/lib/theme.js";
+import { queryClient } from "./query-client.js";
 
 // Separate file forces a Vite code-split boundary so the feature bundle stays
 // out of the initial chunk (UI.md 6.1). A same-package dynamic import would
@@ -13,18 +13,6 @@ const loadMotionFeatures = async () => {
   const { features } = await import("../lib/motion-features.js");
   return features;
 };
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: shouldRetry,
-      refetchOnWindowFocus: true,
-    },
-    mutations: {
-      retry: false,
-    },
-  },
-});
 
 function ThemeWatcher() {
   useEffect(() => {

@@ -20,6 +20,7 @@ beforeAll(() => {
   mkdirSync(join(webDistPath, "assets"), { recursive: true });
   writeFileSync(join(webDistPath, "index.html"), "<!DOCTYPE html><html></html>");
   writeFileSync(join(webDistPath, "assets", "app-abc123.js"), "// js");
+  writeFileSync(join(webDistPath, "assets", "large-abc123.js"), "// js\n".repeat(1_000));
   writeFileSync(join(webDistPath, "manifest.webmanifest"), "{}");
 });
 
@@ -136,6 +137,30 @@ describe("Cache-Control", () => {
     const res = await request(appUnderTest()).get("/manifest.webmanifest");
     expect(res.headers["cache-control"]).toBe("public, max-age=86400");
     expect(res.status).toBe(200);
+  });
+});
+
+describe("Compression", () => {
+  it("[FR-3.4] compresses the app's own files", async () => {
+    const res = await request(appUnderTest())
+      .get("/assets/large-abc123.js")
+      .set("Accept-Encoding", "gzip");
+    expect(res.headers["content-encoding"]).toBe("gzip");
+    expect(res.headers["cache-control"]).toContain("immutable");
+  });
+
+  it("[FR-10.6] never compresses an API response", async () => {
+    const app = createApp(TEST_CONFIG, SILENT_LOGGER, webDistPath, {
+      ...OK_PING,
+      registerApiRoutes: (api) => {
+        api.get("/api/large", (_req, res) => {
+          res.json({ text: "a".repeat(10_000) });
+        });
+      },
+    });
+    const res = await request(app).get("/api/large").set("Accept-Encoding", "gzip");
+    expect(res.status).toBe(200);
+    expect(res.headers["content-encoding"]).toBeUndefined();
   });
 });
 

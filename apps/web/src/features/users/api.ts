@@ -1,18 +1,26 @@
 import type { DeleteAccountBody, MeResponse, PatchMeBody } from "@money-manager/shared";
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
-import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ApiError, apiDownload, apiRequest, type FieldError } from "@/lib/api-client.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import { saveFile } from "@/lib/save-file.js";
 
+export const meQuery = queryOptions({
+  queryKey: queryKeys.me(),
+  queryFn: () => apiRequest<MeResponse>("/me"),
+});
+
 /** The signed-in user's name, email and profile settings (DESIGN 6.5). */
 export function useMe() {
-  return useQuery({
-    queryKey: queryKeys.me(),
-    queryFn: () => apiRequest<MeResponse>("/me"),
-  });
+  return useQuery(meQuery);
 }
 
 /**

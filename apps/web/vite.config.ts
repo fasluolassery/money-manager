@@ -52,6 +52,13 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      // Merges tiny files that screens share. As two dozen files they held up the first screen, each
+      // waiting for its own round trip (DESIGN 8.10).
+      output: { experimentalMinChunkSize: 20_000 },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
