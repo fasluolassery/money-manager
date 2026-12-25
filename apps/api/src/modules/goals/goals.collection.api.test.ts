@@ -31,7 +31,10 @@ describe("goals validator", () => {
       { targetAmount: 0 },
       { targetAmount: 2.5 },
       { deadline: "31/12/2026" },
-      { icon: "" },
+      { icon: "🎯" },
+      { icon: undefined },
+      { colour: "red" },
+      { colour: undefined },
       { contributions: [{ ...contribution, amount: 0 }] },
       { contributions: [{ amount: 100 }] },
     ];

@@ -31,7 +31,8 @@ const goal: Goal = {
   name: "Goa trip",
   targetAmount: 2_000_000 as Paise,
   deadline: date("2026-12-31"),
-  icon: "🏖️",
+  icon: "beach",
+  colour: "blue",
   contributions: [contribution(1, 1_400_000, "2026-11-10", "key-1")],
   completedAt: null,
   version: 2,
@@ -51,7 +52,7 @@ describe("building goals", () => {
   it("[FR-6.1] a new goal starts with no contributions and no deadline unless given", () => {
     const made = buildNewGoal(
       "user_1",
-      { name: "Laptop", targetAmount: 1 as Paise, icon: "🎯" },
+      { name: "Laptop", targetAmount: 1 as Paise, icon: "target", colour: "violet" },
       NOW,
     );
     expect(made).toMatchObject({

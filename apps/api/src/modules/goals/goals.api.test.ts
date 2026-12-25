@@ -1,3 +1,4 @@
+import { VALIDATION_MESSAGES } from "@money-manager/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
 import { fixedClock } from "../../test-support/clock.js";
@@ -17,7 +18,13 @@ afterEach(async () => {
 });
 
 const goals = () => goalRequests(ctx.app, ctx.config.APP_URL);
-const goa = { name: "Goa trip", targetAmount: 2_000_000, deadline: "2026-12-31", icon: "🏖️" };
+const goa = {
+  name: "Goa trip",
+  targetAmount: 2_000_000,
+  deadline: "2026-12-31",
+  icon: "beach",
+  colour: "blue",
+};
 
 describe("POST /goals", () => {
   it("[FR-6.1] creates a goal with nothing saved yet", async () => {
@@ -32,7 +39,8 @@ describe("POST /goals", () => {
       targetAmount: 2_000_000,
       currency: "INR",
       deadline: "2026-12-31",
-      icon: "🏖️",
+      icon: "beach",
+      colour: "blue",
       saved: 0,
       remaining: 2_000_000,
       percent: 0,
@@ -43,12 +51,24 @@ describe("POST /goals", () => {
     });
   });
 
-  it("[FR-6.1] without a deadline or icon it gets none and 🎯", async () => {
+  it("[FR-6.1] without a deadline or icon it gets none and the violet target", async () => {
     const { cookie } = await ctx.signIn();
 
     const response = await goals().create(cookie, { name: "Laptop", targetAmount: 8_000_000 });
 
-    expect(response.body.data).toMatchObject({ deadline: null, icon: "🎯" });
+    expect(response.body.data).toMatchObject({ deadline: null, icon: "target", colour: "violet" });
+  });
+
+  it("[FR-6.1] refuses an icon or colour that isn't in the list with 400", async () => {
+    const { cookie } = await ctx.signIn();
+    for (const [field, value] of [
+      ["icon", "🎯"],
+      ["colour", "red"],
+    ] as const) {
+      const response = await goals().create(cookie, { ...goa, [field]: value });
+      expect(response.status, field).toBe(400);
+      expect(response.body.error.details).toEqual([{ field, message: VALIDATION_MESSAGES[field] }]);
+    }
   });
 
   it("[FR-6.1] a retry with the same idempotencyKey returns the first goal", async () => {

@@ -1,6 +1,7 @@
 import {
   type CalendarDate,
   type GoalStatus,
+  type IconLook,
   type Id,
   type Paise,
   progressPercent,
@@ -20,13 +21,12 @@ export type Contribution = {
 };
 
 /** A savings goal as the service works with it (DESIGN 5.3), FR-6.1. */
-export type Goal = {
+export type Goal = IconLook & {
   id: Id;
   userId: string;
   name: string;
   targetAmount: Paise;
   deadline: CalendarDate | null;
-  icon: string;
   contributions: Contribution[];
   completedAt: Date | null;
   version: number;

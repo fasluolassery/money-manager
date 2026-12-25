@@ -157,7 +157,7 @@ Technical decisions, `D-28` onward; product decisions `D-01`–`D-27` are in SPE
 ### 1.16 UI building blocks
 
 - **ID:** D-43. **Decided:** 2026-11-10; category and goal icons 2026-12-25 (issue #172).
-- **Chosen:** Tailwind CSS with shadcn/ui, Motion for animation, Recharts, Lucide icons for the interface, our own icon set for categories and goals, Inter self-hosted (Section 8.1, UI.md). The curated emoji list stays until categories (#173) and goals (#174) use the icon set.
+- **Chosen:** Tailwind CSS with shadcn/ui, Motion for animation, Recharts, Lucide icons for the interface, our own icon set for categories and goals, Inter self-hosted (Section 8.1, UI.md).
 - **Why:** accessible components that live in the repo; one animation library for gestures and layout; no third-party font requests.
 - **Rejected:** *Material UI or Mantine; CSS-only animation; Chart.js; Phosphor icons; Google Fonts; an emoji picker library.*
 - **Binds:** design tokens only (UI.md 4), checked in CI (Section 10.2).
@@ -473,7 +473,8 @@ Better Auth creates and manages its own collections for users, sessions and link
 | `targetAmount`  | integer paise      |                                        |
 | `currency`      | string             |                                        |
 | `deadline`      | date string or null|                                        |
-| `icon`          | string             | a single emoji, default `"🎯"`         |
+| `icon`          | string             | a name from `ICON_NAMES`, default `"target"` |
+| `colour`        | string             | a name from `ICON_COLOURS`, default `"violet"` |
 | `contributions` | array              | `{ _id, amount, date, idempotencyKey }`     |
 | `completedAt`   | Date or null       |                                        |
 
@@ -737,7 +738,7 @@ The mirror of the error discipline (Section 9.6): **only fields the client needs
 - **Never in a response:** `userId`, `nameLower`, `idempotencyKey`, `_id` (sent as `id`, a string), BSON types, or any Better Auth data beyond the user's name and email on `GET /me`.
 - Ids are strings, money is integer paise, calendar dates are `YYYY-MM-DD`, timestamps are ISO 8601 strings (Section 6.1).
 - In development and tests, `respond` **fails** if the data has a field the schema doesn't list, so a leak is caught immediately. In production it strips unknown fields and logs a warning.
-- The backup download (`GET /me/backup`) has its own export schema; it includes ids, so a future restore can rebuild links, but still no `userId` or auth data. Its `formatVersion` goes up when the file's shape changes: version 2 (2026-12-25) has a category's icon and colour in place of its emoji.
+- The backup download (`GET /me/backup`) has its own export schema; it includes ids, so a future restore can rebuild links, but still no `userId` or auth data. Its `formatVersion` goes up when the file's shape changes: version 2 (2026-12-25) has a category's icon and colour in place of its emoji, and version 3 (2026-12-25) does the same for goals.
 
 ### 6.7 HTTP caching
 

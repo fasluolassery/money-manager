@@ -178,7 +178,7 @@ The first version includes:
 | Name           | Yes      | —              |
 | Target amount  | Yes      | —              |
 | Deadline       | No       | None           |
-| Icon (emoji)   | No       | 🎯             |
+| Icon and colour (UI.md 4.6) | No | A violet target |
 
 **Contributions:**
 
@@ -340,7 +340,7 @@ Direction is either **I lent** (they owe me) or **I borrowed** (I owe them). **F
 - `source` says where it came from: manual, bill or lending. `source id` points to the bill cycle, lending record or repayment that created it.
 - Transactions created by a bill or a lending record are edited and deleted from that bill or record, not directly, and never go to the Trash.
 
-**SavingsGoal:** id, user, name, target amount, currency, deadline, icon (emoji), completedAt.
+**SavingsGoal:** id, user, name, target amount, currency, deadline, icon, colour, completedAt.
 
 **GoalContribution:** id, goal, amount, date.
 
@@ -620,7 +620,7 @@ Product decisions, `D-01` to `D-27`. Technical decisions continue from `D-28` in
 - **Binds:** UI.md 2.1 and 3.2; Save stays disabled until amount and category are valid.
 
 ### D-10 Single-level, typed categories with an icon
-- **Decided:** 2026-11-10; icons 2026-12-25 (issues #172, #173). **Chose:** one level, each category expense or income, with an icon and a colour from our own set, a default set, and reassignment on delete (FR-5.2 to FR-5.8). The icons replace emoji; FR-5.3 and FR-5.4 change when #173 puts them in the app.
+- **Decided:** 2026-11-10; icons 2026-12-25 (issues #172, #173). **Chose:** one level, each category expense or income, with an icon and a colour from our own set, a default set, and reassignment on delete (FR-5.2 to FR-5.8). The icons replace emoji.
 - **Refused:** emoji, which look different on every device and clash with the rest of the app; uploading my own icons; subcategories; deleted categories' transactions moving to "Other" automatically; blocking deletes.
 - **Why:** one level keeps the picker fast; reassigning keeps reports honest.
 - **Binds:** the category picker filters by type; deleting a used category requires a target (DESIGN 6.5).

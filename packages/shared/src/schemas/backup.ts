@@ -18,9 +18,9 @@ import { transactionSourceKindSchema, transactionTypeSchema } from "./transactio
 
 /**
  * The backup file's format; bump it when the shape changes, so a restore can read old files (FR-10.4).
- * Version 2: categories have an icon and a colour instead of an emoji.
+ * Version 2: categories have an icon and a colour instead of an emoji. Version 3: goals too.
  */
-export const BACKUP_FORMAT_VERSION = 2;
+export const BACKUP_FORMAT_VERSION = 3;
 
 const timestampSchema = z.iso.datetime();
 
@@ -77,7 +77,8 @@ const backupGoalSchema = z.object({
   targetAmount: amountSchema,
   currency: z.literal(CURRENCY),
   deadline: calendarDateSchema.nullable(),
-  icon: z.string(),
+  icon: iconNameSchema,
+  colour: iconColourSchema,
   contributions: z.array(
     z.object({ id: idSchema, amount: amountSchema, date: calendarDateSchema }),
   ),

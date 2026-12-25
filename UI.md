@@ -605,7 +605,6 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 
 - **UI icons:** Lucide, 20px in content and buttons, 24px in navigation, 2px stroke. Icon-only buttons always have an accessible label.
 - **Category and goal icons:** our own two-tone set of 44 icons, drawn on a 24px grid: a large soft shape with solid details, both in the icon's colour (Section 4.1). They're shown with `IconTile` and look the same on every device. The path data lives in `apps/web/src/components/icon-tile/icon-paths.ts`; a new icon follows the same style.
-- **Goal emoji:** the device's native emoji, until goals (issue #174) use the icon set.
 - **Illustrations:** unDraw SVGs, recoloured to `primary`, stored in `apps/web/src/assets/illustrations/` and loaded only on the screens that use them. They're decorative (empty `alt`), always next to text that says the same thing.
 
 Illustrations appear in:
@@ -730,8 +729,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. Future dates are disabled where the spec forbids them (Spec Rule 4).
 - **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
-- **`IconPicker`**: for a category's icon and colour (Section 5.4).
-- **`EmojiPicker`**: for goal icons, until issue #174 (Section 5.4).
+- **`IconPicker`**: for a category's or goal's icon and colour (Section 5.4).
 
 **Containers**
 
@@ -757,21 +755,13 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 A screen or sheet has **at most one** `primary` button.
 
-### 5.4 Icon and emoji pickers
+### 5.4 Icon picker
 
-**`IconPicker`** chooses a category's icon and colour:
+**`IconPicker`** chooses a category's or goal's icon and colour:
 
 - Opens in a `ResponsiveDrawer`: the 9 colours first, then all 44 icons in labelled groups: Food & drink, Transport, Home & bills, Shopping, Health, Fun, Money & work, Goals & more. Tiles are at least 44×44px.
 - Each tap applies straight away, and the icons show in the chosen colour; **Done** closes it. The current icon and colour are shown selected (Section 5.2).
 - The groups live in `apps/web/src/components/icon-picker/icon-groups.ts`. A test checks that they hold every icon exactly once.
-
-**`EmojiPicker`** chooses a goal's icon, until goals use the icon set (issue #174). No emoji picker library is used: they ship the full emoji data set, which is far more than this app needs and works against the performance budget (DESIGN 12). A curated list plus the device's own emoji keyboard covers every case.
-
-- Opens in a `ResponsiveDrawer`.
-- **A curated grid** of about 80 emoji in labelled groups: Food & drink, Transport, Home & bills, Shopping, Health, Fun, Money & work, Travel & goals. Tiles are at least 44×44px.
-- **"Use another emoji"**: a text field that accepts any single emoji typed from the device's emoji keyboard.
-- Validation is the same as the server's: exactly one emoji (Spec Rule 5); anything else shows a field error.
-- The current choice is shown selected (Section 5.2). The list lives in one file, `apps/web/src/components/emoji-picker/emoji-groups.ts`.
 
 ### 5.5 shadcn/ui primitives
 
@@ -796,7 +786,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | `Toast` | Sonner |
 | Charts (Section 4.10) | Chart, shadcn/ui's wrapper around Recharts, so chart colours come from the tokens |
 | Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8) |
-| `IconPicker`, `EmojiPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
+| `IconPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
 
 **Rules:**
 
@@ -945,7 +935,7 @@ shadcn/ui's components (built on Radix) handle most of the focus and keyboard be
 
 - Light humour only in empty states and celebrations. Never in errors, confirmations or anything about money owed.
 - My first name only in the Home and welcome-screen greetings ("Hi Save").
-- **No emoji in text.** Emoji appear only as goal icons (until issue #174).
+- **No emoji in text.** Emoji appear nowhere in the app.
 - Neutral about money (Section 1.4): describe, never judge. "You spent ₹18,450 this month", never "You overspent".
 
 ### 9.2 Rules

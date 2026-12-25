@@ -9,7 +9,7 @@ import {
 } from "@money-manager/shared";
 import { Controller } from "react-hook-form";
 import { DeadlineField } from "@/components/DeadlineField.js";
-import { EmojiField } from "@/components/EmojiField.js";
+import { IconField } from "@/components/IconField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { TextField } from "@/components/TextField.js";
@@ -65,9 +65,9 @@ function GoalForm({ goal, onSaved }: { goal: GoalResponse | null; onSaved: () =>
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <Controller
         control={control}
-        name="icon"
+        name="look"
         render={({ field: { value, onChange } }) => (
-          <EmojiField label="Icon" disabled={isSaving} value={value} onChange={onChange} />
+          <IconField disabled={isSaving} value={value} onChange={onChange} />
         )}
       />
       <Controller

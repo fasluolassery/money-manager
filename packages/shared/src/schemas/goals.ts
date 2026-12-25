@@ -1,17 +1,16 @@
 import { z } from "zod";
+import { GOAL_LOOK } from "../icons.js";
 import { CURRENCY } from "../money.js";
 import {
   amountSchema,
   calendarDateSchema,
-  emojiSchema,
   goalNameSchema,
+  iconColourSchema,
+  iconNameSchema,
   idempotencyKeySchema,
   idSchema,
   versionSchema,
 } from "./common.js";
-
-/** The icon a goal gets when I don't choose one (FR-6.1). */
-export const DEFAULT_GOAL_ICON = "🎯";
 
 /** Where a goal stands today (FR-6.7). */
 export const GOAL_STATUSES = ["active", "overdue", "completed"] as const;
@@ -26,7 +25,8 @@ export const createGoalBodySchema = z
     name: goalNameSchema,
     targetAmount: amountSchema,
     deadline: calendarDateSchema.nullable().optional(),
-    icon: emojiSchema.default(DEFAULT_GOAL_ICON),
+    icon: iconNameSchema.default(GOAL_LOOK.icon),
+    colour: iconColourSchema.default(GOAL_LOOK.colour),
     idempotencyKey: idempotencyKeySchema.optional(),
   })
   .strict();
@@ -38,7 +38,8 @@ export const updateGoalBodySchema = z
     name: goalNameSchema.optional(),
     targetAmount: amountSchema.optional(),
     deadline: calendarDateSchema.nullable().optional(),
-    icon: emojiSchema.optional(),
+    icon: iconNameSchema.optional(),
+    colour: iconColourSchema.optional(),
   })
   .strict();
 
@@ -91,7 +92,8 @@ export const goalResponseSchema = z.object({
   targetAmount: amountSchema,
   currency: z.literal(CURRENCY),
   deadline: calendarDateSchema.nullable(),
-  icon: z.string(),
+  icon: iconNameSchema,
+  colour: iconColourSchema,
   saved: totalPaiseSchema,
   remaining: totalPaiseSchema,
   percent: z.number().int().min(0).max(100),

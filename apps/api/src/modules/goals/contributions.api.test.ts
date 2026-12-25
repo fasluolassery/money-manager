@@ -110,7 +110,7 @@ describe("POST /goals/:id/contributions rules", () => {
   it("[FR-6.2] [FR-9.4] a future date returns 400; a stale version 409", async () => {
     const { cookie } = await ctx.signIn();
     const goal = await newGoal(cookie);
-    await goals().update(cookie, goal.id, { version: 1, icon: "🌴" });
+    await goals().update(cookie, goal.id, { version: 1, icon: "plane" });
 
     const future = await goals().contribute(cookie, goal.id, {
       version: 2,

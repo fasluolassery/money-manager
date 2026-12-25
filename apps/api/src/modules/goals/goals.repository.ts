@@ -22,6 +22,7 @@ function toGoal(document: WithId<GoalDocument>): Goal {
     targetAmount: document.targetAmount as Paise,
     deadline: document.deadline as CalendarDate | null,
     icon: document.icon,
+    colour: document.colour,
     contributions: document.contributions.map((c) => ({
       id: c._id.toHexString() as Id,
       amount: c.amount as Paise,
