@@ -2777,3 +2777,32 @@ UI.md 3.8 and 4.8 describe a wide layout from 1024px up: two columns of cards, a
 
 - Detail pages, the Bills tab, the Trash and Settings, which stay one column.
 - Sorting or resizing the table's columns, and the mouse ⋯ menu on rows (UI.md 2.2).
+
+@@@ issue
+key: report-names
+title: Show full category names in Reports on small phones
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: wide-layout
+flags: ui
+implements: FR-5.11, FR-5.16
+decisions: none
+
+## Context
+
+In Reports, each category's name, amount, share and change share one line (UI.md 3.4). On a 360px phone that leaves a letter or two for the name: "R", "F…".
+
+## Scope
+
+- The change against last month goes under the amount, and the share goes under the name, so the name gets the space.
+- UI.md 3.4 shows the new row.
+
+## Acceptance criteria
+
+- [ ] On a 360px phone, "Entertainment" shows in full next to an amount such as ₹15,000.
+- [ ] Every row still shows the name, amount, share and change, and the change still says "Up", "Down" or "Same as last month" to a screen reader.
+- [ ] Nothing overflows at 360px and 1024px, with long names and large amounts.
+
+## Out of scope
+
+- The other lists, whose names already fit.
