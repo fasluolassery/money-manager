@@ -2917,3 +2917,36 @@ On a simulated mid-range phone on 4G, Home showed its numbers after 5.5 seconds.
 ## Out of scope
 
 - The first load of pages other than Home and sign-in.
+
+@@@ issue
+key: small-fixes
+title: Fix the last small problems from the frontend check
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: first-load
+flags: none
+implements: FR-3.8, FR-12.2, FR-12.7
+decisions: none
+
+## Context
+
+The last round of frontend checks (phones held sideways, goals and lending from start to finish, Firefox) found three small problems. On a phone held sideways, the floating Add button covered amounts. After a goal was deleted, its page asked for it again and got "not found" just before closing; bills and lending records work the same way. Part of the cause was that a page fading out was rebuilt whenever Plan's tabs came or went, a small flicker on opening or leaving any record. In Settings, the Timezone, Log out and Delete account rows didn't look like the others (UI.md 3.7).
+
+## Scope
+
+- On a phone held sideways, keep content beside the Add button.
+- Never ask for a bill, goal or lending record again after deleting it.
+- Keep a Plan page as it was while it fades out.
+- Give every Settings row the same size and text.
+
+## Acceptance criteria
+
+- [ ] On a phone held sideways (740×360), nothing on Home, Transactions, Reports, Lending or Settings sits under the Add button.
+- [ ] Deleting a goal, bill or lending record sends no request for it afterwards, and its list is up to date.
+- [ ] Opening or leaving a Plan record doesn't rebuild the page that is fading out.
+- [ ] Timezone is a Settings row with its value and a chevron, and opens the searchable list.
+- [ ] Log out, Log out of all devices and Delete account use the same row as the other settings.
+
+## Out of scope
+
+- Upright phones, where the Add button hides while scrolling (FR-12.2).

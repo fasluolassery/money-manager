@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button.js";
 import { Input } from "@/components/ui/input.js";
 import { Label } from "@/components/ui/label.js";
 import { saveErrorMessage, useDeleteAccount, useDownloadBackup } from "@/features/users/api.js";
+import { SettingsAction } from "./SettingsRow.js";
 
 /**
  * The dialog's middle: a suggestion to download a backup first, then the phrase to type
@@ -81,14 +82,7 @@ export function DeleteAccountButton() {
 
   return (
     <>
-      <Button
-        type="button"
-        variant="danger-ghost"
-        className="justify-start px-2"
-        onClick={() => setOpen(true)}
-      >
-        Delete account
-      </Button>
+      <SettingsAction label="Delete account" danger onClick={() => setOpen(true)} />
       <ConfirmDialog
         open={open}
         onOpenChange={changeOpen}

@@ -11,12 +11,14 @@ import type {
 import {
   keepPreviousData,
   type QueryClient,
+  type QueryKey,
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
+import { refreshQueries } from "@/lib/refresh-queries.js";
 import { useDebouncedValue } from "@/lib/use-debounced-value.js";
 
 const send = (method: string, body: object) => ({ method, body: JSON.stringify(body) });
@@ -62,18 +64,20 @@ export function usePeopleSuggestions(typed: string): string[] {
  * A record or repayment change moves money, so the records, Home, the transaction list and
  * Reports all refresh (DESIGN 8.11).
  */
-function refreshAfterLendingChange(queryClient: QueryClient) {
-  return Promise.all(
+function refreshAfterLendingChange(queryClient: QueryClient, deleted?: QueryKey) {
+  return refreshQueries(
+    queryClient,
     [
       queryKeys.lending.all(),
       queryKeys.home(),
       queryKeys.transactions.all(),
       queryKeys.reports.all(),
-    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ],
+    deleted,
   );
 }
 
-function useLendingChange<T, R = LendingResponse>(request: (variables: T) => Promise<R>) {
+function useLendingChange<T>(request: (variables: T) => Promise<LendingResponse>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: request,
@@ -122,10 +126,14 @@ export function useDeleteRepayment() {
 
 /** Deletes a record, its repayments and all their transactions for good (FR-8.14). */
 export function useDeleteLending() {
-  return useLendingChange((record: Pick<LendingResponse, "id" | "version">) =>
-    apiRequest<DeletedLendingResponse>(
-      `/lending/${record.id}`,
-      send("DELETE", { version: record.version }),
-    ),
-  );
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (record: Pick<LendingResponse, "id" | "version">) =>
+      apiRequest<DeletedLendingResponse>(
+        `/lending/${record.id}`,
+        send("DELETE", { version: record.version }),
+      ),
+    onSuccess: (_deleted, record) =>
+      refreshAfterLendingChange(queryClient, queryKeys.lending.detail(record.id)),
+  });
 }

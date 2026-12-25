@@ -5,22 +5,31 @@ import type {
   PayBillBody,
   UpdateBillBody,
 } from "@money-manager/shared";
-import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  type QueryKey,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client.js";
 import { queryKeys } from "@/lib/query-keys.js";
+import { refreshQueries } from "@/lib/refresh-queries.js";
 
 /**
  * Paying a bill or undoing a cycle changes the bill, Home, the transaction list and Reports
  * (DESIGN 8.11), so each of those refreshes.
  */
-function refreshAfterBillCycle(queryClient: QueryClient) {
-  return Promise.all(
+function refreshAfterBillCycle(queryClient: QueryClient, deleted?: QueryKey) {
+  return refreshQueries(
+    queryClient,
     [
       queryKeys.home(),
       queryKeys.bills.all(),
       queryKeys.transactions.all(),
       queryKeys.reports.all(),
-    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+    ],
+    deleted,
   );
 }
 
@@ -116,6 +125,7 @@ export function useDeleteBill() {
   return useMutation({
     mutationFn: ({ bill }: BillAction) =>
       apiRequest<{ id: string }>(`/bills/${bill.id}`, send("DELETE", { version: bill.version })),
-    onSuccess: () => refreshAfterBillCycle(queryClient),
+    onSuccess: (_deleted, { bill }) =>
+      refreshAfterBillCycle(queryClient, queryKeys.bills.detail(bill.id)),
   });
 }

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
-import { Button } from "@/components/ui/button.js";
 import { signOutAllSessions } from "@/lib/auth-session.js";
 import { useSignOut } from "../use-sign-out.js";
+import { SettingsAction } from "./SettingsRow.js";
 
 /**
  * Logs out of every device, this one included, after a confirmation (FR-10.9, UI.md 7.1). Every
@@ -13,15 +13,11 @@ export function LogOutEverywhereButton() {
   const { busy, run } = useSignOut(signOutAllSessions);
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        className="justify-start px-2"
+      <SettingsAction
+        label="Log out of all devices"
         busy={busy}
         onClick={() => setConfirming(true)}
-      >
-        Log out of all devices
-      </Button>
+      />
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

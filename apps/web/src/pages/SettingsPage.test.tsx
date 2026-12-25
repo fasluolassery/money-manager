@@ -72,7 +72,7 @@ describe("SettingsPage", () => {
       "/settings/categories",
     );
     expect(screen.getByRole("button", { name: /Theme\s*Light/ })).toBeTruthy();
-    expect(screen.getByText("Asia/Kolkata")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Timezone\s*Asia\/Kolkata/ })).toBeTruthy();
     expect(screen.getByText("Version 0.0.0-test")).toBeTruthy();
   });
 
