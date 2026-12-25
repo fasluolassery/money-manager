@@ -1,0 +1,141 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const SMALL_PHONE = { width: 360, height: 640 };
+const MIN_TARGET = 44;
+const PAGES = [
+  "/",
+  "/transactions",
+  "/transactions/trash",
+  "/reports",
+  "/plan/bills",
+  "/plan/goals",
+  "/plan/lending",
+  "/settings",
+  "/settings/categories",
+];
+
+async function signIn(page: Page) {
+  const response = await page.request.post("/api/test/sign-in");
+  expect(response.status()).toBe(204);
+}
+
+/** Opens each page and waits until its heading shows. */
+async function visit(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+}
+
+test("[FR-3.4] a form taller than a small phone scrolls to every field", async ({ page }) => {
+  await page.setViewportSize(SMALL_PHONE);
+  await signIn(page);
+  await visit(page, "/plan/bills");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  const form = page.getByRole("dialog", { name: "New bill" });
+  await expect(form.getByRole("heading", { name: "New bill" })).toBeInViewport({ ratio: 1 });
+  for (const field of [form.getByRole("button", { name: "Save" }), form.getByLabel("Name")]) {
+    await field.scrollIntoViewIfNeeded();
+    await expect(field).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("[FR-3.4] closing a form returns focus to what opened it", async ({ page }) => {
+  await signIn(page);
+  await visit(page, "/settings");
+  for (const name of [/^Theme/, "Delete account"]) {
+    const opener = page.getByRole("main").getByRole("button", { name });
+    await opener.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+  }
+});
+
+test("[FR-3.4] today is readable when it is the chosen day", async ({ page }) => {
+  await signIn(page);
+  await visit(page, "/plan/bills");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  await page.getByRole("button", { name: "Pick a date" }).click();
+  const colours = await page.getByRole("button", { name: /^Today, .*selected/ }).evaluate((day) => {
+    const primary = getComputedStyle(document.documentElement).getPropertyValue("--primary");
+    const probe = document.createElement("i");
+    probe.style.color = primary;
+    document.body.append(probe);
+    return [getComputedStyle(day).backgroundColor, getComputedStyle(probe).color];
+  });
+  expect(colours[0]).toBe(colours[1]);
+});
+
+test("[FR-3.4] every page has one heading, large tap areas, and room for big text", async ({
+  page,
+}) => {
+  await signIn(page);
+  for (const path of PAGES) {
+    await test.step(path, async () => {
+      await visit(page, path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const small = await page.evaluate((min) => {
+        const visible = [...document.querySelectorAll("a[href], button, input")].filter(
+          (el) => el.getBoundingClientRect().height > 1,
+        );
+        return visible
+          .filter((el) => {
+            const box = el.getBoundingClientRect();
+            const area = getComputedStyle(el, "::after");
+            const extended = area.content !== "none" && area.position === "absolute";
+            const height = extended ? Number.parseFloat(area.height) : box.height;
+            const width = extended ? Number.parseFloat(area.width) : box.width;
+            return Math.max(height, box.height) < min || Math.max(width, box.width) < min;
+          })
+          .map((el) => el.textContent || el.getAttribute("aria-label"));
+      }, MIN_TARGET);
+      expect(small).toEqual([]);
+      await page.addStyleTag({ content: "html { font-size: 200% }" });
+      const sideways = await page.evaluate(() => {
+        const nav = document.querySelector("nav")?.getBoundingClientRect();
+        const main = document.querySelector("main");
+        const tabs = [...document.querySelectorAll("nav a")];
+        const cutOff = tabs.filter((tab) => tab.getBoundingClientRect().right > innerWidth + 1);
+        return {
+          main: (main?.scrollWidth ?? 0) - (main?.clientWidth ?? 0),
+          cutOff: cutOff.length,
+          nav: nav !== undefined,
+        };
+      });
+      expect(sideways).toEqual({ main: 0, cutOff: 0, nav: true });
+    });
+  }
+});
+
+test("[FR-3.4] a missing page or record says so and offers a way back", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/nowhere");
+  await page.getByRole("link", { name: "Go to Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/plan/bills/6730f1a2b3c4d5e6f7a8b999");
+  await expect(page.getByText("This bill doesn't exist.")).toBeVisible({ timeout: 2_000 });
+  await page.getByRole("link", { name: "Back to Bills" }).click();
+  await expect(page).toHaveURL(/\/plan\/bills$/);
+});
+
+test("[FR-3.8] offline, the page title stays visible and opening the app says why", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await visit(page, "/settings");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await context.setOffline(true);
+  const banner = page.getByRole("status").filter({ hasText: "You're offline" });
+  await expect(banner).toBeVisible();
+  const title = page.getByRole("heading", { level: 1 });
+  const [bannerBox, titleBox] = [await banner.boundingBox(), await title.boundingBox()];
+  expect(titleBox?.y).toBeGreaterThanOrEqual((bannerBox?.y ?? 0) + (bannerBox?.height ?? 0));
+  await page.reload();
+  await expect(page.getByText("You're offline. Connect to the internet")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(title).toBeVisible();
+});

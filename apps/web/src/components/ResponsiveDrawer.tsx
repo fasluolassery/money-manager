@@ -16,6 +16,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
+import { useReturnFocus } from "@/lib/use-return-focus.js";
 
 interface ResponsiveDrawerProps {
   open: boolean;
@@ -39,12 +40,16 @@ export function ResponsiveDrawer({
   footer,
 }: ResponsiveDrawerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const returnFocus = useReturnFocus(open);
 
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         {/* Tall forms (the edit sheet with More open) scroll inside the dialog on short screens. */}
-        <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
+        <DialogContent
+          className="max-h-[90dvh] max-w-md overflow-y-auto"
+          onCloseAutoFocus={returnFocus}
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}
@@ -58,12 +63,13 @@ export function ResponsiveDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent>
+      <DrawerContent onCloseAutoFocus={returnFocus}>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
-        <div className="px-4 pb-2">{children}</div>
+        {/* A form taller than the screen scrolls under its title (UI.md 5.3). */}
+        <div className="min-h-0 overflow-y-auto px-4 pt-1 pb-2">{children}</div>
         {footer && <DrawerFooter>{footer}</DrawerFooter>}
       </DrawerContent>
     </Drawer>

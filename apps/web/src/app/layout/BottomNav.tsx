@@ -24,12 +24,13 @@ export function BottomNav() {
             to={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-1 flex-col items-center gap-1 px-2 py-2 text-caption",
+              "flex min-w-0 flex-1 flex-col items-center gap-1 px-1 py-2 text-caption",
               active ? "text-primary" : "text-text-muted",
             )}
           >
-            <Icon className="icon-nav" aria-hidden />
-            <span>{item.label}</span>
+            <Icon className="icon-nav max-h-7 max-w-7" aria-hidden />
+            {/* Five labels must fit side by side, so they stop growing at 14px (UI.md 8). */}
+            <span className="text-[length:min(0.75rem,14px)]">{item.label}</span>
           </Link>
         );
       })}

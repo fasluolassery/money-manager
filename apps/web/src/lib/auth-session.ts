@@ -12,7 +12,9 @@ export type AuthSession = {
  */
 export async function fetchAuthSession(): Promise<AuthSession | null> {
   const response = await fetch("/api/auth/get-session", { credentials: "include" });
-  if (!response.ok) return null;
+  if (response.status === 401) return null;
+  // Anything else says nothing about being signed in, so the guard offers Retry instead.
+  if (!response.ok) throw new Error("session check failed");
   const data: unknown = await response.json();
   if (data === null || typeof data !== "object" || !("user" in data)) return null;
   return data as AuthSession;

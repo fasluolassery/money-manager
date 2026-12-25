@@ -26,10 +26,17 @@ const api = spawn(process.execPath, [mainPath], {
     GOOGLE_CLIENT_ID: "e2e-not-used",
     GOOGLE_CLIENT_SECRET: "e2e-not-used",
     E2E_AUTH: "true",
+    // Every page load checks the session, and all tests share one IP address (DESIGN 7.4).
+    RATE_LIMIT_AUTH: "1000",
+    RATE_LIMIT_API: "5000",
   },
 });
 
+// The API also exits when it is stopped here, which mustn't cut the database clean-up short.
+let stopping = false;
 async function stop(code) {
+  if (stopping) return;
+  stopping = true;
   api.kill("SIGTERM");
   await replSet.stop();
   process.exit(code);

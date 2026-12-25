@@ -19,7 +19,10 @@ export function RecentCard({ transactions, today }: RecentCardProps) {
         <h2 id="recent" className="text-heading text-text">
           Recent
         </h2>
-        <Link to="/transactions" className="text-label text-primary">
+        <Link
+          to="/transactions"
+          className="relative text-label text-primary after:absolute after:-inset-3"
+        >
           See all
         </Link>
       </div>

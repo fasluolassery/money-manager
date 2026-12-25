@@ -22,7 +22,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 bg-surface-muted px-4 py-2 text-label text-text-muted shadow-card"
+      className="flex shrink-0 items-center justify-center gap-2 bg-surface-muted px-4 py-2 text-label text-text-muted shadow-card"
     >
       <WifiOff className="icon-content" aria-hidden />
       You're offline. Changes won't save until you're back.

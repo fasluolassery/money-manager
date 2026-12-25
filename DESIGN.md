@@ -900,7 +900,7 @@ apps/web/src/
 | `/dev/ui`               | tokens and components showcase; **development builds only** |
 | any other path          | 404 page                              |
 
-**Route guards:** not signed in → `/sign-in`. Signed in but `onboardedAt` is null → `/welcome`. Everyone else reaches the app.
+**Route guards:** not signed in → `/sign-in`, but only when the server says so (`401` or no session); if it can't be reached, the guard shows an error with Retry instead. Signed in but `onboardedAt` is null → `/welcome`. Everyone else reaches the app.
 
 **URL state:** filters, search and the selected month live in the URL's search params (e.g. `/reports?month=2026-11`), so they survive a refresh and the back button works.
 
@@ -916,7 +916,7 @@ apps/web/src/
   - on `409 STALE_RECORD`, lets the shared handler show "This was changed on another device" (Section 4.7)
 - Every feature's `api.ts` wraps the client in TanStack Query hooks. Components never call the client directly.
 - **Caching:** after a change succeeds, the related queries are invalidated and refetched, exactly as the table in Section 8.11 lists.
-- **Retries:** reads retry automatically up to 2 times. Writes never retry automatically. **Every create form** (transaction, category, bill, goal, lending record, repayment, contribution) generates an `idempotencyKey` when it opens; on failure it shows **Retry** and reuses that key (Section 6.4). `STALE_RECORD`, `VALIDATION_ERROR` and `RULE_VIOLATION` are never retried, because retrying can't fix them.
+- **Retries:** reads retry automatically up to 2 times, except after `NOT_FOUND` or `VALIDATION_ERROR`, whose answer won't change. Writes never retry automatically. **Every create form** (transaction, category, bill, goal, lending record, repayment, contribution) generates an `idempotencyKey` when it opens; on failure it shows **Retry** and reuses that key (Section 6.4). `STALE_RECORD`, `VALIDATION_ERROR` and `RULE_VIOLATION` are never retried, because retrying can't fix them.
 - **No optimistic updates** in the first version: the screen shows what the server saved, never a guess.
 
 ### 8.5 Forms and money input

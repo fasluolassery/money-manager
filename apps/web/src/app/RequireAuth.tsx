@@ -36,15 +36,26 @@ function OnboardingGate() {
 
 /**
  * Route guards (DESIGN 8.3): signed-out users go to `/sign-in` with `from` set to the page
- * they wanted; signed-in users who haven't finished the welcome screen go to `/welcome`.
+ * they wanted, but only when the server says so, not when it can't be reached; signed-in users who haven't finished the welcome screen go to `/welcome`.
  */
 export function RequireAuth() {
   const location = useLocation();
-  const { data: session, isPending, isError } = useAuthSession();
+  const { data: session, isPending, isError, refetch } = useAuthSession();
 
   if (isPending) return <Busy />;
 
-  if (isError || session === null || session === undefined) {
+  if (isError) {
+    return (
+      <ErrorState
+        message={
+          navigator.onLine ? undefined : "You're offline. Connect to the internet and try again."
+        }
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (session === null || session === undefined) {
     const from = `${location.pathname}${location.search}`;
     return <Navigate to={`/sign-in?from=${encodeURIComponent(from)}`} replace />;
   }

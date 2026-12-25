@@ -3,6 +3,7 @@ import { CONFLICT_MESSAGES, RULE_MESSAGES } from "@money-manager/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SettingsCategoriesPage from "./SettingsCategoriesPage.js";
 
@@ -62,7 +63,9 @@ function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <SettingsCategoriesPage />
+      <MemoryRouter>
+        <SettingsCategoriesPage />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }

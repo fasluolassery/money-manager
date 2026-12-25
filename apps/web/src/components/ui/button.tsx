@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils.js";
 
 const buttonVariants = cva(
   [
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label",
+    "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-label",
     "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
     "disabled:pointer-events-none disabled:opacity-50",
     "active:scale-[0.97] motion-reduce:active:scale-100",
@@ -15,10 +15,11 @@ const buttonVariants = cva(
     variants: {
       // size is listed first so variant classes (including fab) can win via tailwind-merge
       size: {
-        default: "h-10 px-5 py-2",
-        sm: "h-8 rounded-md px-3",
+        default: "h-11 px-5 py-2",
+        // Looks small; the tap area is still 44px (UI.md 4.3).
+        sm: "h-8 rounded-md px-3 after:absolute after:-inset-y-1.5 after:inset-x-0",
         lg: "h-12 rounded-md px-8",
-        icon: "h-10 w-10",
+        icon: "h-11 w-11",
       },
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",

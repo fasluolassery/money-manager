@@ -36,16 +36,17 @@ export function BillCard({ bill, look, today }: BillCardProps) {
     <Link
       to={`/plan/bills/${bill.id}`}
       className={cn(
-        "flex min-h-14 items-center gap-3 py-2 text-text",
+        "flex min-h-14 flex-wrap items-center gap-x-3 py-2 text-text",
         bill.status === "paused" && "opacity-60",
       )}
     >
       <IconTile icon={look.icon} colour={look.colour} />
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <span className="truncate text-body">{bill.name}</span>
+      {/* At large text sizes the amount moves below, instead of over the badge. */}
+      <span className="flex min-w-0 grow basis-24 flex-col items-start gap-1">
+        <span className="max-w-full truncate text-body">{bill.name}</span>
         <BillStatusBadge bill={bill} today={today} />
       </span>
-      <Amount paise={bill.amount} variant="expense" />
+      <Amount paise={bill.amount} variant="expense" className="ml-auto" />
     </Link>
   );
 }

@@ -7,14 +7,14 @@ import {
   todayIn,
 } from "@money-manager/shared";
 import { LENDING_LOOK } from "@money-manager/shared/icons";
-import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
-import { ErrorState } from "@/components/ErrorState.js";
+import { DetailHeader } from "@/components/DetailHeader.js";
 import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
+import { RecordError } from "@/components/RecordError.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDeleteLending, useLendingRecord } from "@/features/lending/api.js";
@@ -24,7 +24,7 @@ import { RepaymentList } from "@/features/lending/components/RepaymentList.js";
 import { RepaymentSheet } from "@/features/lending/components/RepaymentSheet.js";
 import { recordLine, repaidProgress } from "@/features/lending/lending-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
-import { ApiError } from "@/lib/api-client.js";
+import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -126,24 +126,22 @@ export default function PlanLendingDetailPage() {
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
 
   if (error) {
-    const requestId = error instanceof ApiError ? error.requestId : undefined;
-    return <ErrorState requestId={requestId} onRetry={() => void refetch()} />;
+    return (
+      <RecordError
+        error={error}
+        onRetry={() => void refetch()}
+        record="lending record"
+        back={{ to: "/plan/lending", label: "Back to Lending" }}
+      />
+    );
   }
   if (record === undefined) {
     return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <Link to="/plan/lending" className="flex items-center gap-1 text-label text-primary">
-          <ChevronLeft className="h-4 w-4" aria-hidden />
-          Back
-        </Link>
-        <Button variant="ghost" onClick={() => setEditing(true)}>
-          Edit
-        </Button>
-      </div>
+    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
+      <DetailHeader backTo="/plan/lending" onEdit={() => setEditing(true)} />
       <RecordSummary record={record} today={today} onRepay={() => setRepayment(null)} />
       <RepaymentList record={record} onEdit={setRepayment} />
       <Button variant="danger-ghost" onClick={() => setDeleting(true)}>

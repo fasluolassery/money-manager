@@ -527,7 +527,7 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 | `primary-foreground` | `#FFFFFF` | `#1C1A22` | text on `primary`                              |
 | `primary-soft`     | `#EDE9FE` | `#2E2547` | selected tile, "upcoming" badge, progress track  |
 | `income`           | `#15803D` | `#4ADE80` | **income amounts only**, with a `+` sign         |
-| `alert`            | `#DC2626` | `#F87171` | **overdue items**, delete actions, form error messages |
+| `alert`            | `#C81E1E` | `#F87171` | **overdue items**, delete actions, form error messages |
 | `alert-soft`       | `#FEF2F2` | `#3A1F22` | background of overdue badges                     |
 
 **Rules (Section 1.4):**
@@ -640,7 +640,7 @@ Tailwind's default breakpoints, with exactly three layouts:
 | 768–1023px (`md`)    | Medium   | sidebar, Add button in the top bar  | one column of cards, centred; transaction list as rows         |
 | 1024px and up (`lg`) | Wide     | sidebar, Add button in the top bar  | two columns of cards; transactions as a table (UI 3.8)         |
 
-- **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column.
+- **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages and Settings are at most 672px wide, so labels and values stay close.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
 - Sheets become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
 - Layout depends only on width, never on the device type.
@@ -730,21 +730,22 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Inputs**
 
 - **`TextField`** and **`TextArea`**: label above, error message below in `alert`, a character counter near the limit, using the limits in Spec Rule 9.
-- **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. Future dates are disabled where the spec forbids them (Spec Rule 4).
+- **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. A date that may lie ahead, such as a bill's next due date, has no Yesterday chip. Future dates are disabled where the spec forbids them (Spec Rule 4).
 - **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
 - **`IconPicker`**: for a category's or goal's icon and colour (Section 5.4).
 
 **Containers**
 
-- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6).
+- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it.
 - **`Card`**: `surface`, `radius-lg`, card padding (Section 4.3). A tappable card shows the pressed state.
 - **`ConfirmDialog`**: a title saying what will happen, a sentence on the consequence, a destructive button labelled with the action ("Delete bill", never just "OK"), and **Cancel**, which has focus by default.
 
 **Feedback**
 
 - **`Toast`**: sonner. Above the tab bar on phones, bottom right on laptops. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
-- **`EmptyState`**, **`ErrorState`**, **`OfflineBanner`**, **`Skeleton`**.
+- **`EmptyState`**, **`ErrorState`**, **`OfflineBanner`** (above the page, never over it), **`Skeleton`**.
+- **`BackLink`**, **`DetailHeader`** and **`RecordError`**: the way back, the Back and Edit row of a record's screen, and "This bill doesn't exist." with a way back.
 
 **Buttons**
 
@@ -923,8 +924,8 @@ No formal WCAG target or audit in the first version. Instead, every screen meets
 | Colour alone     | never the only signal: income also has `+`, overdue also has the word "overdue" |
 | Labels           | every input has a visible label; every icon-only button has an accessible name |
 | Keyboard         | everything works with the keyboard; focus is visible (Section 5.2); sheets and dialogs trap focus and return it on close |
-| Touch targets    | at least 44×44px (Section 4.3)                                               |
-| Text size        | `rem` sizes; layouts still work at 200% text size                            |
+| Touch targets    | at least 44×44px (Section 4.3); small-looking controls get a larger invisible tap area; calendar days are 44px wide |
+| Text size        | `rem` sizes; layouts still work at 200% text size; only the bottom tab labels stop growing, at 14px, so all five fit |
 | Gestures         | every gesture has a non-gesture alternative (Section 2.2)                    |
 | Motion           | the reduced-motion rules in Section 6.5                                      |
 | Charts           | every chart has the same numbers available as text (the category list next to it) |

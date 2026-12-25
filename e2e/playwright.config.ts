@@ -33,6 +33,8 @@ export default defineConfig({
     url: `${baseURL}/api/health`,
     reuseExistingServer: process.env.CI === undefined,
     timeout: 120_000,
+    // Killed outright, the server would leave its 300 MB test database behind in /tmp.
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
     stdout: "pipe",
     stderr: "pipe",
   },

@@ -39,8 +39,11 @@ export function DateField({
 
   const isToday =
     value !== undefined && format(value, "yyyy-MM-dd") === format(today, "yyyy-MM-dd");
+  // A date that may lie ahead, such as a due date, has no Yesterday chip.
   const isYesterday =
-    value !== undefined && format(value, "yyyy-MM-dd") === format(yesterday, "yyyy-MM-dd");
+    disableFuture &&
+    value !== undefined &&
+    format(value, "yyyy-MM-dd") === format(yesterday, "yyyy-MM-dd");
 
   return (
     <fieldset className="flex flex-col gap-1.5 border-0 p-0 m-0 min-w-0">
@@ -58,16 +61,18 @@ export function DateField({
         >
           Today
         </Button>
-        <Button
-          type="button"
-          variant={isYesterday ? "secondary" : "ghost"}
-          size="sm"
-          disabled={disabled}
-          onClick={() => onChange(yesterday)}
-          aria-pressed={isYesterday}
-        >
-          Yesterday
-        </Button>
+        {disableFuture && (
+          <Button
+            type="button"
+            variant={isYesterday ? "secondary" : "ghost"}
+            size="sm"
+            disabled={disabled}
+            onClick={() => onChange(yesterday)}
+            aria-pressed={isYesterday}
+          >
+            Yesterday
+          </Button>
+        )}
         <Popover>
           <PopoverTrigger asChild>
             <Button
