@@ -29,6 +29,12 @@ test("[FR-7.12] [FR-3.4] pays a bill and sees the expense in the transactions", 
     await expect(pay.getByLabel("Amount")).toHaveValue("999");
     await pay.getByRole("button", { name: "Pay bill" }).click();
     await expect(page.getByRole("region", { name: "History" })).toContainText("Paid");
+    // The check mark draws itself from nothing (UI.md 6.4); a dash of 1 is the whole line.
+    const check = page
+      .getByRole("listitem")
+      .filter({ hasText: `${name} paid` })
+      .locator("svg path");
+    await expect(check.first()).toHaveAttribute("stroke-dasharray", /^1(px)? /);
   });
 
   await test.step("see the expense (FR-7.13)", async () => {

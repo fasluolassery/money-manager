@@ -3048,3 +3048,35 @@ The Transactions icon in the navigation is Lucide's `receipt`, which has a dolla
 ## Out of scope
 
 - The category icons, which are our own drawings.
+
+@@@ issue
+key: chrome-check
+title: Fix what the check in a real Chrome found
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: transactions-icon
+flags: none
+implements: FR-3.4, FR-4.1, FR-9.8
+decisions: none
+
+## Context
+
+The app was used by hand in Chrome, signed in with Google. Four things looked wrong. The check mark for a bill paid on time never drew itself, because toasts sit outside the animation setup (UI.md 6.4). On a short window, a tall form's scrollbar covered its rounded corners. Settings showed "Asia/Calcutta", the old name Chrome reports for Asia/Kolkata. A transaction without a payee repeated its category: "Food", then "Today · Food".
+
+## Scope
+
+- Draw the check mark in the "paid" toast.
+- Scroll a tall form under its title on laptops, as on phones (UI.md 5.3).
+- Save and show Asia/Kolkata wherever the old name comes from.
+- Leave the category out of a transaction's second line when it is already the title.
+
+## Acceptance criteria
+
+- [ ] Paying a bill on time draws the whole check mark in the toast.
+- [ ] On a short laptop window, a form's title and Close button stay in place while its fields scroll, and its four corners stay round.
+- [ ] Settings shows Asia/Kolkata, also for a profile saved with the old name.
+- [ ] A transaction without a payee names its category once.
+
+## Out of scope
+
+- Other timezones' old names.

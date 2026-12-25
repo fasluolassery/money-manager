@@ -92,6 +92,7 @@ describe("dates", () => {
 
   it("[FR-9.8] use an IANA timezone the server knows", () => {
     expect(timezoneSchema.parse("Asia/Kolkata")).toBe("Asia/Kolkata");
+    expect(timezoneSchema.parse("Asia/Calcutta")).toBe("Asia/Kolkata");
     expect(messagesOf(timezoneSchema, "Not/AZone")).toEqual([M.timezone]);
   });
 });

@@ -61,6 +61,14 @@ export function isTimezone(value: unknown): value is string {
   }
 }
 
+/** Chrome still reports India's timezone by its old name. */
+const OLD_TIMEZONE_NAME = "Asia/Calcutta";
+
+/** The timezone under its current name: "Asia/Kolkata" for "Asia/Calcutta" (FR-9.8). */
+export function currentTimezoneName(timezone: string): string {
+  return timezone === OLD_TIMEZONE_NAME ? "Asia/Kolkata" : timezone;
+}
+
 /** Today's calendar date in a timezone, at the instant `now` (Spec Rule 9). */
 export function todayIn(timezone: string, now: Date): CalendarDate {
   const parts = new Intl.DateTimeFormat("en-CA", {

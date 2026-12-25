@@ -45,16 +45,16 @@ export function ResponsiveDrawer({
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        {/* Tall forms (the edit sheet with More open) scroll inside the dialog on short screens. */}
         <DialogContent
-          className="max-h-[90dvh] max-w-md overflow-y-auto"
+          className="flex max-h-[90dvh] max-w-md flex-col gap-3"
           onCloseAutoFocus={returnFocus}
         >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
-          {children}
+          {/* A form taller than the window scrolls under its title, clear of the round corners. */}
+          <div className="-mx-6 min-h-0 overflow-y-auto px-6 py-1">{children}</div>
           {footer && <DialogFooter>{footer}</DialogFooter>}
         </DialogContent>
       </Dialog>
