@@ -1,3 +1,4 @@
+import { RULE_MESSAGES } from "@money-manager/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
 import { billRequests } from "../../test-support/bill-requests.js";
@@ -131,6 +132,20 @@ describe("PATCH /bills/:id", () => {
       amount: 200_000,
       version: 2,
     });
+  });
+
+  it("[FR-7.6] refuses a due date already paid or skipped, and still takes a later one", async () => {
+    const { cookie } = await ctx.signIn();
+    const { id } = (await api().create(cookie, electricity)).body.data;
+    await api().act(cookie, id, "pay", { version: 1, amount: 180_000 });
+
+    const same = await api().update(cookie, id, { version: 2, nextDueDate: "2026-11-26" });
+    const later = await api().update(cookie, id, { version: 2, nextDueDate: "2026-11-27" });
+
+    expect(same.status).toBe(422);
+    expect(same.body.error.message).toBe(RULE_MESSAGES.billDueDateClosed);
+    expect(later.status).toBe(200);
+    expect((await api().act(cookie, id, "skip", { version: 3 })).status).toBe(200);
   });
 
   it("[FR-7.1] a stale version returns 409 and changes nothing", async () => {

@@ -624,7 +624,7 @@ Small lists (categories, bills, goals, lending records) are returned whole, with
 **Every create request** accepts an optional `idempotencyKey`, a UUID the form generates once when it opens: transactions, categories, bills, goals, lending records, and the embedded repayments and contributions. If a request with the same `idempotencyKey` was already saved, the server returns the existing item (with `200` instead of `201`) instead of creating another; the second request's body isn't compared, because a retry always resends the same form. This makes **Retry** after a failed save safe (Spec Rule 4).
 
 - Top-level documents are protected by the unique `{ userId, idempotencyKey }` indexes (Section 5.4).
-- Embedded items (repayments, contributions) are checked by the service: if the parent already has an item with that `idempotencyKey`, it's returned before the version check, so a retry never shows a false "changed on another device".
+- Embedded items (repayments, contributions) are checked by the service: if the parent already has an item with that `idempotencyKey`, it's returned before the version check, so a retry never shows a false "changed on another device". Two retries sent at the same moment also get the one that was saved first.
 - Bill payments are also protected by the unique `billCycles` index (Section 5.4).
 
 ### 6.5 Endpoints
@@ -1037,6 +1037,7 @@ The server uses **Express 5**, which passes errors from async route handlers to 
 | `ZodError`                           | `400 VALIDATION_ERROR` with the schema's field messages |
 | Body parser: invalid JSON            | `400 VALIDATION_ERROR`, catalogue message |
 | Body parser: body too large          | `413 PAYLOAD_TOO_LARGE`, catalogue message |
+| Any other request Express refuses with a `4xx`, such as a broken address | `400 VALIDATION_ERROR`, catalogue message |
 | Anything else                        | `500 INTERNAL_ERROR`, the catalogue's message for it |
 
 For a `500`, the full error and stack trace are logged, but the client only sees the catalogue message and the request id. A MongoDB error reaching the middleware is treated as "anything else": it means a repository failed to translate it (Section 9.6), and it's logged as a bug.
@@ -1047,7 +1048,7 @@ If the process hits an unhandled promise rejection or exception, it logs the err
 
 - **pino** with `pino-http`, writing JSON lines to standard output, where the hosting platform collects them.
 - Every request gets a **request id**, included in every log line for that request and returned in an `X-Request-Id` response header.
-- Each request logs: method, path, status, duration and user id.
+- Each request logs: method, path, status, duration and user id. The path is logged **without its query**, which can hold a search, a name or Google's one-time sign-in code. An error logs only its type, message and stack, without the values a database error quotes.
 - **Levels:** `error` for every `5xx` (with the stack trace), `warn` for `401`, `403` and `429`, `info` for everything else. `debug` only locally.
 - **Never logged:** cookies, auth headers, request and response bodies, email addresses and names. Bodies contain financial data, and logs are less protected than the database. The user id is enough to investigate.
 - Only the logger writes output; `console` is banned in app code (Section 10.4).
@@ -1552,7 +1553,7 @@ Each principle is turned into a rule that can be checked, and says how it's chec
 | **Validate at every boundary** (Section 9.1); inside the boundary, trust the types. | Zod, TypeScript |
 | **Fail fast:** bad configuration stops the server at startup (Section 11.4); impossible states throw immediately (`assertNever`, domain invariants), never continue silently. | tests, `assertNever` |
 | **Normalize input once**, at the boundary: trim text and apply Unicode **NFC** normalization before any check or comparison (SPEC FR-9.5), so "Café" typed two ways is one name. | shared schemas, tests |
-| **Timeouts everywhere:** the web `api-client` gives up after **15 seconds** (`NETWORK_ERROR`, UI.md 9.3); the database driver uses a 5-second server-selection and 10-second connect timeout, and aggregations a 10-second `maxTimeMS`. | tests, `db/client.ts` |
+| **Timeouts everywhere:** the web `api-client` gives up after **15 seconds** (`NETWORK_ERROR`, UI.md 9.3), and so do the session check and signing out; the database driver uses a 5-second server-selection and 10-second connect timeout, and aggregations a 10-second `maxTimeMS`. | tests, `db/client.ts` |
 | **No mutation of inputs:** functions return new values; shared types are `readonly`. | review, TypeScript |
 | **Abuse limits:** rate limits, with tighter ones on expensive or dangerous endpoints (Section 7.4). | API tests |
 | **Every money write is atomic, idempotent and version-checked** (Sections 4.6, 4.7, 6.4). | API tests |

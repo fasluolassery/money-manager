@@ -49,6 +49,12 @@ function isBodyTooLarge(error: BodyParserError): boolean {
   return error.type === "entity.too.large" || error.status === 413 || error.statusCode === 413;
 }
 
+/** Another request the framework itself refused, such as a broken address (`/bills/%E0`) or charset. */
+function isRefusedRequest(error: BodyParserError): boolean {
+  const status = error.status ?? error.statusCode;
+  return status !== undefined && status >= 400 && status < 500;
+}
+
 function logUnhandled(req: Request, error: unknown): void {
   req.log?.error({ err: error }, "Unhandled error");
 }
@@ -77,13 +83,13 @@ export function errorHandler(
 
   if (error instanceof Error) {
     const bodyError = error as BodyParserError;
-    if (isInvalidJson(bodyError)) {
-      const mapped = new ValidationError();
+    if (isBodyTooLarge(bodyError)) {
+      const mapped = new PayloadTooLargeError();
       sendError(res, mapped.status, mapped.code, mapped.message, requestId);
       return;
     }
-    if (isBodyTooLarge(bodyError)) {
-      const mapped = new PayloadTooLargeError();
+    if (isInvalidJson(bodyError) || isRefusedRequest(bodyError)) {
+      const mapped = new ValidationError();
       sendError(res, mapped.status, mapped.code, mapped.message, requestId);
       return;
     }

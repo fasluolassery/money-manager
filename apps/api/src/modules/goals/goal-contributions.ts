@@ -4,6 +4,7 @@ import type {
   Id,
   UpdateContributionBody,
 } from "@money-manager/shared";
+import { StaleRecordError } from "../../errors.js";
 import { assertDateNotInFuture } from "../transactions/transactions.domain.js";
 import {
   contributionChanges,
@@ -17,9 +18,8 @@ import { assertAcceptsContributions } from "./goals.domain.js";
 type Target = { userId: string; id: Id; version: number };
 
 /**
- * Adds a contribution (FR-6.2): dated today or earlier (FR-9.3), never to a completed goal
- * (FR-6.8); the one that reaches the target completes it. It makes no transaction (FR-6.3). A
- * retry with the same `idempotencyKey` returns the goal before the version check (DESIGN 6.4).
+ * Adds a contribution once (FR-6.2). A retry returns the goal as it is, before the version check;
+ * so does one sent at the same time, which loses to the first on the version (DESIGN 6.4).
  */
 async function addContribution(
   deps: GoalsServiceDeps,
@@ -27,10 +27,33 @@ async function addContribution(
   body: CreateContributionBody,
 ) {
   const today = await todayFor(deps, target.userId);
-  const goal = await loadGoal(deps, target.userId, target.id);
-  if (contributionWithKey(goal, body.idempotencyKey) !== undefined) {
-    return { goal: toGoalResponse(goal, today), created: false };
+  const alreadyAdded = async () => {
+    const goal = await loadGoal(deps, target.userId, target.id);
+    const found = contributionWithKey(goal, body.idempotencyKey) !== undefined;
+    return found ? { goal: toGoalResponse(goal, today), created: false } : null;
+  };
+  const saved = await alreadyAdded();
+  if (saved !== null) return saved;
+  try {
+    return { goal: await saveContribution(deps, target, body), created: true };
+  } catch (error) {
+    const first = error instanceof StaleRecordError ? await alreadyAdded() : null;
+    if (first === null) throw error;
+    return first;
   }
+}
+
+/**
+ * Saves a contribution: dated today or earlier (FR-9.3), never to a completed goal
+ * (FR-6.8); the one that reaches the target completes it. It makes no transaction (FR-6.3).
+ */
+async function saveContribution(
+  deps: GoalsServiceDeps,
+  target: Target,
+  body: CreateContributionBody,
+) {
+  const today = await todayFor(deps, target.userId);
+  const goal = await loadGoal(deps, target.userId, target.id);
   assertDateNotInFuture(body.date, today);
   assertAcceptsContributions(goal);
   const now = deps.clock.now();
@@ -42,7 +65,7 @@ async function addContribution(
   };
   const changes = contributionChanges(goal, [...goal.contributions, contribution], now);
   const updated = await deps.goalsRepository.updateGoal(goal, target.version, changes);
-  return { goal: toGoalResponse(updated, today), created: true };
+  return toGoalResponse(updated, today);
 }
 
 /** Fixes a contribution (FR-6.5); dropping below the target makes the goal active (FR-6.10). */

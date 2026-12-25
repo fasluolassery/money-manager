@@ -6,6 +6,7 @@ import type {
   UpdateRepaymentBody,
 } from "@money-manager/shared";
 import { type DbSession, withTransaction } from "../../db/transaction.js";
+import { StaleRecordError } from "../../errors.js";
 import { assertDateNotInFuture } from "../transactions/transactions.domain.js";
 import {
   type LendingServiceDeps,
@@ -45,21 +46,43 @@ async function inTransaction(
   return toLendingResponse(updated, today);
 }
 
+/** The record, when a repayment with this retry key is already on it (DESIGN 6.4). */
+async function alreadyRepaid(deps: LendingServiceDeps, target: Target, key: string | undefined) {
+  const record = await loadRecord(deps, target.userId, target.id);
+  if (repaymentWithKey(record, key) === undefined) return null;
+  const today = await todayFor(deps, target.userId);
+  return { record: toLendingResponse(record, today), created: false };
+}
+
 /**
- * Adds a repayment and its transaction (FR-8.3, FR-8.8): no more than what remains (FR-8.4), dated
- * today or earlier (FR-9.3). Repaying the rest settles the record (FR-8.6). A retry with the same
- * `idempotencyKey` returns the record as it is, before the version check (DESIGN 6.4).
+ * Adds a repayment once (FR-8.3). A retry returns the record as it is, before the version check;
+ * so does one sent at the same time, which loses to the first on the version (DESIGN 6.4).
  */
 async function addRepayment(deps: LendingServiceDeps, target: Target, body: CreateRepaymentBody) {
+  const saved = await alreadyRepaid(deps, target, body.idempotencyKey);
+  if (saved !== null) return saved;
+  try {
+    return { record: await saveRepayment(deps, target, body), created: true };
+  } catch (error) {
+    const first =
+      error instanceof StaleRecordError
+        ? await alreadyRepaid(deps, target, body.idempotencyKey)
+        : null;
+    if (first === null) throw error;
+    return first;
+  }
+}
+
+/**
+ * Saves a repayment and its transaction (FR-8.3, FR-8.8): no more than what remains (FR-8.4), dated
+ * today or earlier (FR-9.3). Repaying the rest settles the record (FR-8.6).
+ */
+async function saveRepayment(deps: LendingServiceDeps, target: Target, body: CreateRepaymentBody) {
   const { lendingRepository, transactionsRepository, clock } = deps;
   const today = await todayFor(deps, target.userId);
-  const saved = await loadRecord(deps, target.userId, target.id);
-  if (repaymentWithKey(saved, body.idempotencyKey) !== undefined) {
-    return { record: toLendingResponse(saved, today), created: false };
-  }
   assertDateNotInFuture(body.date, today);
   const categoryId = await lendingCategory(deps, target.userId);
-  const record = await inTransaction(deps, target, async (current, session) => {
+  return inTransaction(deps, target, async (current, session) => {
     checkRepayment(current, body.amount);
     const now = clock.now();
     const ids = { id: lendingRepository.newId(), transactionId: lendingRepository.newId() };
@@ -78,7 +101,6 @@ async function addRepayment(deps: LendingServiceDeps, target: Target, body: Crea
     );
     return updated;
   });
-  return { record, created: true };
 }
 
 /** Edits a repayment and its transaction; its own old amount doesn't count against it (FR-8.4, FR-8.10). */

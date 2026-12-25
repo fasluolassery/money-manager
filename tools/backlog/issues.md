@@ -2950,3 +2950,73 @@ The last round of frontend checks (phones held sideways, goals and lending from 
 ## Out of scope
 
 - Upright phones, where the Add button hides while scrolling (FR-12.2).
+
+@@@ issue
+key: review-fixes
+title: Fix what the milestone 1 code review found
+milestone: m3
+labels: type: bug | area: api | size: M
+deps: small-fixes
+flags: none
+implements: FR-2.2, FR-3.8, FR-5.7, FR-6.2, FR-7.6, FR-8.1, FR-8.3, FR-9.21, FR-10.1, FR-10.11
+decisions: none
+
+## Context
+
+The audit checklist (DESIGN 13) was run on the code built so far. Most of it held. These problems were confirmed with tests: the same lending record sent twice at once took two minutes and answered 500 (one record was saved); a bill moved back to a due date already paid could never be paid or skipped again; a category only a bill uses could become an income category, so paying the bill saved an expense in it; the logs held searches and Google's one-time sign-in code; a broken address answered 500; and the session check had no time limit.
+
+## Scope
+
+- Answer creates sent twice at once with the one saved first: lending records, repayments and contributions.
+- Refuse a due date that isn't after the last one paid or skipped (FR-7.6).
+- Fix a category's type once a bill uses it, too (FR-5.7).
+- Log the path without its query, and errors without the values a database quotes (DESIGN 9.4).
+- Answer 400 to requests Express refuses.
+- Give the session check and signing out the 15-second limit (DESIGN 15.6).
+- Review the Risks section in SPEC.md.
+- Test the requirements that had no test: two devices see the same data (FR-2.2, FR-10.1), and spending before the opening balance date counts in the month but not in the balance (FR-9.21).
+
+## Acceptance criteria
+
+- [ ] The same lending record, repayment or contribution sent twice at once is saved once, and both requests get it.
+- [ ] Editing or resuming a bill with a due date already paid or skipped is refused with a clear message, and a later date works.
+- [ ] A category used only by a bill can't change its type.
+- [ ] No search, sign-in code or database value reaches the logs, and an unexpected error still logs its message and stack.
+- [ ] A broken address answers 400 with the catalogue message.
+- [ ] A session check or sign-out the server never answers ends after 15 seconds.
+- [ ] FR-2.2, FR-9.21 and FR-10.1 each have a test.
+- [ ] The Risks section in SPEC.md is reviewed and updated.
+
+## Out of scope
+
+- Library updates, which get their own issue.
+
+@@@ issue
+key: dev-libraries
+title: Remove unused libraries and patch the development ones
+milestone: m3
+labels: type: chore | area: ci | size: S
+deps: review-fixes
+flags: none
+implements: none
+decisions: none
+
+## Context
+
+The audit checklist (DESIGN 13) asks for a clean `pnpm audit` and no unused library. Everything the app ships with is clean, but the tools used only for building and testing have 17 known vulnerabilities, two of them critical. Two libraries aren't needed: one is never used, and `size-limit` needs only its file check, not the whole preset, which brings a browser with it.
+
+## Scope
+
+- Remove `@radix-ui/react-visually-hidden`.
+- Replace `@size-limit/preset-app` with `@size-limit/file`.
+- Update the build and test tools until `pnpm audit` is clean, or say why one can't be.
+
+## Acceptance criteria
+
+- [ ] `pnpm audit` without `--prod` reports nothing, or what remains is listed with a reason.
+- [ ] The bundle size check still measures the same files against the same 200 KB limit.
+- [ ] Every test passes with the updated tools.
+
+## Out of scope
+
+- Major updates of libraries the app ships with.

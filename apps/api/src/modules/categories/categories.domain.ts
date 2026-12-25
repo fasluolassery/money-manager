@@ -103,7 +103,7 @@ export function changesType(category: Pick<Category, "type">, body: UpdateCatego
   return body.type !== undefined && body.type !== category.type;
 }
 
-/** A category's type is fixed once it has transactions, trashed ones included (FR-5.7). */
+/** A category's type is fixed once it has transactions, trashed ones included, or bills (FR-5.7). */
 export function assertTypeChangeAllowed(inUse: boolean): void {
   if (inUse) throw new RuleViolationError(RULE_MESSAGES.categoryTypeLocked);
 }

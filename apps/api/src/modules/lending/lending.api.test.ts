@@ -102,6 +102,23 @@ describe("POST /lending types and retries", () => {
   });
 });
 
+describe("POST /lending sent twice at once", () => {
+  it("[FR-8.1] saves one record and one transaction, and answers both with it", async () => {
+    const { cookie, userId } = await ctx.signIn();
+    const body = { ...rahul, idempotencyKey: crypto.randomUUID() };
+
+    const both = await Promise.all([
+      lending().create(cookie, body),
+      lending().create(cookie, body),
+    ]);
+
+    expect(both.map((r) => r.status).sort()).toEqual([200, 201]);
+    expect(both[0].body.data).toEqual(both[1].body.data);
+    expect(await ctx.db.db.collection("lendingRecords").countDocuments({ userId })).toBe(1);
+    expect(await transactions().countDocuments({ userId })).toBe(1);
+  }, 10_000);
+});
+
 describe("POST /lending dates", () => {
   it("[FR-9.4] refuses a future date and a due date before the date", async () => {
     const { cookie, userId } = await ctx.signIn();

@@ -92,5 +92,7 @@
   "paired-updates": 186,
   "page-check": 188,
   "first-load": 190,
-  "small-fixes": 192
+  "small-fixes": 192,
+  "review-fixes": 194,
+  "dev-libraries": 195
 }

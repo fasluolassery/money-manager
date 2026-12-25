@@ -149,7 +149,12 @@ describe("error middleware edge cases", () => {
     expectFailure(res, 500, "INTERNAL_ERROR", ERROR_MESSAGES.INTERNAL_ERROR);
     expect(JSON.stringify(res.body)).not.toContain("secret-token-xyz");
     expect(JSON.stringify(res.body)).not.toContain("E11000");
-    expect(logLines.join("\n")).toContain("secret-token-xyz");
+    const logged = logLines
+      .map((line) => JSON.parse(line))
+      .find((l) => l.msg === "Unhandled error");
+    expect(logged.err).toMatchObject({ type: "Error" });
+    expect(logged.err.message).toContain("secret-token-xyz");
+    expect(logged.err.stack).toContain("error-probe-app");
   });
 
   it("handles an async route throw without a wrapper (Express 5)", async () => {
@@ -169,6 +174,11 @@ describe("error middleware edge cases", () => {
       .set("Content-Type", "application/json")
       .send(`{"name":"${"x".repeat(101 * 1024)}"}`);
     expectFailure(tooLarge, 413, "PAYLOAD_TOO_LARGE", ERROR_MESSAGES.PAYLOAD_TOO_LARGE);
+  });
+
+  it("answers 400 to a request Express itself refuses, such as a broken address", async () => {
+    const res = await request(app).get("/api/probe/address/%E0");
+    expectFailure(res, 400, "VALIDATION_ERROR", ERROR_MESSAGES.VALIDATION_ERROR);
   });
 
   it("returns 404 NOT_FOUND envelope for unknown /api routes", async () => {

@@ -152,7 +152,7 @@ The first version includes:
      - Built-in: Lending (plum exchange arrows)
    - **FR-5.5** I can add, rename and delete categories.
    - **FR-5.6** Category names are unique per user, ignoring upper/lower case.
-   - **FR-5.7** A category's type cannot be changed once it has transactions.
+   - **FR-5.7** A category's type cannot be changed once it has transactions or bills.
    - **FR-5.8** Deleting a category that has transactions or bills requires choosing another category of the same type to move them to.
 3. **Views:** **FR-5.9** all views work on calendar months (Rule 14).
    - **FR-5.10** **Transaction list:** filter by date range and category, search by note or payee.
@@ -225,7 +225,7 @@ If the Bills category has been deleted, I must pick an expense category myself.
 - **FR-7.3** A bill remembers the **day of the month** from its first due date (e.g. the 31st).
 - **FR-7.4** Each next due date is one or three months later, on that same day. If the month is shorter, it falls on the month's last day: a bill due on the 31st is due on 28 or 29 February, then 31 March again.
 - **FR-7.5** The next due date always moves forward from the **due date**, never from the date I paid. Paying late does not shift the schedule.
-- **FR-7.6** If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month becomes that date's day.
+- **FR-7.6** If I change a bill's next due date by hand (when editing or resuming it), the remembered day of the month becomes that date's day. The new date must be after the last due date I paid or skipped; to go back to that one, I undo it (FR-7.19).
 
 **Reminders:**
 
@@ -742,6 +742,8 @@ Known risks, what they would cause, and what we do about them. Reviewed at every
 | I stop logging expenses | The app fails its success criteria (Rule 1) | The 5-second rule (Rule 4), and two weeks of real use after milestone 3 |
 | Solo developer, limited time | Long gaps between milestones | Small issues (size labels), each one shippable on its own |
 | A bug corrupts money data | Wrong totals, lost trust | Integer paise (Rule 9), DB transactions (Rule 11), the required tests (Rule 16), database validators (DESIGN 5.6) and the Trash |
+| Private details end up in the server's logs | Names, searches or sign-in codes readable at the hosting provider | A request logs its path without the query, and an error only its message without the values (DESIGN 9.4), checked by tests |
+| A library we use has a security hole | Data exposed, or a build tampered with | `pnpm audit` on every pull request, Dependabot updates, and few libraries to begin with (DESIGN 10.10) |
 | Docs, issues and code drift apart | Rules silently stop being true | Requirement IDs, generated `TRACEABILITY.md` and drift checks in CI (DESIGN 10.2) |
 
 ## Glossary

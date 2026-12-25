@@ -146,6 +146,28 @@ describe("POST /goals/:id/contributions rules", () => {
   });
 });
 
+describe("the same contribution sent twice at once", () => {
+  it("[FR-6.2] is saved once, and both get the goal", async () => {
+    const { cookie } = await ctx.signIn();
+    const goal = await newGoal(cookie);
+    const body = {
+      version: 1,
+      amount: 100_000,
+      date: "2026-11-20",
+      idempotencyKey: crypto.randomUUID(),
+    };
+
+    const both = await Promise.all([
+      goals().contribute(cookie, goal.id, body),
+      goals().contribute(cookie, goal.id, body),
+    ]);
+
+    expect(both.map((r) => r.status).sort()).toEqual([200, 201]);
+    expect(both[0].body.data).toEqual(both[1].body.data);
+    expect((await goals().get(cookie, goal.id)).body.data.contributions).toHaveLength(1);
+  });
+});
+
 describe("editing and deleting contributions", () => {
   it("[FR-6.5] [FR-6.10] fixing a contribution below the target makes the goal active again", async () => {
     const { cookie } = await ctx.signIn();

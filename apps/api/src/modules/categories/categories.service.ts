@@ -81,7 +81,7 @@ async function deleteCategory(
  * it comes from the session, never from the request (DESIGN 4.5).
  */
 export function createCategoriesService(deps: CategoriesServiceDeps) {
-  const { categoriesRepository, transactionsRepository, clock } = deps;
+  const { categoriesRepository, clock } = deps;
 
   async function loadCategory(userId: string, id: CategoryId) {
     const category = await categoriesRepository.findById(userId, id);
@@ -115,7 +115,7 @@ export function createCategoriesService(deps: CategoriesServiceDeps) {
       const category = await loadCategory(userId, id);
       assertEditable(category, body);
       if (changesType(category, body)) {
-        assertTypeChangeAllowed(await transactionsRepository.hasTransactionsInCategory(userId, id));
+        assertTypeChangeAllowed(await isInUse(deps, userId, id));
       }
       const changes = buildCategoryChanges(body, clock.now());
       return toCategoryResponse(

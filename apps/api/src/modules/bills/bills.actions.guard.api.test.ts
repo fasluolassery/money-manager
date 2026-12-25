@@ -1,3 +1,4 @@
+import { RULE_MESSAGES } from "@money-manager/shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
 import { billRequests } from "../../test-support/bill-requests.js";
@@ -70,6 +71,19 @@ describe("pause and resume", () => {
       status: "upcoming",
       version: 3,
     });
+  });
+
+  it("[FR-7.6] [FR-7.16] can't resume on a due date already paid or skipped", async () => {
+    const { cookie } = await ctx.signIn();
+    const electricity = { name: "Electricity", amount: 180_000, nextDueDate: "2026-12-12" };
+    const { id } = (await bills().create(cookie, electricity)).body.data;
+    await bills().act(cookie, id, "skip", { version: 1 });
+    await bills().act(cookie, id, "pause", { version: 2 });
+
+    const res = await bills().act(cookie, id, "resume", { version: 3, nextDueDate: "2026-12-12" });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toBe(RULE_MESSAGES.billDueDateClosed);
   });
 
   it("[FR-7.16] only a paused bill resumes, and resuming needs a date", async () => {

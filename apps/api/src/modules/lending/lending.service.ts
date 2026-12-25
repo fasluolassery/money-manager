@@ -6,8 +6,8 @@ import type {
   LendingResponse,
   UpdateLendingBody,
 } from "@money-manager/shared";
-import { withTransaction } from "../../db/transaction.js";
-import { NotFoundError } from "../../errors.js";
+import { type DbSession, withTransaction } from "../../db/transaction.js";
+import { ConflictError } from "../../errors.js";
 import { assertDateNotInFuture } from "../transactions/transactions.domain.js";
 import {
   type LendingServiceDeps,
@@ -51,16 +51,21 @@ async function createRecord(deps: LendingServiceDeps, userId: string, body: Crea
   const now = clock.now();
   const made = { id: lendingRepository.newId(), transactionId: lendingRepository.newId(), now };
   const record = buildNewRecord(userId, body, made);
-  const inserted = await withTransaction(mongoClient, async (session) => {
-    if (!(await lendingRepository.insertRecord(record, session))) return false;
+  const save = async (session: DbSession) => {
+    await lendingRepository.insertRecord(record, session);
     const transaction = buildRecordTransaction(record, { categoryId, now });
     const linked = { id: made.transactionId, transaction, recordId: made.id };
     await transactionsRepository.insertLendingTransaction(linked, session);
-    return true;
-  });
-  const result = inserted ? record : await retried();
-  if (result === null) throw new NotFoundError();
-  return { record: toLendingResponse(result, today), created: inserted };
+  };
+  try {
+    await withTransaction(mongoClient, save);
+    return { record: toLendingResponse(record, today), created: true };
+  } catch (error) {
+    // A retry sent at the same time was saved first, so that one is the answer (DESIGN 6.4).
+    const first = error instanceof ConflictError ? await retried() : null;
+    if (first === null) throw error;
+    return { record: toLendingResponse(first, today), created: false };
+  }
 }
 
 /**
