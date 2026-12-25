@@ -2529,3 +2529,40 @@ Until a theme is chosen in Settings, the app follows the device, so a device set
 
 - Changing any token's value.
 - Storing the theme on the server; it stays per device.
+
+@@@ issue
+key: type-styles-and-edges
+title: Keep the type styles and the screen-edge padding
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: ui-tokens, ui-components, app-shell, e2e-setup
+flags: ui
+implements: FR-12.1, FR-12.2
+decisions: D-44
+
+## Context
+
+Two styling bugs show on every screen:
+
+- `cn()` drops a type style (UI.md 4.2) when a text colour follows it, because `tailwind-merge` doesn't know the custom type styles and takes both for colours. The text falls back to 16px, so the tab bar, the sidebar, field labels and sheet titles have the wrong size and the screens lose their hierarchy.
+- The safe-area classes replace the normal padding instead of adding to it. On a laptop the Add button touches the right edge of the window. On a phone the end of a page stays hidden behind the tab bar and the floating Add button.
+
+## Scope
+
+- `cn()` knows the seven type styles in UI.md 4.2 as font sizes, so a type style and a text colour are both kept, and the later of two type styles wins.
+- Small buttons use the `label` style, as UI.md 4.2 says for buttons.
+- The top bar keeps its side padding and adds the safe area to it.
+- On phones, the page's end can be scrolled clear of the tab bar and the floating Add button, including the safe area.
+- The end-to-end expense flow checks these in a real browser. It's a step in a critical flow, not a new flow (D-44, DESIGN 10.2).
+
+## Acceptance criteria
+
+- [ ] Every type style in UI.md 4.2 keeps its size when a text colour follows it in `cn()`.
+- [ ] Tab bar labels are 12px on a phone; sidebar links and the top bar's Add button are 14px on a laptop.
+- [ ] On a laptop, the Add button sits 16px from the window's right edge.
+- [ ] On a phone, the end of a page can be scrolled above the floating Add button.
+
+## Out of scope
+
+- The two-column laptop layout and the transactions table (UI.md 3.8).
+- Changing any type style's value, or how category emoji look.

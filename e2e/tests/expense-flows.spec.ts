@@ -22,17 +22,49 @@ async function chooseTheme(page: Page, choice: string) {
   await expect(page.getByRole("button", { name: /^Theme/ })).toContainText(choice);
 }
 
+/** Label sizes from UI.md 4.2, and the Add button's place on the screen (UI.md 4.3). */
+async function expectPhoneShell(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByText("Transactions")).toHaveCSS("font-size", "12px");
+
+  const add = page.getByRole("button", { name: "Add transaction" });
+  const spaceBelowPage = await page
+    .getByRole("main")
+    .evaluate((main) => Number.parseFloat(getComputedStyle(main).paddingBottom));
+  const spaceAddCovers = await add.evaluate(
+    (button) => window.innerHeight - button.getBoundingClientRect().top,
+  );
+  expect(spaceBelowPage).toBeGreaterThanOrEqual(spaceAddCovers);
+}
+
+async function expectLaptopShell(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await expect(nav.getByText("Transactions")).toHaveCSS("font-size", "14px");
+
+  const add = page.getByRole("banner").getByRole("button", { name: "Add" });
+  await expect(add).toHaveCSS("font-size", "14px");
+  const gapToEdge = await add.evaluate(
+    (button) => window.innerWidth - button.getBoundingClientRect().right,
+  );
+  expect(gapToEdge).toBe(16);
+}
+
 test.beforeEach(async ({ page }) => {
   const signIn = await page.request.post("/api/test/sign-in");
   expect(signIn.status()).toBe(204);
 });
 
-test("[FR-5.1] [FR-3.4] [FR-12.7] adds an expense, edits it, deletes it and undoes the delete", async ({
+test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it, deletes it and undoes the delete", async ({
   page,
 }, testInfo) => {
   // Both profiles sign in as the same user, so each names its own expense.
   const payee = `E2E ${testInfo.project.name} ${Date.now()}`;
   await page.goto("/transactions");
+
+  await test.step("the shell uses the type styles and keeps its edges clear (UI.md 4.2, 4.3)", async () => {
+    if (testInfo.project.name === "phone") await expectPhoneShell(page);
+    else await expectLaptopShell(page);
+  });
 
   await test.step("add (UI.md 2.1)", async () => {
     await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
