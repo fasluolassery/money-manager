@@ -80,5 +80,6 @@
   "dev-env-file": 118,
   "deps-advisories": 132,
   "page-theme-colours": 166,
-  "light-theme-default": 168
+  "light-theme-default": 168,
+  "type-styles-and-edges": 170
 }
