@@ -252,9 +252,12 @@ Trash is reached from the **⋯** menu in the header.
 │          ◔ pie chart               │
 │                                    │
 │ By category                        │
-│ 🍔 Food     ₹6,200  34%  ▲ ₹400   │  vs same days last month
-│ 🏠 Rent     ₹5,000  27%  ─         │
-│ 🚌 Transport ₹2,100 11%  ▼ ₹300   │
+│ 🍔 Food                    ₹6,200  │
+│    34%                     ▲ ₹400  │  vs same days last month
+│ 🏠 Rent                    ₹5,000  │
+│    27%                        ─    │
+│ 🚌 Transport               ₹2,100  │
+│    11%                     ▼ ₹300  │
 │ …                                  │
 │                                    │
 │ Last 6 months                      │
