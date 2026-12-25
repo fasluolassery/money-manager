@@ -5,6 +5,7 @@ export * from "./assert-never.js";
 export * from "./dates.js";
 export * from "./emoji.js";
 export * from "./errors.js";
+export * from "./icons.js";
 export * from "./money.js";
 export * from "./schemas/backup.js";
 export * from "./schemas/bills.js";

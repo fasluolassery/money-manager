@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
+import { IconsSection } from "./DevUiIconsSection.js";
 import {
   DateAutoSection,
   EmojiSection,
@@ -414,6 +415,7 @@ export default function DevUiPage() {
         <DateAutoSection />
         <SegmentedProgressSection />
         <EmojiSection />
+        <IconsSection />
         <section>
           <h2 className="text-heading mb-4">OfflineBanner (UI.md 5.1)</h2>
           <p className="text-body text-text-muted">

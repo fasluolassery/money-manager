@@ -156,8 +156,8 @@ Technical decisions, `D-28` onward; product decisions `D-01`–`D-27` are in SPE
 
 ### 1.16 UI building blocks
 
-- **ID:** D-43. **Decided:** 2026-11-10.
-- **Chosen:** Tailwind CSS with shadcn/ui, Motion for animation, Recharts, Lucide icons, Inter self-hosted, a curated emoji list instead of a picker library (Section 8.1, UI.md).
+- **ID:** D-43. **Decided:** 2026-11-10; category and goal icons 2026-12-25 (issue #172).
+- **Chosen:** Tailwind CSS with shadcn/ui, Motion for animation, Recharts, Lucide icons for the interface, our own icon set for categories and goals, Inter self-hosted (Section 8.1, UI.md). The curated emoji list stays until categories (#173) and goals (#174) use the icon set.
 - **Why:** accessible components that live in the repo; one animation library for gestures and layout; no third-party font requests.
 - **Rejected:** *Material UI or Mantine; CSS-only animation; Chart.js; Phosphor icons; Google Fonts; an emoji picker library.*
 - **Binds:** design tokens only (UI.md 4), checked in CI (Section 10.2).

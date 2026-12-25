@@ -26,6 +26,17 @@
   --chart-7: #f97316;
   --chart-8: #64748b;
 
+  /* Icon colours (UI.md 4.1) */
+  --icon-violet: #7c3aed;
+  --icon-orange: #c2570c;
+  --icon-teal: #00897b;
+  --icon-plum: #a21caf;
+  --icon-amber: #a16a00;
+  --icon-pink: #db2777;
+  --icon-blue: #2563eb;
+  --icon-green: #4d8a1f;
+  --icon-slate: #64748b;
+
   /* Shadows — light theme: soft borders + tinted FAB (UI.md 4.5) */
   --shadow-card-raw: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04);
   --shadow-fab-raw: 0 4px 16px 0 rgb(124 58 237 / 0.3);
@@ -53,6 +64,16 @@
 
   /* Slate lightened for dark-theme charts (UI.md 4.10) */
   --chart-8: #94a3b8;
+
+  --icon-violet: #9b7cf8;
+  --icon-orange: #ea7a2f;
+  --icon-teal: #12ad9b;
+  --icon-plum: #cb62dc;
+  --icon-amber: #c8940a;
+  --icon-pink: #ec5fa5;
+  --icon-blue: #5b8ff5;
+  --icon-green: #66b03f;
+  --icon-slate: #94a3b8;
 }
 
 /* ─── Tailwind theme (inline = reference CSS vars, not inline values) ─── */
@@ -104,6 +125,17 @@
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
   --color-chart-8: var(--chart-8);
+
+  /* Icon colours (UI.md 4.1) */
+  --color-icon-violet: var(--icon-violet);
+  --color-icon-orange: var(--icon-orange);
+  --color-icon-teal: var(--icon-teal);
+  --color-icon-plum: var(--icon-plum);
+  --color-icon-amber: var(--icon-amber);
+  --color-icon-pink: var(--icon-pink);
+  --color-icon-blue: var(--icon-blue);
+  --color-icon-green: var(--icon-green);
+  --color-icon-slate: var(--icon-slate);
 }
 
 /* ─── Shape — static values (UI.md 4.4) ─── */

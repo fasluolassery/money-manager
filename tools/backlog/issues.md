@@ -2566,3 +2566,107 @@ Two styling bugs show on every screen:
 
 - The two-column laptop layout and the transactions table (UI.md 3.8).
 - Changing any type style's value, or how category emoji look.
+
+@@@ issue
+key: icon-set
+title: Add Outgo's own icon set and colours
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: ui-tokens, ui-components, light-theme-default
+flags: ui
+implements: FR-5.3
+decisions: D-10, D-24, D-43
+
+## Context
+
+Category emoji look different on every device, some almost disappear on a light card, and they don't match the rest of the app. D-10, D-24 and D-43 now choose our own two-tone icons, each shown in a colour from a fixed set. This issue adds the icons and colours; {{category-icons}} and {{goal-icons}} put them to use.
+
+## Scope
+
+- D-10, D-24 and D-43 record the change from emoji to our own icons.
+- 44 two-tone SVG icons for everyday categories and goals, stored as path data in the repo. No new dependency.
+- Nine icon colours as tokens for the light and the dark theme (UI.md 4.1). None is red, which stays reserved (UI.md 1.4).
+- The icon names and colours are listed in `packages/shared`, so the web app and the API share one list.
+- An `IconTile` component shows one icon on a soft tile of its colour (UI.md 4.6, 5.3).
+- The `/dev/ui` page shows every icon and colour.
+
+## Acceptance criteria
+
+- [ ] Every icon name has a drawing, and `/dev/ui` shows all of them in both themes.
+- [ ] Every icon colour has at least 3:1 contrast against its tile in both themes, checked by a test.
+- [ ] `IconTile` is hidden from screen readers, because the name is always next to it.
+
+## Out of scope
+
+- Showing the icons in the app, the picker and changing stored data ({{category-icons}}, {{goal-icons}}).
+
+@@@ issue
+key: category-icons
+title: Give categories an icon and a colour instead of an emoji
+milestone: m2
+labels: type: feature | area: web | area: api | area: shared | size: L
+deps: icon-set, categories-api, settings, reports-screen, home-bills, bills-screens, seed-dev, backup
+flags: ui, api
+implements: FR-5.3, FR-5.4, FR-5.14
+decisions: D-10, D-24, D-43
+
+## Context
+
+Categories store an emoji (FR-5.3). They should use the icons and colours from {{icon-set}} instead, everywhere a category appears.
+
+## Scope
+
+- A category stores an icon name and a colour in place of its emoji. The API accepts only names and colours from the shared list.
+- The default categories in FR-5.4 get an icon and a colour each.
+- Every screen that shows a category uses `IconTile`: Home, Transactions, Reports, Bills, the Add form and Settings.
+- An icon and colour picker replaces the emoji picker for categories (UI.md 5.4).
+- The spending pie uses each category's own colour, so a slice matches its row (UI.md 4.10).
+- A one-off migration script converts stored categories (DESIGN 11.5). An emoji with no matching icon becomes the tag icon.
+- The backup's format version goes up, because its category fields change (DESIGN 6.6).
+- SPEC FR-5.3 and FR-5.4, the entity list and glossary, DESIGN 5.3 and UI.md say so.
+
+## Acceptance criteria
+
+- [ ] A new user gets the 11 default categories with the icon and colour listed in FR-5.4.
+- [ ] I can choose any icon and any colour for a category, when adding it and later.
+- [ ] The API answers `400` for an icon or colour that isn't in the list.
+- [ ] No screen shows a category emoji, on a phone or a laptop.
+- [ ] A pie slice has the same colour as its category's tile.
+- [ ] The migration converts every category that has an emoji, and running it again changes nothing.
+
+## Out of scope
+
+- Savings goal icons ({{goal-icons}}).
+- Uploading my own icons.
+
+@@@ issue
+key: goal-icons
+title: Give savings goals an icon and a colour instead of an emoji
+milestone: m6
+labels: type: feature | area: web | area: api | area: shared | size: M
+deps: category-icons, goals-screens
+flags: ui, api
+implements: FR-6.1
+decisions: D-24, D-43
+
+## Context
+
+After {{category-icons}}, savings goals are the last place that uses an emoji (FR-6.1).
+
+## Scope
+
+- A goal stores an icon name and a colour, chosen with the same picker. The default is the target icon.
+- The migration script converts stored goals.
+- The emoji picker, its list and the emoji validation are removed, since nothing uses them.
+- SPEC FR-6.1, DESIGN 5.3 and UI.md say so.
+
+## Acceptance criteria
+
+- [ ] I can choose any icon and any colour for a goal; a goal I don't choose for gets the target icon.
+- [ ] No screen shows a goal emoji, on a phone or a laptop.
+- [ ] The migration converts every goal that has an emoji, and running it again changes nothing.
+- [ ] No emoji picker code or emoji validation is left in the repo.
+
+## Out of scope
+
+- Changing how goals work.
