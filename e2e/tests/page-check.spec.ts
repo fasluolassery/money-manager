@@ -123,6 +123,19 @@ test("[FR-3.4] every page has one heading, large tap areas, and room for big tex
   }
 });
 
+test("[FR-3.4] [FR-12.6] every main page starts its title at the same height", async ({ page }) => {
+  await signIn(page);
+  const tops: number[] = [];
+  for (const path of ["/transactions", "/reports", "/plan/bills", "/plan/lending", "/settings"]) {
+    await visit(page, path);
+    // Wait out the page's fade, which also moves it.
+    await page.waitForTimeout(400);
+    const box = await page.getByRole("heading", { level: 1 }).boundingBox();
+    tops.push(Math.round(box?.y ?? -1));
+  }
+  expect(new Set(tops).size, `title heights: ${tops.join(", ")}`).toBe(1);
+});
+
 test("[FR-3.4] a missing page or record says so and offers a way back", async ({ page }) => {
   await signIn(page);
   await page.goto("/nowhere");

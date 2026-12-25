@@ -64,10 +64,6 @@ export const router = createBrowserRouter([
           },
           {
             path: "/plan",
-            lazy: async () => {
-              const { PlanLayout } = await import("./layout/PlanLayout.js");
-              return { Component: PlanLayout };
-            },
             children: [
               { index: true, element: <Navigate to="/plan/bills" replace /> },
               {

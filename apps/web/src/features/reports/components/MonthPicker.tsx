@@ -19,7 +19,7 @@ interface MonthPickerProps {
 /** ‹ November 2026 ›, stopping at the first month with data and at this month (FR-5.13). */
 export function MonthPicker({ month, firstMonth, lastMonth, onChange }: MonthPickerProps) {
   return (
-    <div className="flex min-w-0 items-center gap-1">
+    <div className="flex min-w-0 max-w-full items-center gap-1">
       <Button
         type="button"
         variant="ghost"

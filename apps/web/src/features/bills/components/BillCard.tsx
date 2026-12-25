@@ -6,6 +6,7 @@ import {
 } from "@money-manager/shared";
 import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
+import { GROUP_ROW_CLASS, GROUP_ROW_PRESSABLE_CLASS } from "@/components/GroupCard.js";
 import { IconTile } from "@/components/icon-tile/index.js";
 import { Badge } from "@/components/ui/badge.js";
 import { cn } from "@/lib/utils.js";
@@ -36,7 +37,9 @@ export function BillCard({ bill, look, today }: BillCardProps) {
     <Link
       to={`/plan/bills/${bill.id}`}
       className={cn(
-        "flex min-h-14 flex-wrap items-center gap-x-3 py-2 text-text",
+        GROUP_ROW_CLASS,
+        GROUP_ROW_PRESSABLE_CLASS,
+        "min-h-16 flex-wrap gap-y-1 py-2.5",
         bill.status === "paused" && "opacity-60",
       )}
     >

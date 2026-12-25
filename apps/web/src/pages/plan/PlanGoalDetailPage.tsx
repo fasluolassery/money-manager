@@ -15,13 +15,15 @@ import { DetailHeader } from "@/components/DetailHeader.js";
 import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { RecordError } from "@/components/RecordError.js";
+import { SectionCard } from "@/components/SectionCard.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
+import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDeleteGoal, useGoal } from "@/features/goals/api.js";
 import { ContributionSheet } from "@/features/goals/components/ContributionSheet.js";
 import { GoalFormSheet } from "@/features/goals/components/GoalFormSheet.js";
-import { overdueLabel, progressLabel, remainingLine } from "@/features/goals/goal-copy.js";
+import { overdueLabel, remainingLine } from "@/features/goals/goal-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
 import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
@@ -72,7 +74,7 @@ function GoalSummary({
   const done = goal.status === "completed";
   const by = goal.deadline === null ? "" : ` · by ${formatListDate(goal.deadline)}`;
   return (
-    <section className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4 p-4 md:p-5">
       <div className="flex items-center gap-3">
         <IconTile icon={goal.icon} colour={goal.colour} size="lg" />
         <h1 className="flex-1 text-heading text-text">{goal.name}</h1>
@@ -81,9 +83,17 @@ function GoalSummary({
         )}
         {done && <Badge variant="upcoming">Completed</Badge>}
       </div>
-      <p className="text-body text-text-muted">{`Target ${formatRupees(goal.targetAmount)}${by}`}</p>
-      <ProgressBar percent={goal.percent} label={progressLabel(goal)} />
-      {!done && <p className="text-caption text-text-muted">{remainingLine(goal, today)}</p>}
+      <div className="flex flex-col gap-1">
+        <span className="text-title">
+          <Amount paise={goal.saved} variant="total" />
+        </span>
+        <p className="text-body text-text-muted">{`Target ${formatRupees(goal.targetAmount)}${by}`}</p>
+      </div>
+      <ProgressBar
+        percent={goal.percent}
+        label={`${goal.percent}%`}
+        detail={done ? undefined : remainingLine(goal, today)}
+      />
       <Button size="lg" onClick={onAdd} disabled={done}>
         Add money
       </Button>
@@ -92,7 +102,7 @@ function GoalSummary({
           This goal is complete, so it takes no more contributions.
         </p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -129,12 +139,9 @@ export default function PlanGoalDetailPage() {
     <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
       <DetailHeader backTo="/plan/goals" onEdit={() => setEditing(true)} />
       <GoalSummary goal={goal} today={today} onAdd={() => setContribution(null)} />
-      <section className="flex flex-col gap-2" aria-labelledby="contributions">
-        <h2 id="contributions" className="text-heading text-text">
-          Contributions
-        </h2>
+      <SectionCard title="Contributions">
         {goal.contributions.length === 0 ? (
-          <p className="text-body text-text-muted">Nothing added yet.</p>
+          <p className="pb-2 text-body text-text-muted">Nothing added yet.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {[...goal.contributions].reverse().map((c) => (
@@ -152,8 +159,8 @@ export default function PlanGoalDetailPage() {
             ))}
           </ul>
         )}
-      </section>
-      <Button variant="danger-ghost" onClick={() => setDeleting(true)}>
+      </SectionCard>
+      <Button variant="danger-ghost" className="self-end" onClick={() => setDeleting(true)}>
         Delete goal
       </Button>
       <GoalFormSheet goal={goal} open={editing} onOpenChange={setEditing} />

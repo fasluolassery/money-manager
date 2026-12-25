@@ -96,7 +96,7 @@ describe("PlanBillDetailPage: summary and history", () => {
     renderPage();
 
     expect(await screen.findByRole("heading", { name: "Electricity" })).toBeTruthy();
-    expect(screen.getByText("₹1,800 · monthly · next 26 Nov 2026")).toBeTruthy();
+    expect(screen.getByText("Monthly, next due 26 Nov 2026")).toBeTruthy();
     expect(screen.getByText("in 2 days")).toBeTruthy();
     const history = screen.getByRole("region", { name: "History" });
     const rows = within(history).getAllByRole("listitem");

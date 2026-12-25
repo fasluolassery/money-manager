@@ -138,11 +138,11 @@ Low-fidelity layouts: they fix **what goes where**, not colours or exact sizes (
 │ Hi Save                            │
 │                                    │
 │ ┌────────────────────────────────┐ │
-│ │ Balance          ₹42,300       │ │  small line
-│ │                                │ │
 │ │ Spent in November              │ │
 │ │ ₹18,450                        │ │  ← biggest number on screen
-│ │ Income +₹55,000                │ │
+│ │ ────────────────────────────── │ │
+│ │ Balance       Income           │ │
+│ │ ₹42,300       +₹55,000         │ │
 │ └────────────────────────────────┘ │
 │                                    │
 │ Top categories                     │
@@ -215,8 +215,8 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 
 ```text
 ┌────────────────────────────────────┐
-│ Transactions            🔍  ⚲  ⋯   │  search, filters, menu (Trash)
-│ [This month ▾] [All categories ▾]  │  active filters as chips
+│ Transactions                    🗑  │  Trash
+│ [🔍 Search note or payee   ] [⚲ Filters]│  search and filters share a row
 │                                    │
 │ Today                      ₹1,250  │  daily spending total
 │ ┌────────────────────────────────┐ │
@@ -235,18 +235,18 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 └────────────────────────────────────┘
 ```
 
-Trash is reached from the **⋯** menu in the header.
+Trash is reached from the button in the header. **Filters** opens a card under the row with the categories and a date range; **Clear** appears beside it while any filter is on.
 
 ### 3.4 Reports (phone)
 
 ```text
 ┌────────────────────────────────────┐
-│ Reports        ‹ November 2026 ›   │  month picker
-│                    Lending [on ●]  │  toggle
+│ Reports                            │
+│ ‹ November 2026 ›  Lending [on ●]  │  month picker and toggle; beside the title on laptops
 │                                    │
 │ ┌────────────────────────────────┐ │
-│ │ Spent ₹18,450   Income ₹55,000 │ │
-│ │ Left over          +₹36,550    │ │
+│ │ Spent     Income     Left over │ │
+│ │ ₹18,450   +₹55,000   +₹36,550  │ │
 │ └────────────────────────────────┘ │
 │                                    │
 │          ◔ pie chart               │
@@ -276,10 +276,10 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 
 ```text
 ┌────────────────────────────────────┐
-│ Plan                               │
+│ Plan                       [＋ New]│  adds to the open tab
 │ [ Bills | Goals | Lending ]        │  tabs
 │                                    │
-│ Bills tab:                ＋ New   │
+│ Bills tab:                         │
 │ ┌────────────────────────────────┐ │
 │ │ 🧾 Internet  overdue    ₹999   │ │
 │ │ 🧾 Electricity 12 Nov  ₹1,800  │ │
@@ -290,15 +290,17 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 │ Goals tab:                         │
 │ ┌────────────────────────────────┐ │
 │ │ 🏖️ Goa trip                    │ │
-│ │ ███████░░░  ₹14,000 of ₹20,000 │ │
-│ │ ₹6,000 to go · 45 days left    │ │
+│ │ █████████████████████░░░░░░░░░ │ │
+│ │ ₹14,000 of ₹20,000  ₹6,000 to go · 45 days left │ │
 │ └────────────────────────────────┘ │
 │                                    │
 │ Lending tab:                       │
-│ [Lent | Borrowed]  [Open | Settled]│
+│ [All | Lent | Borrowed]            │
+│ [Open | Settled]                   │  one row on laptops
 │ ┌────────────────────────────────┐ │
 │ │ 🤝 Rahul owes you   ₹2,000     │ │
-│ │ ██████░░░░  ₹3,000 of ₹5,000   │ │
+│ │ ██████████████████░░░░░░░░░░░░ │ │
+│ │ ₹3,000 of ₹5,000               │ │
 │ └────────────────────────────────┘ │
 │                               (＋) │  always adds a transaction
 ├────────────────────────────────────┤
@@ -306,7 +308,7 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 └────────────────────────────────────┘
 ```
 
-The floating button **always** adds a transaction, on every screen including Plan (Spec Rule 4). Each Plan tab has its own **＋ New** button in its header for adding a bill, goal or lending record.
+The floating button **always** adds a transaction, on every screen including Plan (Spec Rule 4). Each Plan tab has a **＋ New** button beside the page title for adding a bill, goal or lending record.
 
 ### 3.6 Detail screens (phone)
 
@@ -314,19 +316,21 @@ Bill, goal and lending details share one layout:
 
 ```text
 ┌────────────────────────────────────┐
-│ ‹ Back                  Edit  ⋯   │  ⋯: Pause, Delete
-│                                    │
-│ 🧾 Electricity                     │
-│ ₹1,800 · monthly · next 12 Nov     │
-│                                    │
-│ ┌────────────┐ ┌────────────┐      │
-│ │    Pay     │ │    Skip    │      │  main actions
-│ └────────────┘ └────────────┘      │
-│                                    │
-│ History                    Undo    │  undo latest only
-│ 12 Oct   Paid     ₹1,750           │
-│ 12 Sep   Skipped                   │
-│ …                                  │
+│ ‹ Back                      [Edit] │
+│ ┌────────────────────────────────┐ │
+│ │ 🧾 Electricity      in 2 days  │ │
+│ │ ₹1,800                         │ │  the main amount, in `title`
+│ │ Monthly, next due 12 Nov       │ │
+│ │ ┌───────────┐ ┌───────────┐    │ │
+│ │ │    Pay    │ │   Skip    │    │ │  main actions
+│ │ └───────────┘ └───────────┘    │ │
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ History            Undo latest │ │
+│ │ 12 Oct   Paid     ₹1,750       │ │
+│ │ 12 Sep   Skipped               │ │
+│ └────────────────────────────────┘ │
+│ [Pause bill]          Delete bill  │
 └────────────────────────────────────┘
 ```
 
@@ -354,6 +358,8 @@ Bill, goal and lending details share one layout:
 └────────────────────────────────────┘
 ```
 
+Each group is a card of rows (`GroupCard`), with its title above it.
+
 ### 3.8 Laptop layout
 
 ```text
@@ -361,9 +367,9 @@ Bill, goal and lending details share one layout:
 │ Outgo        │                                     [＋ Add]      │
 │              │  Hi Save                                         │
 │ ⌂ Home       │  ┌──────────────────────┐ ┌──────────────────────┐│
-│ ☰ Txns       │  │ Balance ₹42,300      │ │ Bills due            ││
-│ ◔ Reports    │  │ Spent in November    │ │ Electricity  [Pay]   ││
-│ ◫ Plan       │  │ ₹18,450              │ │ Internet     [Pay]   ││
+│ ☰ Txns       │  │ Spent in November    │ │ Bills due            ││
+│ ◔ Reports    │  │ ₹18,450              │ │ Electricity  [Pay]   ││
+│ ◫ Plan       │  │ Balance    Income    │ │ Internet     [Pay]   ││
 │ ⚙︎ Settings   │  └──────────────────────┘ └──────────────────────┘│
 │              │  ┌──────────────────────┐ ┌──────────────────────┐│
 │              │  │ Top categories       │ │ Recent               ││
@@ -568,8 +574,8 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 | ---------- | ------------------ | -------- | ----------------------------------------- |
 | `amount-xl`| 48 / 56            | Semibold | the amount being typed in the Add sheet   |
 | `display`  | 40 / 44            | Semibold | the hero number on Home                   |
-| `title`    | 24 / 32            | Semibold | screen titles                             |
-| `heading`  | 18 / 26            | Semibold | card and section headings                 |
+| `title`    | 24 / 32; 28 / 36 on laptops | Semibold | screen titles, the main amount on a record's page |
+| `heading`  | 18 / 26            | Semibold | card and section headings, totals          |
 | `body`     | 16 / 24            | Regular  | body text, list rows, **all inputs**      |
 | `label`    | 14 / 20            | Medium   | field labels, buttons, tabs               |
 | `caption`  | 12 / 16            | Regular  | dates, hints, badges                      |
@@ -640,7 +646,7 @@ Tailwind's default breakpoints, with exactly three layouts:
 | 768–1023px (`md`)    | Medium   | sidebar, Add button in the top bar  | one column of cards, centred; transaction list as rows         |
 | 1024px and up (`lg`) | Wide     | sidebar, Add button in the top bar  | two columns of cards; transactions as a table (UI 3.8)         |
 
-- **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages and Settings are at most 672px wide, so labels and values stay close.
+- **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages, the Trash and Settings are at most 672px wide and centred, so labels and values stay close.
 - **Phones held sideways:** in the phone layout from 560px wide, content stops beside the floating Add button instead of running under it, because so little of the page shows at once.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
 - Sheets become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
@@ -725,7 +731,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
 - **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category, unless it's the title, · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
 - **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`; `lg` (28px on 48px, `radius-md`) next to a detail page's heading and in forms. Hidden from screen readers, because the name is always next to it.
-- **`ProgressBar`**: for goals and lending; `primary` fill on a `primary-soft` track, with the value as text next to it.
+- **`ProgressBar`**: for goals and lending; a full-width `primary` fill on a `primary-soft` track, with the value as text under it, and what's left on the right.
 - **`Badge`**: `upcoming` (`primary-soft`), `overdue` (`alert-soft` with `alert` text), `paused` (`surface-muted`), source badges `Bill` / `Lending` (`surface-muted`).
 
 **Inputs**
@@ -739,7 +745,10 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Containers**
 
 - **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it.
-- **`Card`**: `surface`, `radius-lg`, card padding (Section 4.3). A tappable card shows the pressed state.
+- **`PageHeader`**: the top of every main page: the title on the left and the page's own actions on the right, always at the same height. An action never takes a row of its own while there's room beside the title or the tabs. On the Plan lists, **`PlanHeader`** adds the tabs under it.
+- **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.
+- **`GroupCard`**: a small title over a card of rows with dividers, for Settings and Categories. Rows reach the card's edges.
+- **`Card`**: `surface`, `radius-lg`, card padding (Section 4.3). A tappable card shows the pressed state. Cards beside each other have the same height, and their amount uses `heading`.
 - **`ConfirmDialog`**: a title saying what will happen, a sentence on the consequence, a destructive button labelled with the action ("Delete bill", never just "OK"), and **Cancel**, which has focus by default.
 
 **Feedback**

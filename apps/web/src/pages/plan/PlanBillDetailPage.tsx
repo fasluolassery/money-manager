@@ -3,15 +3,16 @@ import {
   type CalendarDate,
   DEFAULT_TIMEZONE,
   formatListDate,
-  formatRupees,
   todayIn,
 } from "@money-manager/shared";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { Amount } from "@/components/Amount.js";
 import { DetailHeader } from "@/components/DetailHeader.js";
 import { IconTile } from "@/components/icon-tile/index.js";
 import { RecordError } from "@/components/RecordError.js";
 import { Button } from "@/components/ui/button.js";
+import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBill } from "@/features/bills/api.js";
 import { billLook } from "@/features/bills/bill-look.js";
@@ -28,7 +29,7 @@ import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
-const FREQUENCY_WORDS = { monthly: "monthly", quarterly: "every 3 months" } as const;
+const FREQUENCY_WORDS = { monthly: "Monthly", quarterly: "Every 3 months" } as const;
 
 interface BillSummaryProps {
   bill: BillDetailResponse;
@@ -43,15 +44,20 @@ function BillSummary({ bill, today, onPay, onSkip, busy }: BillSummaryProps) {
   const { data: categories } = useCategories();
   const paused = bill.status === "paused";
   return (
-    <section className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4 p-4 md:p-5">
       <div className="flex items-center gap-3">
         <IconTile {...billLook(bill, categories)} size="lg" />
         <h1 className="flex-1 text-heading text-text">{bill.name}</h1>
         <BillStatusBadge bill={bill} today={today} />
       </div>
-      <p className="text-body text-text-muted">
-        {`${formatRupees(bill.amount)} · ${FREQUENCY_WORDS[bill.frequency]} · next ${formatListDate(bill.nextDueDate)}`}
-      </p>
+      <div className="flex flex-col gap-1">
+        <span className="text-title">
+          <Amount paise={bill.amount} variant="total" />
+        </span>
+        <p className="text-body text-text-muted">
+          {`${FREQUENCY_WORDS[bill.frequency]}, next due ${formatListDate(bill.nextDueDate)}`}
+        </p>
+      </div>
       {bill.note !== null && <p className="text-caption text-text-muted">{bill.note}</p>}
       <div className="grid grid-cols-2 gap-3">
         <Button size="lg" onClick={onPay} disabled={paused || busy}>
@@ -66,7 +72,7 @@ function BillSummary({ bill, today, onPay, onSkip, busy }: BillSummaryProps) {
           This bill is paused. Resume it to pay or skip.
         </p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -110,7 +116,7 @@ export default function PlanBillDetailPage() {
         onSkip={() => actions.skip(bill)}
       />
       <BillHistory bill={bill} busy={actions.busy} onUndoLatest={() => setConfirm("undo")} />
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap justify-between gap-2">
         <Button
           variant="secondary"
           disabled={actions.busy}

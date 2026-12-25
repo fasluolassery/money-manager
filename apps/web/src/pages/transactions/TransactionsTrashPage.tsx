@@ -20,6 +20,7 @@ import {
 import { trashedLine } from "@/features/transactions/trash-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
+import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
@@ -91,8 +92,8 @@ export default function TransactionsTrashPage() {
   const items = trash.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
+    <div className={`flex flex-col gap-4 ${SINGLE_COLUMN_CLASS}`}>
+      <div className="-ml-3 flex items-center gap-1">
         <Button asChild variant="ghost" size="icon">
           <Link to="/transactions" aria-label="Back to Transactions">
             <ChevronLeft aria-hidden className="icon-content" />

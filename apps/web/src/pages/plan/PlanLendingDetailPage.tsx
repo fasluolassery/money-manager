@@ -16,6 +16,7 @@ import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { RecordError } from "@/components/RecordError.js";
 import { Button } from "@/components/ui/button.js";
+import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDeleteLending, useLendingRecord } from "@/features/lending/api.js";
 import { LendingStatus } from "@/features/lending/components/LendingCard.js";
@@ -77,15 +78,16 @@ function RecordSummary({
   const verb = record.direction === "lent" ? "Lent" : "Borrowed";
   const due = record.dueDate === null ? "" : ` · due ${formatListDate(record.dueDate)}`;
   return (
-    <section className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-4 p-4 md:p-5">
       <div className="flex items-center gap-3">
         <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} size="lg" />
         <h1 className="flex-1 text-heading text-text">{recordLine(record)}</h1>
-        <LendingStatus record={record} today={today} />
+        {/* A due date still ahead is in the line below. */}
+        {record.status !== "open" && <LendingStatus record={record} today={today} />}
       </div>
       <p className="text-body text-text-muted">{`${verb} on ${formatListDate(record.date)}${due}`}</p>
       {record.note !== null && <p className="text-caption text-text-muted">{record.note}</p>}
-      <dl className="grid grid-cols-3 gap-3 text-center">
+      <dl className="flex flex-wrap justify-between gap-x-4 gap-y-3">
         {(
           [
             ["Original", record.amount],
@@ -93,9 +95,9 @@ function RecordSummary({
             ["Remaining", record.remaining],
           ] as const
         ).map(([label, paise]) => (
-          <div key={label} className="flex flex-col gap-1">
-            <dt className="text-caption text-text-muted">{label}</dt>
-            <dd className="text-label text-text">{formatRupees(paise)}</dd>
+          <div key={label} className="flex flex-col">
+            <dt className="text-label text-text-muted">{label}</dt>
+            <dd className="text-heading text-text tabular-nums">{formatRupees(paise)}</dd>
           </div>
         ))}
       </dl>
@@ -106,7 +108,7 @@ function RecordSummary({
       {settled && (
         <p className="text-caption text-text-muted">Nothing is left, so this record is settled.</p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -144,7 +146,7 @@ export default function PlanLendingDetailPage() {
       <DetailHeader backTo="/plan/lending" onEdit={() => setEditing(true)} />
       <RecordSummary record={record} today={today} onRepay={() => setRepayment(null)} />
       <RepaymentList record={record} onEdit={setRepayment} />
-      <Button variant="danger-ghost" onClick={() => setDeleting(true)}>
+      <Button variant="danger-ghost" className="self-end" onClick={() => setDeleting(true)}>
         Delete record
       </Button>
       <LendingFormSheet record={record} open={editing} onOpenChange={setEditing} />

@@ -3080,3 +3080,39 @@ The app was used by hand in Chrome, signed in with Google. Four things looked wr
 ## Out of scope
 
 - Other timezones' old names.
+
+@@@ issue
+key: layout-polish
+title: Make spacing, sizes and structure consistent on every page
+milestone: m3
+labels: type: bug | area: web | size: M
+deps: chrome-check
+flags: none
+implements: FR-3.4, FR-12.3, FR-12.6, FR-12.7
+decisions: none
+
+## Context
+
+Every page was looked at with sample data, on a laptop and at phone size, only for how it looks. Pages place their title and actions differently, so they jump when switching. Card headings sit outside the cards, so the two columns on Home and Reports don't line up. Settings, Categories and the bill, goal and lending records have no cards at all. New, Filters and the Lending switch each take a row of their own. Some amounts are the smallest text in their row (UI.md 1.2).
+
+## Scope
+
+- One page header for every page: title on the left, its actions on the right, always at the same height.
+- Card headings inside the cards.
+- Settings, Categories and the record pages use cards; one-column pages are centred on laptops.
+- Search and Filters share a row; New sits beside the Plan title; the month and the Lending switch share a row on laptops.
+- Bill, goal and lending amounts are the clearest text in their card, and cards in one row have the same height.
+- UI.md describes the result.
+
+## Acceptance criteria
+
+- [ ] On a laptop, the title of Home, Transactions, Reports, Plan and Settings starts at the same height.
+- [ ] On a laptop, the first cards of both columns start at the same height on Home and on Reports.
+- [ ] Settings, Categories and the bill, goal and lending records group their content in cards.
+- [ ] No action button takes a row of its own at the top of a page.
+- [ ] Goal and lending cards beside each other have the same height.
+- [ ] Every page still passes the tap area and large text checks, in light and dark.
+
+## Out of scope
+
+- Moving the Add button (FR-12.2), new colours, a new font, and new features.

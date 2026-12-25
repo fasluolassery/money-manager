@@ -11,6 +11,7 @@ import { CategoryPicker } from "@/components/CategoryPicker.js";
 import { DateField } from "@/components/DateField.js";
 import { TextField } from "@/components/TextField.js";
 import { Button } from "@/components/ui/button.js";
+import { Card } from "@/components/ui/card.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useDebouncedValue } from "@/lib/use-debounced-value.js";
 import type { useTransactionFilters } from "../use-transaction-filters.js";
@@ -40,7 +41,9 @@ function SearchField({ state }: { state: FilterState }) {
   return (
     <TextField
       label="Search"
-      placeholder="Note or payee"
+      hideLabel
+      className="min-w-40 flex-1"
+      placeholder="Search note or payee"
       type="search"
       value={typed}
       // Cut here, not with `maxLength`, which also keeps space for a character counter.
@@ -59,8 +62,9 @@ function FilterPanel({ state, today }: { state: FilterState; today: Date }) {
     change(endBefore ? { from, to: undefined } : { from });
   };
   return (
-    <div className="flex flex-col gap-4">
+    <Card className="flex flex-col gap-5 p-4 md:p-5">
       <CategoryPicker
+        compact
         label="Category"
         categories={categories}
         value={filters.categoryId ?? null}
@@ -68,21 +72,23 @@ function FilterPanel({ state, today }: { state: FilterState; today: Date }) {
           change({ categoryId: categoryId === filters.categoryId ? undefined : categoryId })
         }
       />
-      <DateField
-        label="From"
-        value={asDate(filters.from)}
-        onChange={pickFrom}
-        today={today}
-        disableFuture
-      />
-      <DateField
-        label="To"
-        value={asDate(filters.to)}
-        onChange={(date) => change({ to: asDay(date) })}
-        today={today}
-        disableFuture
-      />
-    </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <DateField
+          label="From"
+          value={asDate(filters.from)}
+          onChange={pickFrom}
+          today={today}
+          disableFuture
+        />
+        <DateField
+          label="To"
+          value={asDate(filters.to)}
+          onChange={(date) => change({ to: asDay(date) })}
+          today={today}
+          disableFuture
+        />
+      </div>
+    </Card>
   );
 }
 
@@ -104,15 +110,15 @@ export function TransactionFiltersBar({ state, today }: TransactionFiltersBarPro
   const [open, setOpen] = useState(count > 0);
   return (
     <div className="flex flex-col gap-3">
-      <SearchField state={state} />
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchField state={state} />
         <Button
           type="button"
           variant="secondary"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          <SlidersHorizontal className="mr-1 h-4 w-4" aria-hidden />
+          <SlidersHorizontal className="icon-content" aria-hidden />
           {count === 0 ? "Filters" : `Filters (${count})`}
         </Button>
         {state.active && (

@@ -7,7 +7,7 @@ import {
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Amount } from "@/components/Amount.js";
 import { IconTile } from "@/components/icon-tile/index.js";
-import { Card } from "@/components/ui/card.js";
+import { SectionCard } from "@/components/SectionCard.js";
 
 type Comparison = ReportsComparisonResponse["categories"][number];
 
@@ -46,30 +46,25 @@ interface CategoryBreakdownProps {
 export function CategoryBreakdown({ summary, comparison }: CategoryBreakdownProps) {
   const byId = new Map(comparison?.categories.map((row) => [row.categoryId as string, row]));
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="by-category">
-      <div className="flex items-baseline justify-between">
-        <h2 id="by-category" className="text-heading text-text">
-          By category
-        </h2>
-        <span className="text-caption text-text-muted">vs same days last month</span>
-      </div>
-      <Card className="px-4 py-2 md:px-5">
-        <ul className="flex flex-col divide-y divide-border">
-          {summary.categories.map((category) => (
-            <li key={category.categoryId} className="flex min-h-12 items-center gap-3 py-2">
-              <IconTile icon={category.icon} colour={category.colour} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-body text-text">{category.name}</span>
-                <span className="text-caption text-text-muted tabular-nums">{category.share}%</span>
-              </span>
-              <span className="flex flex-col items-end">
-                <Amount paise={category.spent} variant="expense" />
-                <Change row={byId.get(category.categoryId)} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </section>
+    <SectionCard
+      title="By category"
+      action={<span className="text-caption text-text-muted">vs same days last month</span>}
+    >
+      <ul className="flex flex-col divide-y divide-border">
+        {summary.categories.map((category) => (
+          <li key={category.categoryId} className="flex min-h-12 items-center gap-3 py-2">
+            <IconTile icon={category.icon} colour={category.colour} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-body text-text">{category.name}</span>
+              <span className="text-caption text-text-muted tabular-nums">{category.share}%</span>
+            </span>
+            <span className="flex flex-col items-end">
+              <Amount paise={category.spent} variant="expense" />
+              <Change row={byId.get(category.categoryId)} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </SectionCard>
   );
 }

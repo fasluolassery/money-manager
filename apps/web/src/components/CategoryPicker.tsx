@@ -58,10 +58,19 @@ interface CategoryPickerProps {
   value: string | null;
   onChange: (categoryId: string) => void;
   error?: string;
+  /** More tiles per row on laptops, for a picker as wide as the page. */
+  compact?: boolean;
 }
 
 /** A grid of `CategoryTile`s, 4 per row; the caller orders them (UI.md 5.3, Spec Rule 4). */
-export function CategoryPicker({ label, categories, value, onChange, error }: CategoryPickerProps) {
+export function CategoryPicker({
+  label,
+  categories,
+  value,
+  onChange,
+  error,
+  compact,
+}: CategoryPickerProps) {
   const errorId = React.useId();
   return (
     <fieldset
@@ -69,7 +78,7 @@ export function CategoryPicker({ label, categories, value, onChange, error }: Ca
       className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
     >
       <legend className="mb-1.5 text-label font-medium text-text">{label}</legend>
-      <div className="grid grid-cols-4 gap-2">
+      <div className={cn("grid grid-cols-4 gap-2", compact && "md:grid-cols-6 lg:grid-cols-8")}>
         {categories.map((category) => (
           <CategoryTile
             key={category.id}

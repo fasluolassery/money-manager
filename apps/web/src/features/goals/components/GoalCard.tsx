@@ -4,6 +4,7 @@ import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
+import { CARD_LINK_CLASS } from "@/lib/card-list.js";
 import { overdueLabel, progressLabel, remainingLine } from "../goal-copy.js";
 
 interface GoalCardProps {
@@ -18,17 +19,20 @@ interface GoalCardProps {
 export function GoalCard({ goal, today }: GoalCardProps) {
   const done = goal.status === "completed";
   return (
-    <Link to={`/plan/goals/${goal.id}`} className="block rounded-[var(--radius-md)]">
-      <Card className="flex flex-col gap-2 p-4 md:p-5">
+    <Link to={`/plan/goals/${goal.id}`} className={CARD_LINK_CLASS}>
+      <Card className="flex h-full flex-col justify-between gap-4 p-4 md:p-5">
         <div className="flex items-center gap-3">
           <IconTile icon={goal.icon} colour={goal.colour} />
-          <span className="flex-1 truncate text-body font-medium text-text">{goal.name}</span>
+          <span className="flex-1 truncate text-heading text-text">{goal.name}</span>
           {goal.status === "overdue" && goal.deadline !== null && (
             <Badge variant="overdue">{overdueLabel(goal.deadline, today)}</Badge>
           )}
         </div>
-        <ProgressBar percent={goal.percent} label={progressLabel(goal)} />
-        {!done && <p className="text-caption text-text-muted">{remainingLine(goal, today)}</p>}
+        <ProgressBar
+          percent={goal.percent}
+          label={progressLabel(goal)}
+          detail={done ? undefined : remainingLine(goal, today)}
+        />
       </Card>
     </Link>
   );

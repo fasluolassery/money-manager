@@ -5,6 +5,8 @@ import { Textarea } from "@/components/ui/textarea.js";
 
 type Shared = {
   label: string;
+  /** Keeps the label for screen readers only, where the placeholder says what goes in. */
+  hideLabel?: boolean;
   error?: string;
   maxLength?: number;
   id?: string;
@@ -22,7 +24,17 @@ export type LabeledTextareaProps = Shared &
 
 /** Shared label / error / counter chrome for TextField and TextArea (UI.md 5.3). */
 export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
-  const { label, error, maxLength, id, value, className, control = "input", ...rest } = props;
+  const {
+    label,
+    hideLabel,
+    error,
+    maxLength,
+    id,
+    value,
+    className,
+    control = "input",
+    ...rest
+  } = props;
   const { fieldId } = useFieldIds(id);
   const length = typeof value === "string" ? value.length : 0;
   const aria = fieldAriaProps(fieldId, error, maxLength);
@@ -30,6 +42,7 @@ export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
   return (
     <FieldChrome
       label={label}
+      hideLabel={hideLabel}
       fieldId={fieldId}
       error={error}
       maxLength={maxLength}

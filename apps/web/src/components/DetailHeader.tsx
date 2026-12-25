@@ -6,7 +6,7 @@ export function DetailHeader({ backTo, onEdit }: { backTo: string; onEdit: () =>
   return (
     <div className="flex items-center justify-between">
       <BackLink to={backTo} />
-      <Button variant="ghost" onClick={onEdit}>
+      <Button variant="secondary" onClick={onEdit}>
         Edit
       </Button>
     </div>

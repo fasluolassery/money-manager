@@ -1,6 +1,7 @@
 import { ChevronRight, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { GROUP_ROW_CLASS, GROUP_ROW_PRESSABLE_CLASS } from "@/components/GroupCard.js";
 import { cn } from "@/lib/utils.js";
 
 type SettingsRowProps = { label: string; value?: ReactNode } & (
@@ -8,8 +9,7 @@ type SettingsRowProps = { label: string; value?: ReactNode } & (
   | { onClick: () => void; to?: never }
 );
 
-export const SETTINGS_ROW_CLASS =
-  "flex min-h-12 w-full items-center justify-between gap-3 rounded-md px-2 text-left text-body text-text hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+export const SETTINGS_ROW_CLASS = `${GROUP_ROW_CLASS} ${GROUP_ROW_PRESSABLE_CLASS} justify-between`;
 
 /** What a row shows: its name, the current value and a chevron. */
 export function SettingsRowContent({ label, value }: { label: string; value?: ReactNode }) {
@@ -61,15 +61,5 @@ export function SettingsAction({ label, onClick, busy, danger }: SettingsActionP
       {label}
       {busy && <Loader2 aria-hidden className="icon-content animate-spin text-text-muted" />}
     </button>
-  );
-}
-
-/** A titled group of Settings rows (UI.md 3.7). */
-export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-1">
-      <h2 className="px-2 text-caption text-text-muted">{title}</h2>
-      {children}
-    </section>
   );
 }
