@@ -157,7 +157,7 @@
   }
 }
 
-/* ─── Icon size conventions (UI.md 4.6): 20px content and sidebar, 24px tab bar, 2px stroke ─── */
+/* ─── Icon size conventions (UI.md 4.6): 20px content, 24px tab bar, 2px stroke; 18px sidebar, 1.75px ─── */
 @utility icon-content {
   width: 1.25rem;
   height: 1.25rem;
@@ -167,6 +167,12 @@
   width: 1.5rem;
   height: 1.5rem;
   stroke-width: 2;
+}
+
+@utility icon-sidebar {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.75;
 }
 
 /* ─── Typography utilities (UI.md 4.2) ─── */

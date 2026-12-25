@@ -100,3 +100,9 @@ export const stepAside: Variants = {
     transition: { duration: duration.base, ease: easing.enter },
   },
 };
+
+/** The laptop's sidebar folding to a strip of icons and back (UI.md 6.3). */
+export const sidebarFold: Variants = {
+  open: { width: "15rem", transition: { duration: duration.base, ease: easing.enter } },
+  collapsed: { width: "3.5rem", transition: { duration: duration.base, ease: easing.enter } },
+};

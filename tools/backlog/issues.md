@@ -3133,13 +3133,14 @@ The sidebar and the tab bar work but look unstyled. Both have the page's own bac
 
 ## Scope
 
-- Sidebar: the app icon beside the name, in line with the icons below; the `surface` background; 20px icons; Settings at the bottom.
+- Sidebar: the app icon beside the name, in line with the icons below; the `surface` background; slim rows with thinner icons; a neutral highlight on the open page; Settings at the bottom; a button that folds the sidebar to icons and back, remembered on the device.
 - Tab bar: the `surface` background with a soft shadow; a `primary-soft` pill behind the open page's icon and a heavier label; a little more height.
 - UI.md describes the result.
 
 ## Acceptance criteria
 
 - [ ] The sidebar shows the app icon and name, in line with the icons below them.
+- [ ] The sidebar folds to icons and back, stays that way after a reload, and every link keeps its name.
 - [ ] Settings is at the bottom of the sidebar, and still last with the keyboard.
 - [ ] The open page is marked in the tab bar by a pill and a heavier label, not only by colour.
 - [ ] The sidebar and the tab bar stand out from the page in light and dark.
