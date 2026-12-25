@@ -15,26 +15,39 @@ const TILE_COLOURS: Record<IconColour, string> = {
   slate: "bg-icon-slate/12 text-icon-slate",
 };
 
+const TILE_SIZES = {
+  md: { tile: "size-9 rounded-sm", icon: "size-[22px]" },
+  lg: { tile: "size-12 rounded-md", icon: "size-7" },
+};
+
 interface IconTileProps {
   icon: IconName;
   colour: IconColour;
+  /** `md` in lists and tiles, `lg` next to a page's or form's heading. */
+  size?: keyof typeof TILE_SIZES;
 }
 
 /**
  * An icon on a soft tile of its colour (UI.md 4.6, 5.3). Decorative: the name of the category or
  * goal is always next to it, so screen readers skip it.
  */
-export function IconTile({ icon, colour }: IconTileProps) {
+export function IconTile({ icon, colour, size = "md" }: IconTileProps) {
   const { soft, solid } = ICON_PATHS[icon];
   return (
     <span
       aria-hidden
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-sm",
+        "inline-flex shrink-0 items-center justify-center",
+        TILE_SIZES[size].tile,
         TILE_COLOURS[colour],
       )}
     >
-      <svg viewBox="0 0 24 24" fill="currentColor" className="size-[22px]" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className={TILE_SIZES[size].icon}
+        aria-hidden="true"
+      >
         <path d={soft} opacity={0.35} />
         <path d={solid} />
       </svg>

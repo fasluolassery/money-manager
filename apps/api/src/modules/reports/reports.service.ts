@@ -5,6 +5,7 @@ import {
   type HomeResponse,
   monthBounds,
   monthOf,
+  PLAIN_LOOK,
   type ReportsComparisonQuery,
   type ReportsComparisonResponse,
   type ReportsSummaryQuery,
@@ -54,7 +55,7 @@ async function loadProfile({ usersRepository, clock }: ReportsServiceDeps, userI
   return { ...profile, today: todayIn(profile.timezone, clock.now()) };
 }
 
-/** Adds each category's name and emoji to rows that carry only its id. */
+/** Adds each category's name, icon and colour to rows that carry only its id. */
 async function labelled<T extends { categoryId: string }>(
   { categoriesRepository }: ReportsServiceDeps,
   userId: string,
@@ -68,7 +69,8 @@ async function labelled<T extends { categoryId: string }>(
       ...row,
       categoryId: row.categoryId as CategoryId,
       name: category?.name ?? "",
-      emoji: category?.emoji ?? "",
+      icon: category?.icon ?? PLAIN_LOOK.icon,
+      colour: category?.colour ?? PLAIN_LOOK.colour,
     };
   });
 }

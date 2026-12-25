@@ -15,28 +15,33 @@ import {
 } from "./categories.domain.js";
 
 describe("DEFAULT_CATEGORIES", () => {
-  it("[FR-5.4] has the 8 expense categories with their emojis", () => {
+  it("[FR-5.4] has the 8 expense categories with their icons and colours", () => {
     const expense = DEFAULT_CATEGORIES.filter((c) => c.type === "expense");
-    expect(expense.map((c) => `${c.emoji} ${c.name}`)).toEqual([
-      "🍔 Food",
-      "🚌 Transport",
-      "🏠 Rent",
-      "🧾 Bills",
-      "🛍️ Shopping",
-      "💊 Health",
-      "🎬 Entertainment",
-      "📦 Other",
+    expect(expense.map((c) => `${c.name}: ${c.colour} ${c.icon}`)).toEqual([
+      "Food: orange burger",
+      "Transport: blue bus",
+      "Rent: violet house",
+      "Bills: slate receipt",
+      "Shopping: pink bag",
+      "Health: teal heart",
+      "Entertainment: green play",
+      "Other: amber box",
     ]);
   });
 
-  it("[FR-5.4] has the 2 income categories with their emojis", () => {
+  it("[FR-5.4] has the 2 income categories with their icons and colours", () => {
     const income = DEFAULT_CATEGORIES.filter((c) => c.type === "income");
-    expect(income.map((c) => `${c.emoji} ${c.name}`)).toEqual(["💼 Salary", "💰 Other income"]);
+    expect(income.map((c) => `${c.name}: ${c.colour} ${c.icon}`)).toEqual([
+      "Salary: green briefcase",
+      "Other income: teal wallet",
+    ]);
   });
 
   it("[FR-5.4] [FR-8.9] has Lending as the only built-in category, of type both", () => {
     const builtIn = DEFAULT_CATEGORIES.filter((c) => c.builtIn);
-    expect(builtIn).toEqual([{ name: "Lending", emoji: "🤝", type: "both", builtIn: true }]);
+    expect(builtIn).toEqual([
+      { name: "Lending", icon: "exchange", colour: "plum", type: "both", builtIn: true },
+    ]);
   });
 
   it("[FR-5.6] has names that stay unique when case is ignored", () => {
@@ -56,7 +61,8 @@ const NOW = new Date("2026-11-24T10:00:00.000Z");
 const FOOD = {
   id: "6730f1a2b3c4d5e6f7a8b9c0" as CategoryId,
   name: "Food",
-  emoji: "🍔",
+  icon: "burger" as const,
+  colour: "orange" as const,
   type: "expense" as const,
   builtIn: false,
   version: 1,
@@ -80,11 +86,18 @@ function ruleMessage(run: () => void): string | undefined {
 
 describe("buildNewCategory and buildCategoryChanges", () => {
   it("[FR-5.5] [FR-5.6] builds a user category with its lowercase name at version 1", () => {
-    expect(buildNewCategory("u", { name: "Café", emoji: "☕", type: "expense" }, NOW)).toEqual({
+    expect(
+      buildNewCategory(
+        "u",
+        { name: "Café", icon: "coffee", colour: "amber", type: "expense" },
+        NOW,
+      ),
+    ).toEqual({
       userId: "u",
       name: "Café",
       nameLower: "café",
-      emoji: "☕",
+      icon: "coffee",
+      colour: "amber",
       type: "expense",
       builtIn: false,
       idempotencyKey: null,
@@ -100,8 +113,11 @@ describe("buildNewCategory and buildCategoryChanges", () => {
       nameLower: "meals",
       updatedAt: NOW,
     });
-    expect(buildCategoryChanges({ version: 1, emoji: "🥗", type: "income" }, NOW)).toEqual({
-      emoji: "🥗",
+    expect(
+      buildCategoryChanges({ version: 1, icon: "cutlery", colour: "teal", type: "income" }, NOW),
+    ).toEqual({
+      icon: "cutlery",
+      colour: "teal",
       type: "income",
       updatedAt: NOW,
     });
@@ -109,8 +125,10 @@ describe("buildNewCategory and buildCategoryChanges", () => {
 });
 
 describe("category rules", () => {
-  it("[FR-8.9] [FR-5.3] lets Lending change its emoji but not its name or type", () => {
-    expect(ruleMessage(() => assertEditable(LENDING, { version: 1, emoji: "💸" }))).toBeUndefined();
+  it("[FR-8.9] [FR-5.3] lets Lending change its icon and colour but not its name or type", () => {
+    expect(
+      ruleMessage(() => assertEditable(LENDING, { version: 1, icon: "coins", colour: "amber" })),
+    ).toBeUndefined();
     expect(ruleMessage(() => assertEditable(LENDING, { version: 1, name: "Loans" }))).toBe(
       RULE_MESSAGES.lendingCategoryLocked,
     );

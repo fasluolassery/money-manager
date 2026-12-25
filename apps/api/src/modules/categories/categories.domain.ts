@@ -2,7 +2,9 @@ import {
   type CategoryId,
   type CategoryResponse,
   type CreateCategoryBody,
+  type IconLook,
   INITIAL_RECORD_VERSION,
+  LENDING_LOOK,
   RULE_MESSAGES,
   toId,
   type UpdateCategoryBody,
@@ -12,50 +14,29 @@ import { RuleViolationError } from "../../errors.js";
 export type CategoryType = "expense" | "income" | "both";
 
 /** A category as services see it: plain values, no database types (DESIGN 5.3). */
-export type Category = {
+export type Category = IconLook & {
   id: CategoryId;
   name: string;
-  emoji: string;
   type: CategoryType;
   builtIn: boolean;
   version: number;
 };
 
-export type DefaultCategory = {
-  name: string;
-  emoji: string;
-  type: CategoryType;
-  /** True only for Lending (FR-5.4, Spec Rule 8). */
-  builtIn: boolean;
-};
-
-const expense = (emoji: string, name: string): DefaultCategory => ({
-  name,
-  emoji,
-  type: "expense",
-  builtIn: false,
-});
-
-const income = (emoji: string, name: string): DefaultCategory => ({
-  name,
-  emoji,
-  type: "income",
-  builtIn: false,
-});
+export type DefaultCategory = Pick<Category, "name" | "icon" | "colour" | "type" | "builtIn">;
 
 /** The categories every new user starts with (FR-5.4, Spec Rule 5), Lending last. */
 export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
-  expense("🍔", "Food"),
-  expense("🚌", "Transport"),
-  expense("🏠", "Rent"),
-  expense("🧾", "Bills"),
-  expense("🛍️", "Shopping"),
-  expense("💊", "Health"),
-  expense("🎬", "Entertainment"),
-  expense("📦", "Other"),
-  income("💼", "Salary"),
-  income("💰", "Other income"),
-  { name: "Lending", emoji: "🤝", type: "both", builtIn: true },
+  { name: "Food", icon: "burger", colour: "orange", type: "expense", builtIn: false },
+  { name: "Transport", icon: "bus", colour: "blue", type: "expense", builtIn: false },
+  { name: "Rent", icon: "house", colour: "violet", type: "expense", builtIn: false },
+  { name: "Bills", icon: "receipt", colour: "slate", type: "expense", builtIn: false },
+  { name: "Shopping", icon: "bag", colour: "pink", type: "expense", builtIn: false },
+  { name: "Health", icon: "heart", colour: "teal", type: "expense", builtIn: false },
+  { name: "Entertainment", icon: "play", colour: "green", type: "expense", builtIn: false },
+  { name: "Other", icon: "box", colour: "amber", type: "expense", builtIn: false },
+  { name: "Salary", icon: "briefcase", colour: "green", type: "income", builtIn: false },
+  { name: "Other income", icon: "wallet", colour: "teal", type: "income", builtIn: false },
+  { name: "Lending", ...LENDING_LOOK, type: "both", builtIn: true },
 ];
 
 /** The lowercase copy that makes names unique per user, ignoring case (FR-5.6, DESIGN 5.1). */
@@ -73,7 +54,7 @@ export type NewCategory = Omit<Category, "id"> & {
 };
 
 /** What `PATCH /categories/:id` writes; the repository adds the version bump. */
-export type CategoryChanges = Partial<Pick<Category, "name" | "emoji" | "type">> & {
+export type CategoryChanges = Partial<Pick<Category, "name" | "icon" | "colour" | "type">> & {
   nameLower?: string;
   updatedAt: Date;
 };
@@ -83,7 +64,8 @@ export function buildNewCategory(userId: string, body: CreateCategoryBody, now: 
     userId,
     name: body.name,
     nameLower: categoryNameLower(body.name),
-    emoji: body.emoji,
+    icon: body.icon,
+    colour: body.colour,
     type: body.type,
     builtIn: false,
     idempotencyKey: body.idempotencyKey ?? null,
@@ -97,13 +79,14 @@ export function buildNewCategory(userId: string, body: CreateCategoryBody, now: 
 export function buildCategoryChanges(body: UpdateCategoryBody, now: Date): CategoryChanges {
   return {
     ...(body.name !== undefined && { name: body.name, nameLower: categoryNameLower(body.name) }),
-    ...(body.emoji !== undefined && { emoji: body.emoji }),
+    ...(body.icon !== undefined && { icon: body.icon }),
+    ...(body.colour !== undefined && { colour: body.colour }),
     ...(body.type !== undefined && { type: body.type }),
     updatedAt: now,
   };
 }
 
-/** Lending can get a new emoji, but never a new name or type (FR-8.9, FR-5.3). */
+/** Lending can get a new icon and colour, but never a new name or type (FR-8.9, FR-5.3). */
 export function assertEditable(category: Pick<Category, "builtIn">, body: UpdateCategoryBody) {
   if (category.builtIn && (body.name !== undefined || body.type !== undefined)) {
     throw new RuleViolationError(RULE_MESSAGES.lendingCategoryLocked);
@@ -143,7 +126,8 @@ export function toCategoryResponse(category: Category): CategoryResponse {
   return {
     id: toId(category.id),
     name: category.name,
-    emoji: category.emoji,
+    icon: category.icon,
+    colour: category.colour,
     type: category.type,
     builtIn: category.builtIn,
     version: category.version,

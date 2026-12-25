@@ -10,19 +10,20 @@ vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
-const category = (id: string, name: string, emoji: string, type: string, builtIn = false) => ({
+const category = (id: string, name: string, look: string, type: string, builtIn = false) => ({
   id: id.padEnd(24, "0"),
   name,
-  emoji,
+  icon: look.split(" ")[1],
+  colour: look.split(" ")[0],
   type,
   builtIn,
   version: 1,
 });
 const CATEGORIES = [
-  category("a1", "Food", "🍔", "expense"),
-  category("a2", "Rent", "🏠", "expense"),
-  category("b1", "Salary", "💼", "income"),
-  category("c1", "Lending", "🤝", "both", true),
+  category("a1", "Food", "orange burger", "expense"),
+  category("a2", "Rent", "violet house", "expense"),
+  category("b1", "Salary", "green briefcase", "income"),
+  category("c1", "Lending", "plum exchange", "both", true),
 ];
 
 type Reply = { status: number; body: unknown };
@@ -67,7 +68,7 @@ function renderPage() {
 }
 
 describe("SettingsCategoriesPage", () => {
-  it("[FR-5.5] lists categories by type with their emoji, Lending built in and locked", async () => {
+  it("[FR-5.5] lists categories by type with their icon, Lending built in and locked", async () => {
     renderPage();
     expect(await screen.findByRole("button", { name: "Edit Food" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Edit Salary" })).toBeTruthy();
@@ -89,6 +90,43 @@ describe("SettingsCategoriesPage", () => {
   });
 });
 
+describe("SettingsCategoriesPage icons", () => {
+  it("[FR-5.3] [FR-5.5] saves the icon and colour chosen for a new category", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Add category" }));
+    await userEvent.type(await screen.findByLabelText("Name"), "Pets");
+    await userEvent.click(screen.getByRole("button", { name: "Change icon: slate tag" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Paw" }));
+    await userEvent.click(screen.getByRole("button", { name: "Pink" }));
+    expect(screen.getByRole("button", { name: "Paw" }).getAttribute("aria-pressed")).toBe("true");
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+
+    await vi.waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({
+      method: "POST",
+      body: { name: "Pets", icon: "paw", colour: "pink", type: "expense" },
+    });
+  });
+
+  it("[FR-5.3] changes only the colour of a category I already have", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Edit Food" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Change icon: orange burger" }),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Teal" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Save" }));
+
+    await vi.waitFor(() => expect(writes).toHaveLength(1));
+    expect(writes[0]).toMatchObject({
+      method: "PATCH",
+      body: { version: 1, name: "Food", icon: "burger", colour: "teal" },
+    });
+  });
+});
+
 describe("SettingsCategoriesPage delete", () => {
   it("[FR-5.8] deleting a used category needs a target of the same type", async () => {
     writeReplies = [failure(422, "RULE_VIOLATION", RULE_MESSAGES.moveTargetRequired)];
@@ -100,9 +138,9 @@ describe("SettingsCategoriesPage delete", () => {
     const move = await screen.findByRole("button", { name: "Move and delete" });
     expect(move.hasAttribute("disabled")).toBe(true);
     const targets = screen.getAllByRole("radio").map((r) => r.parentElement?.textContent);
-    expect(targets).toEqual(["🏠 Rent"]);
+    expect(targets).toEqual(["Rent"]);
 
-    await userEvent.click(screen.getByRole("radio", { name: "🏠 Rent" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Rent" }));
     await userEvent.click(move);
 
     await vi.waitFor(() => expect(writes).toHaveLength(2));

@@ -6,12 +6,14 @@ import {
   type LendingResponse,
   todayIn,
 } from "@money-manager/shared";
+import { LENDING_LOOK } from "@money-manager/shared/icons";
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
@@ -77,9 +79,7 @@ function RecordSummary({
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="text-display" aria-hidden>
-          🤝
-        </span>
+        <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} size="lg" />
         <h1 className="flex-1 text-heading text-text">{recordLine(record)}</h1>
         <LendingStatus record={record} today={today} />
       </div>

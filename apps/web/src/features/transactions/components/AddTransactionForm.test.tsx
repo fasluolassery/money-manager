@@ -19,19 +19,20 @@ const ME = {
   onboardedAt: "2026-11-01T00:00:00.000Z",
   version: 1,
 };
-const category = (id: string, name: string, emoji: string, type: string, builtIn = false) => ({
+const category = (id: string, name: string, look: string, type: string, builtIn = false) => ({
   id,
   name,
-  emoji,
+  icon: look.split(" ")[1],
+  colour: look.split(" ")[0],
   type,
   builtIn,
   version: 1,
 });
 const CATEGORIES = [
-  category("6730f1a2b3c4d5e6f7a8b901", "Food", "🍔", "expense"),
-  category("6730f1a2b3c4d5e6f7a8b902", "Rent", "🏠", "expense"),
-  category("6730f1a2b3c4d5e6f7a8b903", "Salary", "💼", "income"),
-  category("6730f1a2b3c4d5e6f7a8b904", "Lending", "🤝", "both", true),
+  category("6730f1a2b3c4d5e6f7a8b901", "Food", "orange burger", "expense"),
+  category("6730f1a2b3c4d5e6f7a8b902", "Rent", "violet house", "expense"),
+  category("6730f1a2b3c4d5e6f7a8b903", "Salary", "green briefcase", "income"),
+  category("6730f1a2b3c4d5e6f7a8b904", "Lending", "plum exchange", "both", true),
 ];
 const RECENT = [{ categoryId: "6730f1a2b3c4d5e6f7a8b902" }];
 const SAVED = {

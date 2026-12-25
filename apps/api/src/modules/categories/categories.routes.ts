@@ -35,7 +35,7 @@ registerRoute({
   responseSchema: categoryResponseSchema,
   additionalResponses: {
     201: { description: "Created; the body is the same as for 200" },
-    400: { description: "Invalid name, emoji or type (VALIDATION_ERROR)" },
+    400: { description: "Invalid name, icon, colour or type (VALIDATION_ERROR)" },
     409: { description: "The user already has a category with that name (CONFLICT)" },
   },
 });
@@ -43,12 +43,13 @@ registerRoute({
 registerRoute({
   method: "PATCH",
   path: "/api/v1/categories/{id}",
-  summary: "Rename, change the emoji, or change the type while the category has no transactions",
+  summary:
+    "Rename, change the icon or colour, or change the type while the category has no transactions",
   auth: true,
   requestSchema: updateCategoryBodySchema,
   responseSchema: categoryResponseSchema,
   additionalResponses: {
-    400: { description: "Invalid name, emoji or type (VALIDATION_ERROR)" },
+    400: { description: "Invalid name, icon, colour or type (VALIDATION_ERROR)" },
     404: notFound,
     409: { description: "Name already taken (CONFLICT), or changed elsewhere (STALE_RECORD)" },
     422: {

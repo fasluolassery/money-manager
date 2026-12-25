@@ -1297,8 +1297,68 @@
                           "name": {
                             "type": "string"
                           },
-                          "emoji": {
-                            "type": "string"
+                          "icon": {
+                            "type": "string",
+                            "enum": [
+                              "burger",
+                              "cutlery",
+                              "coffee",
+                              "basket",
+                              "bus",
+                              "car",
+                              "bike",
+                              "train",
+                              "plane",
+                              "fuel",
+                              "house",
+                              "receipt",
+                              "bulb",
+                              "drop",
+                              "wifi",
+                              "phone",
+                              "sofa",
+                              "wrench",
+                              "bag",
+                              "shirt",
+                              "gift",
+                              "box",
+                              "heart",
+                              "pill",
+                              "dumbbell",
+                              "play",
+                              "gamepad",
+                              "music",
+                              "book",
+                              "camera",
+                              "briefcase",
+                              "wallet",
+                              "coins",
+                              "bank",
+                              "card",
+                              "exchange",
+                              "target",
+                              "beach",
+                              "laptop",
+                              "lifebuoy",
+                              "graduation",
+                              "paw",
+                              "tag",
+                              "star"
+                            ]
+                          },
+                          "colour": {
+                            "type": "string",
+                            "enum": [
+                              "violet",
+                              "orange",
+                              "teal",
+                              "plum",
+                              "amber",
+                              "pink",
+                              "blue",
+                              "green",
+                              "slate"
+                            ]
                           },
                           "type": {
                             "type": "string",
@@ -1313,7 +1373,7 @@
                             "maximum": 9007199254740991
                           }
                         },
-                        "required": ["id", "name", "emoji", "type", "builtIn", "version"],
+                        "required": ["id", "name", "icon", "colour", "type", "builtIn", "version"],
                         "additionalProperties": false
                       }
                     }
@@ -1353,8 +1413,68 @@
                         "name": {
                           "type": "string"
                         },
-                        "emoji": {
-                          "type": "string"
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "burger",
+                            "cutlery",
+                            "coffee",
+                            "basket",
+                            "bus",
+                            "car",
+                            "bike",
+                            "train",
+                            "plane",
+                            "fuel",
+                            "house",
+                            "receipt",
+                            "bulb",
+                            "drop",
+                            "wifi",
+                            "phone",
+                            "sofa",
+                            "wrench",
+                            "bag",
+                            "shirt",
+                            "gift",
+                            "box",
+                            "heart",
+                            "pill",
+                            "dumbbell",
+                            "play",
+                            "gamepad",
+                            "music",
+                            "book",
+                            "camera",
+                            "briefcase",
+                            "wallet",
+                            "coins",
+                            "bank",
+                            "card",
+                            "exchange",
+                            "target",
+                            "beach",
+                            "laptop",
+                            "lifebuoy",
+                            "graduation",
+                            "paw",
+                            "tag",
+                            "star"
+                          ]
+                        },
+                        "colour": {
+                          "type": "string",
+                          "enum": [
+                            "violet",
+                            "orange",
+                            "teal",
+                            "plum",
+                            "amber",
+                            "pink",
+                            "blue",
+                            "green",
+                            "slate"
+                          ]
                         },
                         "type": {
                           "type": "string",
@@ -1369,7 +1489,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": ["id", "name", "emoji", "type", "builtIn", "version"],
+                      "required": ["id", "name", "icon", "colour", "type", "builtIn", "version"],
                       "additionalProperties": false
                     }
                   }
@@ -1381,7 +1501,7 @@
             "description": "Created; the body is the same as for 200"
           },
           "400": {
-            "description": "Invalid name, emoji or type (VALIDATION_ERROR)"
+            "description": "Invalid name, icon, colour or type (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"
@@ -1402,9 +1522,68 @@
                     "minLength": 1,
                     "maxLength": 40
                   },
-                  "emoji": {
+                  "icon": {
                     "type": "string",
-                    "description": "Exactly one emoji"
+                    "enum": [
+                      "burger",
+                      "cutlery",
+                      "coffee",
+                      "basket",
+                      "bus",
+                      "car",
+                      "bike",
+                      "train",
+                      "plane",
+                      "fuel",
+                      "house",
+                      "receipt",
+                      "bulb",
+                      "drop",
+                      "wifi",
+                      "phone",
+                      "sofa",
+                      "wrench",
+                      "bag",
+                      "shirt",
+                      "gift",
+                      "box",
+                      "heart",
+                      "pill",
+                      "dumbbell",
+                      "play",
+                      "gamepad",
+                      "music",
+                      "book",
+                      "camera",
+                      "briefcase",
+                      "wallet",
+                      "coins",
+                      "bank",
+                      "card",
+                      "exchange",
+                      "target",
+                      "beach",
+                      "laptop",
+                      "lifebuoy",
+                      "graduation",
+                      "paw",
+                      "tag",
+                      "star"
+                    ]
+                  },
+                  "colour": {
+                    "type": "string",
+                    "enum": [
+                      "violet",
+                      "orange",
+                      "teal",
+                      "plum",
+                      "amber",
+                      "pink",
+                      "blue",
+                      "green",
+                      "slate"
+                    ]
                   },
                   "type": {
                     "type": "string",
@@ -1416,7 +1595,7 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": ["name", "emoji", "type"],
+                "required": ["name", "icon", "colour", "type"],
                 "additionalProperties": false
               }
             }
@@ -1426,7 +1605,7 @@
     },
     "/api/v1/categories/{id}": {
       "patch": {
-        "summary": "Rename, change the emoji, or change the type while the category has no transactions",
+        "summary": "Rename, change the icon or colour, or change the type while the category has no transactions",
         "operationId": "patchv1_categories_id",
         "responses": {
           "200": {
@@ -1451,8 +1630,68 @@
                         "name": {
                           "type": "string"
                         },
-                        "emoji": {
-                          "type": "string"
+                        "icon": {
+                          "type": "string",
+                          "enum": [
+                            "burger",
+                            "cutlery",
+                            "coffee",
+                            "basket",
+                            "bus",
+                            "car",
+                            "bike",
+                            "train",
+                            "plane",
+                            "fuel",
+                            "house",
+                            "receipt",
+                            "bulb",
+                            "drop",
+                            "wifi",
+                            "phone",
+                            "sofa",
+                            "wrench",
+                            "bag",
+                            "shirt",
+                            "gift",
+                            "box",
+                            "heart",
+                            "pill",
+                            "dumbbell",
+                            "play",
+                            "gamepad",
+                            "music",
+                            "book",
+                            "camera",
+                            "briefcase",
+                            "wallet",
+                            "coins",
+                            "bank",
+                            "card",
+                            "exchange",
+                            "target",
+                            "beach",
+                            "laptop",
+                            "lifebuoy",
+                            "graduation",
+                            "paw",
+                            "tag",
+                            "star"
+                          ]
+                        },
+                        "colour": {
+                          "type": "string",
+                          "enum": [
+                            "violet",
+                            "orange",
+                            "teal",
+                            "plum",
+                            "amber",
+                            "pink",
+                            "blue",
+                            "green",
+                            "slate"
+                          ]
                         },
                         "type": {
                           "type": "string",
@@ -1467,7 +1706,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": ["id", "name", "emoji", "type", "builtIn", "version"],
+                      "required": ["id", "name", "icon", "colour", "type", "builtIn", "version"],
                       "additionalProperties": false
                     }
                   }
@@ -1476,7 +1715,7 @@
             }
           },
           "400": {
-            "description": "Invalid name, emoji or type (VALIDATION_ERROR)"
+            "description": "Invalid name, icon, colour or type (VALIDATION_ERROR)"
           },
           "401": {
             "description": "No valid session"
@@ -1508,9 +1747,68 @@
                     "minLength": 1,
                     "maxLength": 40
                   },
-                  "emoji": {
+                  "icon": {
                     "type": "string",
-                    "description": "Exactly one emoji"
+                    "enum": [
+                      "burger",
+                      "cutlery",
+                      "coffee",
+                      "basket",
+                      "bus",
+                      "car",
+                      "bike",
+                      "train",
+                      "plane",
+                      "fuel",
+                      "house",
+                      "receipt",
+                      "bulb",
+                      "drop",
+                      "wifi",
+                      "phone",
+                      "sofa",
+                      "wrench",
+                      "bag",
+                      "shirt",
+                      "gift",
+                      "box",
+                      "heart",
+                      "pill",
+                      "dumbbell",
+                      "play",
+                      "gamepad",
+                      "music",
+                      "book",
+                      "camera",
+                      "briefcase",
+                      "wallet",
+                      "coins",
+                      "bank",
+                      "card",
+                      "exchange",
+                      "target",
+                      "beach",
+                      "laptop",
+                      "lifebuoy",
+                      "graduation",
+                      "paw",
+                      "tag",
+                      "star"
+                    ]
+                  },
+                  "colour": {
+                    "type": "string",
+                    "enum": [
+                      "violet",
+                      "orange",
+                      "teal",
+                      "plum",
+                      "amber",
+                      "pink",
+                      "blue",
+                      "green",
+                      "slate"
+                    ]
                   },
                   "type": {
                     "type": "string",
@@ -4343,8 +4641,68 @@
                               "name": {
                                 "type": "string"
                               },
-                              "emoji": {
-                                "type": "string"
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "burger",
+                                  "cutlery",
+                                  "coffee",
+                                  "basket",
+                                  "bus",
+                                  "car",
+                                  "bike",
+                                  "train",
+                                  "plane",
+                                  "fuel",
+                                  "house",
+                                  "receipt",
+                                  "bulb",
+                                  "drop",
+                                  "wifi",
+                                  "phone",
+                                  "sofa",
+                                  "wrench",
+                                  "bag",
+                                  "shirt",
+                                  "gift",
+                                  "box",
+                                  "heart",
+                                  "pill",
+                                  "dumbbell",
+                                  "play",
+                                  "gamepad",
+                                  "music",
+                                  "book",
+                                  "camera",
+                                  "briefcase",
+                                  "wallet",
+                                  "coins",
+                                  "bank",
+                                  "card",
+                                  "exchange",
+                                  "target",
+                                  "beach",
+                                  "laptop",
+                                  "lifebuoy",
+                                  "graduation",
+                                  "paw",
+                                  "tag",
+                                  "star"
+                                ]
+                              },
+                              "colour": {
+                                "type": "string",
+                                "enum": [
+                                  "violet",
+                                  "orange",
+                                  "teal",
+                                  "plum",
+                                  "amber",
+                                  "pink",
+                                  "blue",
+                                  "green",
+                                  "slate"
+                                ]
                               },
                               "spent": {
                                 "type": "integer",
@@ -4357,7 +4715,7 @@
                                 "maximum": 100
                               }
                             },
-                            "required": ["categoryId", "name", "emoji", "spent", "share"],
+                            "required": ["categoryId", "name", "icon", "colour", "spent", "share"],
                             "additionalProperties": false
                           }
                         },
@@ -4714,8 +5072,68 @@
                               "name": {
                                 "type": "string"
                               },
-                              "emoji": {
-                                "type": "string"
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "burger",
+                                  "cutlery",
+                                  "coffee",
+                                  "basket",
+                                  "bus",
+                                  "car",
+                                  "bike",
+                                  "train",
+                                  "plane",
+                                  "fuel",
+                                  "house",
+                                  "receipt",
+                                  "bulb",
+                                  "drop",
+                                  "wifi",
+                                  "phone",
+                                  "sofa",
+                                  "wrench",
+                                  "bag",
+                                  "shirt",
+                                  "gift",
+                                  "box",
+                                  "heart",
+                                  "pill",
+                                  "dumbbell",
+                                  "play",
+                                  "gamepad",
+                                  "music",
+                                  "book",
+                                  "camera",
+                                  "briefcase",
+                                  "wallet",
+                                  "coins",
+                                  "bank",
+                                  "card",
+                                  "exchange",
+                                  "target",
+                                  "beach",
+                                  "laptop",
+                                  "lifebuoy",
+                                  "graduation",
+                                  "paw",
+                                  "tag",
+                                  "star"
+                                ]
+                              },
+                              "colour": {
+                                "type": "string",
+                                "enum": [
+                                  "violet",
+                                  "orange",
+                                  "teal",
+                                  "plum",
+                                  "amber",
+                                  "pink",
+                                  "blue",
+                                  "green",
+                                  "slate"
+                                ]
                               },
                               "spent": {
                                 "type": "integer",
@@ -4728,7 +5146,7 @@
                                 "maximum": 100
                               }
                             },
-                            "required": ["categoryId", "name", "emoji", "spent", "share"],
+                            "required": ["categoryId", "name", "icon", "colour", "spent", "share"],
                             "additionalProperties": false
                           }
                         }
@@ -4879,8 +5297,68 @@
                               "name": {
                                 "type": "string"
                               },
-                              "emoji": {
-                                "type": "string"
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "burger",
+                                  "cutlery",
+                                  "coffee",
+                                  "basket",
+                                  "bus",
+                                  "car",
+                                  "bike",
+                                  "train",
+                                  "plane",
+                                  "fuel",
+                                  "house",
+                                  "receipt",
+                                  "bulb",
+                                  "drop",
+                                  "wifi",
+                                  "phone",
+                                  "sofa",
+                                  "wrench",
+                                  "bag",
+                                  "shirt",
+                                  "gift",
+                                  "box",
+                                  "heart",
+                                  "pill",
+                                  "dumbbell",
+                                  "play",
+                                  "gamepad",
+                                  "music",
+                                  "book",
+                                  "camera",
+                                  "briefcase",
+                                  "wallet",
+                                  "coins",
+                                  "bank",
+                                  "card",
+                                  "exchange",
+                                  "target",
+                                  "beach",
+                                  "laptop",
+                                  "lifebuoy",
+                                  "graduation",
+                                  "paw",
+                                  "tag",
+                                  "star"
+                                ]
+                              },
+                              "colour": {
+                                "type": "string",
+                                "enum": [
+                                  "violet",
+                                  "orange",
+                                  "teal",
+                                  "plum",
+                                  "amber",
+                                  "pink",
+                                  "blue",
+                                  "green",
+                                  "slate"
+                                ]
                               },
                               "spent": {
                                 "type": "integer",
@@ -4901,7 +5379,8 @@
                             "required": [
                               "categoryId",
                               "name",
-                              "emoji",
+                              "icon",
+                              "colour",
                               "spent",
                               "previousSpent",
                               "change"
@@ -6325,7 +6804,7 @@
                       "properties": {
                         "formatVersion": {
                           "type": "number",
-                          "const": 1
+                          "const": 2
                         },
                         "exportedAt": {
                           "type": "string",
@@ -6418,8 +6897,68 @@
                               "name": {
                                 "type": "string"
                               },
-                              "emoji": {
-                                "type": "string"
+                              "icon": {
+                                "type": "string",
+                                "enum": [
+                                  "burger",
+                                  "cutlery",
+                                  "coffee",
+                                  "basket",
+                                  "bus",
+                                  "car",
+                                  "bike",
+                                  "train",
+                                  "plane",
+                                  "fuel",
+                                  "house",
+                                  "receipt",
+                                  "bulb",
+                                  "drop",
+                                  "wifi",
+                                  "phone",
+                                  "sofa",
+                                  "wrench",
+                                  "bag",
+                                  "shirt",
+                                  "gift",
+                                  "box",
+                                  "heart",
+                                  "pill",
+                                  "dumbbell",
+                                  "play",
+                                  "gamepad",
+                                  "music",
+                                  "book",
+                                  "camera",
+                                  "briefcase",
+                                  "wallet",
+                                  "coins",
+                                  "bank",
+                                  "card",
+                                  "exchange",
+                                  "target",
+                                  "beach",
+                                  "laptop",
+                                  "lifebuoy",
+                                  "graduation",
+                                  "paw",
+                                  "tag",
+                                  "star"
+                                ]
+                              },
+                              "colour": {
+                                "type": "string",
+                                "enum": [
+                                  "violet",
+                                  "orange",
+                                  "teal",
+                                  "plum",
+                                  "amber",
+                                  "pink",
+                                  "blue",
+                                  "green",
+                                  "slate"
+                                ]
                               },
                               "type": {
                                 "type": "string",
@@ -6447,7 +6986,8 @@
                             "required": [
                               "id",
                               "name",
-                              "emoji",
+                              "icon",
+                              "colour",
                               "type",
                               "builtIn",
                               "createdAt",

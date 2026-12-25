@@ -1,7 +1,9 @@
 import type { CalendarDate, LendingResponse } from "@money-manager/shared";
 import { formatListDate } from "@money-manager/shared";
+import { LENDING_LOOK } from "@money-manager/shared/icons";
 import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
@@ -31,9 +33,7 @@ export function LendingCard({ record, today }: { record: LendingResponse; today:
     <Card className="px-4 py-3 md:px-5">
       <Link to={`/plan/lending/${record.id}`} className="flex flex-col gap-2 text-text">
         <span className="flex items-center gap-3">
-          <span className="text-heading" aria-hidden>
-            🤝
-          </span>
+          <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <span className="truncate text-body">{recordLine(record)}</span>
             <LendingStatus record={record} today={today} />

@@ -145,11 +145,11 @@ The first version includes:
 1. **FR-5.1** **Transactions:** add, edit and delete income and expenses (see Rule 4).
 2. **Categories:** single level, no subcategories.
    - **FR-5.2** Every category is either an **expense** or an **income** category (except the built-in Lending category, see Rule 8).
-   - **FR-5.3** Every category has an emoji icon, which I can change.
+   - **FR-5.3** Every category has an icon and a colour, chosen from Outgo's own set (UI.md 4.6), which I can change.
    - **FR-5.4** New users start with a default set:
-     - Expense: 🍔 Food, 🚌 Transport, 🏠 Rent, 🧾 Bills, 🛍️ Shopping, 💊 Health, 🎬 Entertainment, 📦 Other
-     - Income: 💼 Salary, 💰 Other income
-     - Built-in: 🤝 Lending
+     - Expense: Food (orange burger), Transport (blue bus), Rent (violet house), Bills (slate receipt), Shopping (pink bag), Health (teal heart), Entertainment (green play button), Other (amber box)
+     - Income: Salary (green briefcase), Other income (teal wallet)
+     - Built-in: Lending (plum exchange arrows)
    - **FR-5.5** I can add, rename and delete categories.
    - **FR-5.6** Category names are unique per user, ignoring upper/lower case.
    - **FR-5.7** A category's type cannot be changed once it has transactions.
@@ -333,7 +333,7 @@ Direction is either **I lent** (they owe me) or **I borrowed** (I owe them). **F
 
 **User:** id, Google account id, name, email, timezone, opening balance, opening balance date, last backup date.
 
-**Category:** id, user, name, emoji, type (expense, income or both), built-in flag.
+**Category:** id, user, name, icon, colour, type (expense, income or both), built-in flag.
 - Built-in categories (Lending) cannot be renamed or deleted. Lending has type "both", since it holds both expenses and income (Rule 8). User-created categories are expense or income.
 
 **Transaction:** id, user, type (expense or income), amount, currency, category, date, payee, note, source, source id, deletedAt.
@@ -752,7 +752,7 @@ One word per idea, used the same way in the docs, the code, the API and the UI. 
 | --- | --- | --- |
 | **Transaction** | One expense or income entry. The only thing that affects totals. | `Transaction`, collection `transactions`, `/transactions` |
 | **Manual transaction** | A transaction I entered myself. The only kind I can edit or trash directly. | `source.kind: "manual"` |
-| **Category** | A label on a transaction, with an emoji and a type (expense or income). | `Category`, `categories`, `/categories` |
+| **Category** | A label on a transaction, with an icon, a colour and a type (expense or income). | `Category`, `categories`, `/categories` |
 | **Lending (category)** | The built-in category for transactions created by lending records. | `builtIn: true`, `type: "both"` |
 | **Bill** | A recurring payment I want to be reminded about. | `Bill`, `bills`, `/bills` |
 | **Bill cycle** | One due date of a bill, closed by paying or skipping it. | `BillCycle`, `billCycles` |

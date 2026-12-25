@@ -46,8 +46,8 @@ function toProfile(document: ProfileDocument) {
 }
 
 function toCategory(document: WithId<CategoryDocument>) {
-  const { _id, name, emoji, type, builtIn } = document;
-  return { id: _id.toHexString(), name, emoji, type, builtIn, ...meta(document) };
+  const { _id, name, icon, colour, type, builtIn } = document;
+  return { id: _id.toHexString(), name, icon, colour, type, builtIn, ...meta(document) };
 }
 
 function toTransaction(document: WithId<TransactionDocument>) {

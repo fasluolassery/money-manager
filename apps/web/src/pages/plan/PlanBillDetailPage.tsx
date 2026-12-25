@@ -10,9 +10,11 @@ import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ErrorState } from "@/components/ErrorState.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBill } from "@/features/bills/api.js";
+import { billLook } from "@/features/bills/bill-look.js";
 import { BillStatusBadge } from "@/features/bills/components/BillCard.js";
 import { type BillConfirm, BillDialogs } from "@/features/bills/components/BillDialogs.js";
 import { BillFormSheet } from "@/features/bills/components/BillFormSheet.js";
@@ -39,14 +41,11 @@ interface BillSummaryProps {
 /** The bill's figures and its main actions, Pay and Skip (UI.md 3.6, FR-7.11, FR-7.15). */
 function BillSummary({ bill, today, onPay, onSkip, busy }: BillSummaryProps) {
   const { data: categories } = useCategories();
-  const emoji = categories?.find((c) => (c.id as string) === bill.categoryId)?.emoji ?? "🧾";
   const paused = bill.status === "paused";
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <span className="text-display" aria-hidden>
-          {emoji}
-        </span>
+        <IconTile {...billLook(bill, categories)} size="lg" />
         <h1 className="flex-1 text-heading text-text">{bill.name}</h1>
         <BillStatusBadge bill={bill} today={today} />
       </div>

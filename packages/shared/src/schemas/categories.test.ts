@@ -7,7 +7,7 @@ import {
 } from "./categories.js";
 import { VALIDATION_MESSAGES as M } from "./common.js";
 
-const VALID = { name: "Groceries", emoji: "🛒", type: "expense" };
+const VALID = { name: "Groceries", icon: "basket", colour: "green", type: "expense" };
 
 function messages(body: unknown): string[] {
   const result = createCategoryBodySchema.safeParse(body);
@@ -15,7 +15,7 @@ function messages(body: unknown): string[] {
 }
 
 describe("createCategoryBodySchema", () => {
-  it("[FR-5.5] [FR-5.3] needs a name, one emoji and a type", () => {
+  it("[FR-5.5] [FR-5.3] needs a name, an icon, a colour and a type", () => {
     expect(createCategoryBodySchema.parse(VALID)).toEqual(VALID);
     expect(createCategoryBodySchema.safeParse({ name: "Groceries" }).success).toBe(false);
   });
@@ -25,9 +25,10 @@ describe("createCategoryBodySchema", () => {
     expect(createCategoryBodySchema.safeParse({ ...VALID, type: "both" }).success).toBe(false);
   });
 
-  it("[FR-5.3] rejects an empty emoji, plain text and two emoji", () => {
-    for (const emoji of ["", "  ", "food", "🍔🍕"]) {
-      expect(messages({ ...VALID, emoji }), emoji).toEqual([M.emoji]);
+  it("[FR-5.3] rejects an icon or colour that isn't in the list", () => {
+    for (const other of ["", "  ", "rocket", "🍔"]) {
+      expect(messages({ ...VALID, icon: other }), other).toEqual([M.icon]);
+      expect(messages({ ...VALID, colour: other }), other).toEqual([M.colour]);
     }
   });
 
@@ -43,7 +44,9 @@ describe("createCategoryBodySchema", () => {
 describe("updateCategoryBodySchema and deleteCategoryBodySchema", () => {
   it("[FR-9.10] require the record's version", () => {
     expect(updateCategoryBodySchema.safeParse({ name: "Food" }).success).toBe(false);
-    expect(updateCategoryBodySchema.safeParse({ version: 1, emoji: "🥗" }).success).toBe(true);
+    expect(
+      updateCategoryBodySchema.safeParse({ version: 1, icon: "cutlery", colour: "teal" }).success,
+    ).toBe(true);
     expect(deleteCategoryBodySchema.safeParse({}).success).toBe(false);
   });
 

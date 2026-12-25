@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBills } from "@/features/bills/api.js";
+import { billLook } from "@/features/bills/bill-look.js";
 import { BillCard } from "@/features/bills/components/BillCard.js";
 import { BillFormSheet } from "@/features/bills/components/BillFormSheet.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -27,7 +28,6 @@ export default function PlanBillsPage() {
   const [adding, setAdding] = useState(false);
   const showSkeleton = useDelayedLoading(bills.isPending);
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
-  const emojiOf = new Map(categories?.map((c) => [c.id as string, c.emoji]));
 
   let body: React.ReactNode;
   if (bills.isError) {
@@ -53,7 +53,7 @@ export default function PlanBillsPage() {
         <ul className="flex flex-col divide-y divide-border" aria-label="Bills">
           {bills.data.map((bill) => (
             <li key={bill.id}>
-              <BillCard bill={bill} emoji={emojiOf.get(bill.categoryId)} today={today} />
+              <BillCard bill={bill} look={billLook(bill, categories)} today={today} />
             </li>
           ))}
         </ul>

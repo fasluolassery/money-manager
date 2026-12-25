@@ -139,7 +139,7 @@ describe("DELETE /categories/:id: refusals and rollback", () => {
   it("[FR-9.10] rejects a stale version with 409 and moves nothing", async () => {
     await start();
     const { cookie, food, other } = await signInWithFoodInUse();
-    await api().update(cookie, food, { version: 1, emoji: "🥗" });
+    await api().update(cookie, food, { version: 1, icon: "cutlery", colour: "teal" });
 
     const res = await api().remove(cookie, food, { version: 1, moveToCategoryId: other });
 

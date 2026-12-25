@@ -88,7 +88,11 @@ describe("GET /me/backup: the file", () => {
       `attachment; filename=outgo-backup-${LOCAL_DATE}.json`,
     );
     const file = backupFileSchema.parse(JSON.parse(res.text));
-    expect(file).toMatchObject({ formatVersion: 1, exportedAt: NOW });
+    expect(file).toMatchObject({ formatVersion: 2, exportedAt: NOW });
+    expect(file.categories.find((c) => c.name === "Food")).toMatchObject({
+      icon: "burger",
+      colour: "orange",
+    });
     const stored = await storedIds(user.userId);
     for (const key of Object.keys(COLLECTIONS) as (keyof typeof COLLECTIONS)[]) {
       expect(stored[key].length, key).toBeGreaterThan(0);

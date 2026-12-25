@@ -2,6 +2,7 @@ import type { CategoryResponse } from "@money-manager/shared";
 import { Lock, Plus } from "lucide-react";
 import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -23,9 +24,7 @@ const ROW = "flex min-h-12 w-full items-center gap-3 rounded-md px-2 text-left t
 function CategoryRow({ category, onEdit }: { category: CategoryResponse; onEdit: () => void }) {
   const label = (
     <>
-      <span className="text-heading" aria-hidden>
-        {category.emoji}
-      </span>
+      <IconTile icon={category.icon} colour={category.colour} />
       <span className="flex-1 truncate">{category.name}</span>
     </>
   );
@@ -92,7 +91,7 @@ function CategoryGroups({ categories }: { categories: CategoryResponse[] }) {
   );
 }
 
-/** Settings → Categories (FR-5.5): by type, each with its emoji; Lending is built in and locked. */
+/** Settings → Categories (FR-5.5): by type, each with its icon; Lending is built in and locked. */
 export default function SettingsCategoriesPage() {
   usePageTitle("Categories");
   const { data, isPending, error, refetch } = useCategories();

@@ -12,10 +12,11 @@ export const ME = {
   version: 1,
 };
 
-const category = (id: string, name: string, emoji: string, type: string) => ({
+const category = (id: string, name: string, look: string, type: string) => ({
   id,
   name,
-  emoji,
+  icon: look.split(" ")[1],
+  colour: look.split(" ")[0],
   type,
   builtIn: false,
   version: 1,
@@ -24,9 +25,9 @@ const category = (id: string, name: string, emoji: string, type: string) => ({
 export const FOOD = "6730f1a2b3c4d5e6f7a8b901";
 export const BILLS = "6730f1a2b3c4d5e6f7a8b902";
 export const CATEGORIES = [
-  category(FOOD, "Food", "🍔", "expense"),
-  category(BILLS, "Bills", "🧾", "expense"),
-  category("6730f1a2b3c4d5e6f7a8b903", "Salary", "💼", "income"),
+  category(FOOD, "Food", "orange burger", "expense"),
+  category(BILLS, "Bills", "slate receipt", "expense"),
+  category("6730f1a2b3c4d5e6f7a8b903", "Salary", "green briefcase", "income"),
 ];
 
 /** A transaction as the API returns it. */

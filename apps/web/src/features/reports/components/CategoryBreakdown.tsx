@@ -6,6 +6,7 @@ import {
 } from "@money-manager/shared";
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Amount } from "@/components/Amount.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { Card } from "@/components/ui/card.js";
 
 type Comparison = ReportsComparisonResponse["categories"][number];
@@ -38,7 +39,7 @@ interface CategoryBreakdownProps {
 }
 
 /**
- * Every category with its emoji, amount and share (FR-5.11, FR-9.24), and the change against the
+ * Every category with its icon, amount and share (FR-5.11, FR-9.24), and the change against the
  * same days of the month before (FR-5.16). This list is also the pie chart's text version.
  */
 export function CategoryBreakdown({ summary, comparison }: CategoryBreakdownProps) {
@@ -55,9 +56,7 @@ export function CategoryBreakdown({ summary, comparison }: CategoryBreakdownProp
         <ul className="flex flex-col divide-y divide-border">
           {summary.categories.map((category) => (
             <li key={category.categoryId} className="flex min-h-12 items-center gap-3 py-2">
-              <span className="text-heading" aria-hidden>
-                {category.emoji}
-              </span>
+              <IconTile icon={category.icon} colour={category.colour} />
               <span className="flex-1 truncate text-body text-text">{category.name}</span>
               <Amount paise={category.spent} variant="expense" />
               <span className="w-10 text-right text-caption text-text-muted tabular-nums">

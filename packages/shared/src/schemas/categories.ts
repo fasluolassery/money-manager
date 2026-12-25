@@ -2,7 +2,8 @@ import { z } from "zod";
 import {
   categoryIdSchema,
   categoryNameSchema,
-  emojiSchema,
+  iconColourSchema,
+  iconNameSchema,
   idempotencyKeySchema,
   idSchema,
   versionSchema,
@@ -14,22 +15,24 @@ export const CATEGORY_TYPES = [...USER_CATEGORY_TYPES, "both"] as const;
 export const userCategoryTypeSchema = z.enum(USER_CATEGORY_TYPES);
 export type UserCategoryType = z.infer<typeof userCategoryTypeSchema>;
 
-/** `POST /categories` body (FR-5.5): name, one emoji and a type. */
+/** `POST /categories` body (FR-5.5): name, icon, colour and type. */
 export const createCategoryBodySchema = z
   .object({
     name: categoryNameSchema,
-    emoji: emojiSchema,
+    icon: iconNameSchema,
+    colour: iconColourSchema,
     type: userCategoryTypeSchema,
     idempotencyKey: idempotencyKeySchema.optional(),
   })
   .strict();
 
-/** `PATCH /categories/:id` body: rename, new emoji, or a new type while unused (FR-5.7). */
+/** `PATCH /categories/:id` body: rename, new icon or colour, or a new type while unused (FR-5.7). */
 export const updateCategoryBodySchema = z
   .object({
     version: versionSchema,
     name: categoryNameSchema.optional(),
-    emoji: emojiSchema.optional(),
+    icon: iconNameSchema.optional(),
+    colour: iconColourSchema.optional(),
     type: userCategoryTypeSchema.optional(),
   })
   .strict();
@@ -45,7 +48,8 @@ export const categoryParamsSchema = z.object({ id: categoryIdSchema }).strict();
 export const categoryResponseSchema = z.object({
   id: idSchema,
   name: z.string(),
-  emoji: z.string(),
+  icon: iconNameSchema,
+  colour: iconColourSchema,
   type: z.enum(CATEGORY_TYPES),
   builtIn: z.boolean(),
   version: versionSchema,

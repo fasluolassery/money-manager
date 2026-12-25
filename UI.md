@@ -23,7 +23,7 @@ Amounts are the most important thing on any screen.
 The app has a warm, playful personality, in the spirit of Monzo and Notion:
 
 - Rounded shapes, soft colours and generous corner radius.
-- Every category has an **emoji icon** (e.g. 🍔 Food, 🚌 Transport), chosen by me and changeable.
+- Every category has an **icon in its own colour** (e.g. an orange burger for Food), chosen by me and changeable. The wireframes in this file use emoji to stand for those icons.
 - Copy is warm and plain, never jargon (Section 9).
 - **Small celebrations for good moments**: completing a savings goal, settling a lending record, paying a bill on time. Never for spending.
 
@@ -74,7 +74,7 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 **Details:**
 
 - At the top of the sheet, a segmented control switches **Expense | Income**. Expense is selected by default.
-- The category grid shows emoji tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
+- The category grid shows icon tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
 - **Save** is disabled until the amount is valid and a category is selected. Pressing Enter on the keypad saves too, once a category is selected.
 - **More** expands payee, note and date (default today). Most saves never open it.
 - **Undo** in the toast moves the new transaction to the Trash.
@@ -474,7 +474,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, t
 │ ‹ Settings        Categories  ＋   │
 │ Expense                            │
 │ ┌────────────────────────────────┐ │
-│ │ 🍔 Food                     ›  │ │  tap: rename, emoji, delete
+│ │ 🍔 Food                     ›  │ │  tap: rename, icon, delete
 │ │ 🚌 Transport                ›  │ │
 │ │ …                              │ │
 │ └────────────────────────────────┘ │
@@ -535,7 +535,7 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 - Negative figures (a negative balance or "left over") use `text` with a minus sign, never `alert` (Spec Rule 14).
 - "Upcoming" is not a problem, so it uses `primary-soft`, not `alert`.
 
-**Chart palette** (categories in charts, in this order): violet `#8B5CF6`, teal `#14B8A6`, amber `#F59E0B`, pink `#EC4899`, sky `#0EA5E9`, lime `#84CC16`, orange `#F97316`, slate `#64748B`. Red and green are deliberately left out so charts never look like "bad" and "good" money. Categories beyond the 8 largest are grouped into one slice called "Everything else" in the pie chart (not "Other", which is a real default category). The category list below the chart always shows every category.
+**Chart palette** (confetti, in this order; the pie chart uses each category's own icon colour, Section 4.10): violet `#8B5CF6`, teal `#14B8A6`, amber `#F59E0B`, pink `#EC4899`, sky `#0EA5E9`, lime `#84CC16`, orange `#F97316`, slate `#64748B`. Red and green are deliberately left out so charts never look like "bad" and "good" money. Categories beyond the 8 largest are grouped into one slice called "Everything else" in the pie chart (not "Other", which is a real default category). The category list below the chart always shows every category.
 
 **Icon colours** (categories and goals, on an `IconTile`): nine fixed colours, listed so that neighbours are easy to tell apart, also with colour-blind vision. Red is left out, because it's reserved for overdue items, delete actions and errors. The tile behind an icon is its colour at 12% on the surface.
 
@@ -601,11 +601,11 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 - **Light theme:** cards are flat with a `border` and a very soft shadow. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
 - **Dark theme:** no shadows. Higher layers use a lighter surface (`surface` above `background`, `surface-muted` above `surface`).
 
-### 4.6 Icons, emoji and illustrations
+### 4.6 Icons and illustrations
 
 - **UI icons:** Lucide, 20px in content and buttons, 24px in navigation, 2px stroke. Icon-only buttons always have an accessible label.
 - **Category and goal icons:** our own two-tone set of 44 icons, drawn on a 24px grid: a large soft shape with solid details, both in the icon's colour (Section 4.1). They're shown with `IconTile` and look the same on every device. The path data lives in `apps/web/src/components/icon-tile/icon-paths.ts`; a new icon follows the same style.
-- **Category emoji:** the device's native emoji, until categories (issue #173) and goals (issue #174) use the icon set.
+- **Goal emoji:** the device's native emoji, until goals (issue #174) use the icon set.
 - **Illustrations:** unDraw SVGs, recoloured to `primary`, stored in `apps/web/src/assets/illustrations/` and loaded only on the screens that use them. They're decorative (empty `alt`), always next to text that says the same thing.
 
 Illustrations appear in:
@@ -663,7 +663,7 @@ The active section uses `primary` for its icon and label; the others use `text-m
 - **Axis labels** use a compact Indian format, with at most one decimal and no trailing `.0`: ₹950, ₹18.5K, ₹1.2L (lakh), ₹1.5Cr (crore). Produced by `formatRupeesCompact` in `packages/shared/src/money.ts`.
 - **Tooltips, labels next to slices and the category list** always use the full format from Spec Rule 14 (₹18,450).
 - **Month labels** on the bar chart: `Nov`; when the 6 months span two years, `Nov '26`.
-- **Pie chart:** slices in the chart palette order (Section 4.1), largest first; the category list next to it is the accessible text version (Section 8).
+- **Pie chart:** largest slice first, each in its category's icon colour (Section 4.1), so it matches the category's tile everywhere; "Everything else" is `text-muted`. Two categories may share a colour, so slices have a gap between them and their names in the tooltip; the category list next to it is the accessible text version (Section 8).
 - **Bar chart:** one bar per month in `primary`; the current month is drawn the same as the others, never highlighted as "good" or "bad".
 - **Dark theme:** the same palette, except slate becomes `#94A3B8` so it stays visible; every slice and bar keeps at least 3:1 contrast with `surface`, checked when the theme is built.
 - **Empty data:** a chart with nothing to show is replaced by its `EmptyState`, never drawn as an empty circle or blank axes.
@@ -718,9 +718,9 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
 - **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add sheet it uses `amount-xl`.
-- **`CategoryTile`** and **`CategoryPicker`**: emoji (28px) above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
-- **`TransactionRow`**: category emoji, title (payee, or category name if no payee), subtitle (category · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
-- **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`. Hidden from screen readers, because the name is always next to it.
+- **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
+- **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
+- **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`; `lg` (28px on 48px, `radius-md`) next to a detail page's heading and in forms. Hidden from screen readers, because the name is always next to it.
 - **`ProgressBar`**: for goals and lending; `primary` fill on a `primary-soft` track, with the value as text next to it.
 - **`Badge`**: `upcoming` (`primary-soft`), `overdue` (`alert-soft` with `alert` text), `paused` (`surface-muted`), source badges `Bill` / `Lending` (`surface-muted`).
 
@@ -730,7 +730,8 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. Future dates are disabled where the spec forbids them (Spec Rule 4).
 - **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
-- **`EmojiPicker`**: for category emoji and goal icons (Section 5.4).
+- **`IconPicker`**: for a category's icon and colour (Section 5.4).
+- **`EmojiPicker`**: for goal icons, until issue #174 (Section 5.4).
 
 **Containers**
 
@@ -756,9 +757,15 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 A screen or sheet has **at most one** `primary` button.
 
-### 5.4 Emoji picker
+### 5.4 Icon and emoji pickers
 
-Used to choose a category's emoji and a goal's icon. No emoji picker library is used: they ship the full emoji data set, which is far more than this app needs and works against the performance budget (DESIGN 12). A curated list plus the device's own emoji keyboard covers every case.
+**`IconPicker`** chooses a category's icon and colour:
+
+- Opens in a `ResponsiveDrawer`: the 9 colours first, then all 44 icons in labelled groups: Food & drink, Transport, Home & bills, Shopping, Health, Fun, Money & work, Goals & more. Tiles are at least 44×44px.
+- Each tap applies straight away, and the icons show in the chosen colour; **Done** closes it. The current icon and colour are shown selected (Section 5.2).
+- The groups live in `apps/web/src/components/icon-picker/icon-groups.ts`. A test checks that they hold every icon exactly once.
+
+**`EmojiPicker`** chooses a goal's icon, until goals use the icon set (issue #174). No emoji picker library is used: they ship the full emoji data set, which is far more than this app needs and works against the performance budget (DESIGN 12). A curated list plus the device's own emoji keyboard covers every case.
 
 - Opens in a `ResponsiveDrawer`.
 - **A curated grid** of about 80 emoji in labelled groups: Food & drink, Transport, Home & bills, Shopping, Health, Fun, Money & work, Travel & goals. Tiles are at least 44×44px.
@@ -789,7 +796,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | `Toast` | Sonner |
 | Charts (Section 4.10) | Chart, shadcn/ui's wrapper around Recharts, so chart colours come from the tokens |
 | Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8) |
-| `EmojiPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
+| `IconPicker`, `EmojiPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
 
 **Rules:**
 
@@ -938,7 +945,7 @@ shadcn/ui's components (built on Radix) handle most of the focus and keyboard be
 
 - Light humour only in empty states and celebrations. Never in errors, confirmations or anything about money owed.
 - My first name only in the Home and welcome-screen greetings ("Hi Save").
-- **No emoji in text.** Emoji appear only as category icons.
+- **No emoji in text.** Emoji appear only as goal icons (until issue #174).
 - Neutral about money (Section 1.4): describe, never judge. "You spent ₹18,450 this month", never "You overspent".
 
 ### 9.2 Rules

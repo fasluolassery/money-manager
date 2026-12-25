@@ -12,19 +12,17 @@ export const EVERYTHING_ELSE = "Everything else";
 
 export type PieSlice = { key: string; name: string; spent: Paise; fill: string };
 
-const colour = (index: number) => `var(--chart-${index + 1})`;
-
-/** Pie slices, largest first, in the chart palette's order (UI.md 4.1, 4.10). */
+/** Pie slices, largest first, each in its category's own colour (FR-5.14, UI.md 4.10). */
 export function pieSlices(categories: ReportsSummaryResponse["categories"]): PieSlice[] {
-  const top = categories.slice(0, PIE_SLICES).map((category, index) => ({
+  const top = categories.slice(0, PIE_SLICES).map((category) => ({
     key: category.categoryId,
     name: category.name,
     spent: category.spent,
-    fill: colour(index),
+    fill: `var(--icon-${category.colour})`,
   }));
   const rest = categories.slice(PIE_SLICES);
   if (rest.length === 0) return top;
-  // The palette has 8 colours, one per category; the grouped slice is a neutral grey.
+  // The grouped slice is a neutral grey, since it's no category.
   const spent = sumPaise(rest.map((c) => c.spent));
   return [
     ...top,
