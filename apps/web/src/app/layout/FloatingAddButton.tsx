@@ -23,7 +23,7 @@ export function FloatingAddButton({ onAdd, hidden, onShow }: FloatingAddButtonPr
       animate={hidden ? "hidden" : "visible"}
       onFocus={onShow}
       className={cn(
-        "fixed right-4 z-10 bottom-[calc(5rem_+_env(safe-area-inset-bottom,0px))]",
+        "fixed right-4 z-10 bottom-[calc(5.25rem_+_env(safe-area-inset-bottom,0px))]",
         hidden && "pointer-events-none",
       )}
     >

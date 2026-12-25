@@ -3116,3 +3116,35 @@ Every page was looked at with sample data, on a laptop and at phone size, only f
 ## Out of scope
 
 - Moving the Add button (FR-12.2), new colours, a new font, and new features.
+
+@@@ issue
+key: navigation-polish
+title: Polish the sidebar and the tab bar
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: layout-polish
+flags: none
+implements: FR-3.4, FR-12.1
+decisions: none
+
+## Context
+
+The sidebar and the tab bar work but look unstyled. Both have the page's own background, so they blend into it. The sidebar shows the name as plain text, 4px left of the icons under it, with icons that are heavy next to their labels. In the tab bar only a colour marks the open page.
+
+## Scope
+
+- Sidebar: the app icon beside the name, in line with the icons below; the `surface` background; 20px icons; Settings at the bottom.
+- Tab bar: the `surface` background with a soft shadow; a `primary-soft` pill behind the open page's icon and a heavier label; a little more height.
+- UI.md describes the result.
+
+## Acceptance criteria
+
+- [ ] The sidebar shows the app icon and name, in line with the icons below them.
+- [ ] Settings is at the bottom of the sidebar, and still last with the keyboard.
+- [ ] The open page is marked in the tab bar by a pill and a heavier label, not only by colour.
+- [ ] The sidebar and the tab bar stand out from the page in light and dark.
+- [ ] The Add button and toasts still sit clear above the tab bar, and every label fits on a 320px wide phone.
+
+## Out of scope
+
+- The sections and their order, the Add button's place (FR-12.2), and new colours.

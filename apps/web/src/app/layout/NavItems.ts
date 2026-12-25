@@ -21,6 +21,11 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Settings", icon: Settings, href: "/settings", matchPrefix: "/settings" },
 ];
 
+/** Whether the open page belongs to this section. */
+export function isActiveItem({ href, matchPrefix }: NavItem, pathname: string): boolean {
+  return href === "/" ? pathname === "/" : pathname.startsWith(matchPrefix);
+}
+
 export const PLAN_TABS = [
   { label: "Bills", href: "/plan/bills", value: "bills" },
   { label: "Goals", href: "/plan/goals", value: "goals" },
