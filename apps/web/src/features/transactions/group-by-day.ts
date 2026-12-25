@@ -1,4 +1,9 @@
-import type { CalendarDate, Paise, TransactionResponse } from "@money-manager/shared";
+import {
+  type CalendarDate,
+  formatListDate,
+  type Paise,
+  type TransactionResponse,
+} from "@money-manager/shared";
 
 export type TransactionDay = {
   date: CalendarDate;
@@ -6,6 +11,21 @@ export type TransactionDay = {
   spent: Paise;
   transactions: TransactionResponse[];
 };
+
+/** What both ways of showing the days take: the list and the wide layout's table (UI.md 4.8). */
+export interface TransactionDaysProps {
+  days: TransactionDay[];
+  today: CalendarDate;
+  yesterday: CalendarDate;
+  onOpen: (transaction: TransactionResponse) => void;
+}
+
+/** "Today", "Yesterday" or "24 Nov 2026" (Spec Rule 14). */
+export function dayLabel(date: CalendarDate, today: CalendarDate, yesterday: CalendarDate) {
+  if (date === today) return "Today";
+  if (date === yesterday) return "Yesterday";
+  return formatListDate(date);
+}
 
 /**
  * Groups a newest-first list by date for the transaction list (FR-12.4, UI.md 3.3), each day

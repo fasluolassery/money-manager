@@ -10,6 +10,7 @@ import { GoalCard } from "@/features/goals/components/GoalCard.js";
 import { GoalFormSheet } from "@/features/goals/components/GoalFormSheet.js";
 import { useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
+import { CARD_LIST_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -49,7 +50,7 @@ export default function PlanGoalsPage() {
   } else {
     body = (
       <>
-        <ul className="flex flex-col gap-3" aria-label="Active goals">
+        <ul className={CARD_LIST_CLASS} aria-label="Active goals">
           {active.data.map((goal) => (
             <li key={goal.id}>
               <GoalCard goal={goal} today={today} />
@@ -61,7 +62,7 @@ export default function PlanGoalsPage() {
             <h2 id="completed-goals" className="text-heading text-text">
               Completed
             </h2>
-            <ul className="flex flex-col gap-3">
+            <ul className={CARD_LIST_CLASS}>
               {completed.data.map((goal) => (
                 <li key={goal.id}>
                   <GoalCard goal={goal} today={today} />

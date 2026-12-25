@@ -12,7 +12,10 @@ import {
   transaction,
 } from "./transactions/transactions-test-server.js";
 
-vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
+// The medium layout (UI.md 4.8); the wide one has its own tests.
+vi.mock("@/lib/use-media-query.js", () => ({
+  useMediaQuery: (query: string) => query === "(min-width: 768px)",
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 

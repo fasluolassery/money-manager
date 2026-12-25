@@ -5,6 +5,8 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./HomePage.js";
 
+vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => false }));
+
 const record = (id: string, person: string, direction: string, dueDate: string) => ({
   id,
   person,

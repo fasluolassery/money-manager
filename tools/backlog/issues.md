@@ -2741,3 +2741,39 @@ A review of the running app against UI.md found small things that make it look u
 ## Out of scope
 
 - The two-column laptop layout and the transactions table (UI.md 3.8).
+
+@@@ issue
+key: wide-layout
+title: Build the wide layout for laptops
+milestone: m3
+labels: type: feature | area: web | size: M
+deps: screen-polish, tx-screens, home-lending, reports-screen
+flags: ui
+implements: FR-3.3, FR-5.1, FR-12.3, FR-12.4, FR-12.5, FR-12.6
+decisions: D-24
+
+## Context
+
+UI.md 3.8 and 4.8 describe a wide layout from 1024px up: two columns of cards, and transactions as a table. It was never built, so on a laptop every screen is one stretched column with a lot of empty space.
+
+## Scope
+
+- Home: two columns as in UI.md 3.8. Balance, top categories and overdue lending on the left; bills due, recent and the backup reminder on the right.
+- Reports: the totals, the pie and the 6-month chart on the left; the category list on the right.
+- Goals and lending records: cards two per row.
+- Transactions: a table with date, category, payee, note and amount, built on shadcn/ui's Table. Each day shows its date and what was spent once. A row opens its transaction, as in the list.
+- Below 1024px nothing changes.
+
+## Acceptance criteria
+
+- [ ] From 1024px up, Home, Reports, Goals and Lending show two columns; below that, one.
+- [ ] From 1024px up, transactions are a table with date, category, payee, note and amount, and each day's spending.
+- [ ] Every row of the table opens its transaction with a click and with the keyboard.
+- [ ] Bill and lending payments keep their badge in the table.
+- [ ] Nothing overflows or overlaps at 1024px, with long names and large amounts.
+- [ ] The keyboard order follows the columns. On Reports, the category list is read right after the pie it explains.
+
+## Out of scope
+
+- Detail pages, the Bills tab, the Trash and Settings, which stay one column.
+- Sorting or resizing the table's columns, and the mouse ⋯ menu on rows (UI.md 2.2).

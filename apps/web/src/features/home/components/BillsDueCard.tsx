@@ -37,7 +37,7 @@ export function BillsDueCard({ bills, today }: BillsDueCardProps) {
               <IconTile {...billLook(bill, categories)} />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate text-body text-text">{bill.name}</span>
-                <span className="flex items-center gap-2">
+                <span className="flex flex-wrap items-center gap-x-2">
                   <Badge variant={bill.status === "overdue" ? "overdue" : "upcoming"}>
                     {dueLabel(bill.nextDueDate, today)}
                   </Badge>

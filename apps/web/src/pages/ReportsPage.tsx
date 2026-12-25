@@ -62,7 +62,9 @@ function MonthSections({ summary }: { summary: ReportsSummaryResponse }) {
               <SpendingPie summary={summary} />
             </Suspense>
           </Card>
-          <CategoryBreakdown summary={summary} comparison={comparison.data} />
+          <div className="lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <CategoryBreakdown summary={summary} comparison={comparison.data} />
+          </div>
         </>
       )}
     </>
@@ -121,17 +123,21 @@ export default function ReportsPage() {
       <div className="flex justify-end">
         <LendingToggle checked={includeLending} onChange={setIncludeLending} />
       </div>
-      {summary.data ? (
-        <MonthSections summary={summary.data} />
-      ) : summary.isPending ? (
-        showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />
-      ) : (
-        <ErrorState
-          requestId={summary.error instanceof ApiError ? summary.error.requestId : undefined}
-          onRetry={() => void summary.refetch()}
-        />
-      )}
-      <TrendSection />
+      {/* Wide: the list fills the right column, a little wider so category names fit. The last row
+          stretches, so a long list opens no gaps. */}
+      <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start">
+        {summary.data ? (
+          <MonthSections summary={summary.data} />
+        ) : summary.isPending ? (
+          showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />
+        ) : (
+          <ErrorState
+            requestId={summary.error instanceof ApiError ? summary.error.requestId : undefined}
+            onRetry={() => void summary.refetch()}
+          />
+        )}
+        <TrendSection />
+      </div>
     </div>
   );
 }

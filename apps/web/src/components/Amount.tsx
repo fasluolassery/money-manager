@@ -28,7 +28,11 @@ export function Amount({ paise, variant, className, ...props }: AmountProps) {
 
   return (
     <span
-      className={cn("tabular-nums", isIncome ? "text-income" : "text-text", className)}
+      className={cn(
+        "whitespace-nowrap tabular-nums",
+        isIncome ? "text-income" : "text-text",
+        className,
+      )}
       {...props}
     >
       {text}

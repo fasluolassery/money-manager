@@ -16,6 +16,7 @@ import { useTransactionPages } from "@/features/transactions/api.js";
 import { TransactionDayList } from "@/features/transactions/components/TransactionDayList.js";
 import { TransactionFiltersBar } from "@/features/transactions/components/TransactionFiltersBar.js";
 import { TransactionSheet } from "@/features/transactions/components/TransactionSheet.js";
+import { TransactionTable } from "@/features/transactions/components/TransactionTable.js";
 import { groupByDay } from "@/features/transactions/group-by-day.js";
 import { useTransactionFilters } from "@/features/transactions/use-transaction-filters.js";
 import { useMe } from "@/features/users/api.js";
@@ -24,6 +25,7 @@ import { ApiError } from "@/lib/api-client.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { useLoadMore } from "@/lib/use-load-more.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
+import { useWideLayout } from "@/lib/use-wide-layout.js";
 
 function TransactionsHeader() {
   return (
@@ -58,7 +60,7 @@ function EmptyList({ filtered, onClear }: { filtered: boolean; onClear: () => vo
 
 /**
  * Every transaction, grouped by date with each day's spending, loading more as it scrolls
- * (FR-12.4, UI.md 3.3), with search and filters kept in the URL (FR-5.10). A row opens the edit
+ * (FR-12.4, UI.md 3.3), as a table in the wide layout (UI.md 3.8), with search and filters kept in the URL (FR-5.10). A row opens the edit
  * sheet, or a read-only one for bills and lending.
  */
 export default function TransactionsPage() {
@@ -72,6 +74,7 @@ export default function TransactionsPage() {
     () => groupByDay(pages.data?.pages.flatMap((page) => page.items) ?? []),
     [pages.data],
   );
+  const TransactionDays = useWideLayout() ? TransactionTable : TransactionDayList;
   const canLoadMore = pages.hasNextPage && !pages.isFetchingNextPage;
   const sentinel = useLoadMore(() => void pages.fetchNextPage(), canLoadMore);
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
@@ -91,7 +94,7 @@ export default function TransactionsPage() {
   } else {
     body = (
       <>
-        <TransactionDayList
+        <TransactionDays
           days={days}
           today={today}
           yesterday={addDays(today, -1)}

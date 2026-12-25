@@ -35,7 +35,7 @@ export function LendingCard({ record, today }: { record: LendingResponse; today:
         <span className="flex items-center gap-3">
           <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-            <span className="truncate text-body">{recordLine(record)}</span>
+            <span className="max-w-full truncate text-body">{recordLine(record)}</span>
             <LendingStatus record={record} today={today} />
           </span>
           <Amount paise={settled ? record.amount : record.remaining} variant="total" />
