@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import ReportsPage from "./ReportsPage.js";
 
 const FOOD = "6730f1a2b3c4d5e6f7a8b901";
@@ -59,6 +59,13 @@ class NoopResizeObserver {
   unobserve() {}
   disconnect() {}
 }
+
+// The page loads its charts lazily (DESIGN 8.10). Loading the chart library here keeps that time
+// out of the first test that waits for a chart.
+beforeAll(async () => {
+  await import("@/features/reports/components/SpendingPie.js");
+  await import("@/features/reports/components/TrendBars.js");
+});
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });

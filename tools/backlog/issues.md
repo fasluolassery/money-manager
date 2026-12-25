@@ -2670,3 +2670,31 @@ After {{category-icons}}, savings goals are the last place that uses an emoji (F
 ## Out of scope
 
 - Changing how goals work.
+
+@@@ issue
+key: reports-chart-test
+title: Stop the Reports trend chart test from failing in full runs
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: reports-screen
+flags:
+implements: FR-5.14, FR-5.15
+decisions: D-23
+
+## Context
+
+`ReportsPage.test.tsx` "gives the trend chart a text version" fails in most full local test runs, and passes alone and in CI. The Reports screen loads its charts lazily (DESIGN 8.10), so the first test that shows one also loads the whole chart library. That takes about half a second on an idle machine and more than a second when every test file runs at once, while `findByText` waits one second. DESIGN 10.8 says flaky tests are bugs.
+
+## Scope
+
+- The test file loads the chart modules before its tests start, so no test waits for them.
+- No wait is made longer, no test is retried, and the app's code doesn't change.
+
+## Acceptance criteria
+
+- [ ] The full unit run with coverage passes 5 times in a row on the machine where it failed.
+- [ ] The trend chart test still fails when the chart's text version is missing.
+
+## Out of scope
+
+- Changing how the charts load in the app.
