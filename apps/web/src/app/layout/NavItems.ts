@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarCheck, ChartPie, House, Receipt, Settings } from "lucide-react";
+import { ArrowLeftRight, CalendarCheck, ChartPie, House, Settings } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -10,7 +10,12 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", icon: House, href: "/", matchPrefix: "/" },
-  { label: "Transactions", icon: Receipt, href: "/transactions", matchPrefix: "/transactions" },
+  {
+    label: "Transactions",
+    icon: ArrowLeftRight,
+    href: "/transactions",
+    matchPrefix: "/transactions",
+  },
   { label: "Reports", icon: ChartPie, href: "/reports", matchPrefix: "/reports" },
   { label: "Plan", icon: CalendarCheck, href: "/plan/bills", matchPrefix: "/plan" },
   { label: "Settings", icon: Settings, href: "/settings", matchPrefix: "/settings" },

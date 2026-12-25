@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { ArrowLeftRight } from "lucide-react";
 import { domAnimation, LazyMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -8,6 +9,7 @@ import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { AppShell } from "./AppShell.js";
 import { BottomNav } from "./BottomNav.js";
+import { NAV_ITEMS } from "./NavItems.js";
 import { Sidebar } from "./Sidebar.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: vi.fn() }));
@@ -62,6 +64,11 @@ describe("BottomNav", () => {
     expect(screen.getByText("Reports")).toBeDefined();
     expect(screen.getByText("Plan")).toBeDefined();
     expect(screen.getByText("Settings")).toBeDefined();
+  });
+
+  it("[FR-12.1] shows two arrows for Transactions, not a receipt with a dollar sign", () => {
+    const transactions = NAV_ITEMS.find((item) => item.label === "Transactions");
+    expect(transactions?.icon).toBe(ArrowLeftRight);
   });
 
   it("[FR-12.1] marks the active section with aria-current=page", () => {

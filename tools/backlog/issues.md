@@ -3020,3 +3020,31 @@ The audit checklist (DESIGN 13) asks for a clean `pnpm audit` and no unused libr
 ## Out of scope
 
 - Major updates of libraries the app ships with.
+
+@@@ issue
+key: transactions-icon
+title: Give Transactions an icon without a dollar sign
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: review-fixes
+flags: none
+implements: FR-12.1
+decisions: none
+
+## Context
+
+The Transactions icon in the navigation is Lucide's `receipt`, which has a dollar sign on it. The app only knows rupees. The user chose two arrows, for money in and out, from six options shown in the tab bar.
+
+## Scope
+
+- Use Lucide's `arrow-left-right` for Transactions in the tab bar and the sidebar.
+- Update the table in UI.md 4.9.
+
+## Acceptance criteria
+
+- [ ] The tab bar and the sidebar show the two arrows for Transactions, in light and dark.
+- [ ] No navigation icon shows a currency sign.
+
+## Out of scope
+
+- The category icons, which are our own drawings.
