@@ -537,6 +537,22 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 
 **Chart palette** (categories in charts, in this order): violet `#8B5CF6`, teal `#14B8A6`, amber `#F59E0B`, pink `#EC4899`, sky `#0EA5E9`, lime `#84CC16`, orange `#F97316`, slate `#64748B`. Red and green are deliberately left out so charts never look like "bad" and "good" money. Categories beyond the 8 largest are grouped into one slice called "Everything else" in the pie chart (not "Other", which is a real default category). The category list below the chart always shows every category.
 
+**Icon colours** (categories and goals, on an `IconTile`): nine fixed colours, listed so that neighbours are easy to tell apart, also with colour-blind vision. Red is left out, because it's reserved for overdue items, delete actions and errors. The tile behind an icon is its colour at 12% on the surface.
+
+| Token           | Light     | Dark      |
+| --------------- | --------- | --------- |
+| `icon-violet`   | `#7C3AED` | `#9B7CF8` |
+| `icon-orange`   | `#C2570C` | `#EA7A2F` |
+| `icon-teal`     | `#00897B` | `#12AD9B` |
+| `icon-plum`     | `#A21CAF` | `#CB62DC` |
+| `icon-amber`    | `#A16A00` | `#C8940A` |
+| `icon-pink`     | `#DB2777` | `#EC5FA5` |
+| `icon-blue`     | `#2563EB` | `#5B8FF5` |
+| `icon-green`    | `#4D8A1F` | `#66B03F` |
+| `icon-slate`    | `#64748B` | `#94A3B8` |
+
+Every icon colour has at least 3:1 contrast against its tile in both themes, checked by a test.
+
 **Contrast:** every text token meets WCAG AA (4.5:1) on `background` and `surface` in both themes; verified with a contrast checker when the theme is built (Section 8).
 
 ### 4.2 Typography
@@ -588,7 +604,8 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 ### 4.6 Icons, emoji and illustrations
 
 - **UI icons:** Lucide, 20px in content and buttons, 24px in navigation, 2px stroke. Icon-only buttons always have an accessible label.
-- **Category emoji:** the device's native emoji. They look slightly different on Android, iOS and Windows; that's accepted.
+- **Category and goal icons:** our own two-tone set of 44 icons, drawn on a 24px grid: a large soft shape with solid details, both in the icon's colour (Section 4.1). They're shown with `IconTile` and look the same on every device. The path data lives in `apps/web/src/components/icon-tile/icon-paths.ts`; a new icon follows the same style.
+- **Category emoji:** the device's native emoji, until categories (issue #173) and goals (issue #174) use the icon set.
 - **Illustrations:** unDraw SVGs, recoloured to `primary`, stored in `apps/web/src/assets/illustrations/` and loaded only on the screens that use them. They're decorative (empty `alt`), always next to text that says the same thing.
 
 Illustrations appear in:
@@ -703,6 +720,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add sheet it uses `amount-xl`.
 - **`CategoryTile`** and **`CategoryPicker`**: emoji (28px) above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
 - **`TransactionRow`**: category emoji, title (payee, or category name if no payee), subtitle (category · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
+- **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`. Hidden from screen readers, because the name is always next to it.
 - **`ProgressBar`**: for goals and lending; `primary` fill on a `primary-soft` track, with the value as text next to it.
 - **`Badge`**: `upcoming` (`primary-soft`), `overdue` (`alert-soft` with `alert` text), `paused` (`surface-muted`), source badges `Bill` / `Lending` (`surface-muted`).
 
@@ -771,7 +789,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | `Toast` | Sonner |
 | Charts (Section 4.10) | Chart, shadcn/ui's wrapper around Recharts, so chart colours come from the tokens |
 | Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8) |
-| `EmojiPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
+| `EmojiPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
 
 **Rules:**
 

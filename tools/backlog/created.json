@@ -81,5 +81,8 @@
   "deps-advisories": 132,
   "page-theme-colours": 166,
   "light-theme-default": 168,
-  "type-styles-and-edges": 170
+  "type-styles-and-edges": 170,
+  "icon-set": 172,
+  "category-icons": 173,
+  "goal-icons": 174
 }

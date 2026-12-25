@@ -619,9 +619,9 @@ Product decisions, `D-01` to `D-27`. Technical decisions continue from `D-28` in
 - **Why:** three taps still fit in 5 seconds and prevent accidental saves.
 - **Binds:** UI.md 2.1 and 3.2; Save stays disabled until amount and category are valid.
 
-### D-10 Single-level, typed categories with emoji
-- **Decided:** 2026-11-10. **Chose:** one level, each category expense or income, with an emoji, a default set, and reassignment on delete (FR-5.2 to FR-5.8).
-- **Refused:** subcategories; deleted categories' transactions moving to "Other" automatically; blocking deletes.
+### D-10 Single-level, typed categories with an icon
+- **Decided:** 2026-11-10; icons 2026-12-25 (issues #172, #173). **Chose:** one level, each category expense or income, with an icon and a colour from our own set, a default set, and reassignment on delete (FR-5.2 to FR-5.8). The icons replace emoji; FR-5.3 and FR-5.4 change when #173 puts them in the app.
+- **Refused:** emoji, which look different on every device and clash with the rest of the app; uploading my own icons; subcategories; deleted categories' transactions moving to "Other" automatically; blocking deletes.
 - **Why:** one level keeps the picker fast; reassigning keeps reports honest.
 - **Binds:** the category picker filters by type; deleting a used category requires a target (DESIGN 6.5).
 
@@ -704,7 +704,7 @@ Product decisions, `D-01` to `D-27`. Technical decisions continue from `D-28` in
 - **Binds:** the summary endpoint returns the range and rejects months outside it (DESIGN 6.5).
 
 ### D-24 Friendly, calm design
-- **Decided:** 2026-11-10; colour rules 2026-11-11. **Chose:** friendly and playful but calm about money: violet accent, emoji categories, celebrations for good moments, expenses never red (UI.md 1).
+- **Decided:** 2026-11-10; colour rules 2026-11-11; icons 2026-12-25 (issue #172). **Chose:** friendly and playful but calm about money: violet accent, our own two-tone category icons in place of emoji, celebrations for good moments, expenses never red (UI.md 1).
 - **Refused:** a professional data-dense dashboard; a premium minimal style; red for expenses and green for income everywhere.
 - **Why:** I'll open this app several times a day; it should feel encouraging, not alarming.
 - **Binds:** UI.md 1 and 4.1 decide every visual judgement call; red only for overdue, delete actions and form errors.
