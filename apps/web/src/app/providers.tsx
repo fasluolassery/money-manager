@@ -37,9 +37,10 @@ export function Providers({ children }: { children: ReactNode }) {
         <MotionConfig reducedMotion="user">
           <ThemeWatcher />
           {children}
+          {/* Inside, because the "paid" toast draws an animated check mark (UI.md 6.4). */}
+          <Toaster />
         </MotionConfig>
       </LazyMotion>
-      <Toaster />
       <UpdatePrompt />
     </QueryClientProvider>
   );

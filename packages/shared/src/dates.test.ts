@@ -4,6 +4,7 @@ import {
   addDays,
   addMonths,
   type CalendarDate,
+  currentTimezoneName,
   dayInMonth,
   dayOfMonth,
   daysBetween,
@@ -88,6 +89,11 @@ describe("todayIn", () => {
         },
       ),
     );
+  });
+
+  it("[FR-9.8] calls India's timezone by its current name and leaves the others", () => {
+    expect(currentTimezoneName("Asia/Calcutta")).toBe("Asia/Kolkata");
+    expect(currentTimezoneName("Europe/London")).toBe("Europe/London");
   });
 
   it("[FR-9.8] only accepts timezones the built-in Intl API knows", () => {

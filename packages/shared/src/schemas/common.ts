@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { type CalendarDate, isCalendarDate, isMonth, isTimezone, type Month } from "../dates.js";
+import {
+  type CalendarDate,
+  currentTimezoneName,
+  isCalendarDate,
+  isMonth,
+  isTimezone,
+  type Month,
+} from "../dates.js";
 import { ICON_COLOURS, ICON_NAMES } from "../icons.js";
 import { MAX_AMOUNT_PAISE } from "../money.js";
 
@@ -77,6 +84,7 @@ export const calendarDateSchema = z
 export const monthSchema = z.custom<Month>(isMonth, { error: M.month });
 export const timezoneSchema = z
   .custom<string>(isTimezone, { error: M.timezone })
+  .overwrite(currentTimezoneName)
   .meta({ type: "string", description: "IANA timezone, e.g. Asia/Kolkata" });
 
 /** Money-event dates can't be after today in the user's timezone (FR-9.3). */

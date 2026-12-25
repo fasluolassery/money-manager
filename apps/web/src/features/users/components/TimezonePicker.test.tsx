@@ -3,7 +3,7 @@ import { isTimezone } from "@money-manager/shared";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { detectTimezone, listTimezones } from "../timezones.js";
 import { TimezonePicker } from "./TimezonePicker.js";
 
@@ -57,5 +57,12 @@ describe("timezones", () => {
 
   it("[FR-13.2] detects a valid timezone from the device", () => {
     expect(isTimezone(detectTimezone())).toBe(true);
+  });
+
+  it("[FR-9.8] [FR-13.2] calls India's timezone Asia/Kolkata when the browser uses its old name", () => {
+    const options = { ...Intl.DateTimeFormat().resolvedOptions(), timeZone: "Asia/Calcutta" };
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockReturnValue(options);
+    expect(detectTimezone()).toBe("Asia/Kolkata");
+    spy.mockRestore();
   });
 });

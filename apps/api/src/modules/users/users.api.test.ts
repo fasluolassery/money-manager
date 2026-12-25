@@ -52,6 +52,13 @@ describe("GET /me", () => {
     expect(res.status).toBe(401);
   });
 
+  it("[FR-9.8] shows Asia/Kolkata for a profile saved with the old name", async () => {
+    const { cookie, userId } = await ctx.signIn();
+    await profiles().updateOne({ userId }, { $set: { timezone: "Asia/Calcutta" } });
+
+    expect((await getMe(cookie)).body.data.timezone).toBe("Asia/Kolkata");
+  });
+
   it("[FR-10.3] only ever returns the signed-in user's own profile", async () => {
     const alice = await ctx.signIn();
     const bob = await ctx.signIn();

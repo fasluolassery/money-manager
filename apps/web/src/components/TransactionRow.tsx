@@ -16,11 +16,12 @@ export interface TransactionRowProps {
 
 /**
  * One transaction in a list (UI.md 5.3): the category's icon, the payee (or the category's name),
- * the date, category and note underneath, and the amount on the right (Spec Rule 14).
+ * the date, category (unless it's the title) and note underneath, and the amount on the right (Spec Rule 14).
  */
 export function TransactionRow({ transaction, category, dateLabel, badge }: TransactionRowProps) {
   const title = transaction.payee ?? category?.name ?? "Transaction";
-  const details = [dateLabel, category?.name, transaction.note].filter(Boolean).join(" · ");
+  const categoryName = transaction.payee === null ? undefined : category?.name;
+  const details = [dateLabel, categoryName, transaction.note].filter(Boolean).join(" · ");
   const { icon, colour } = category ?? PLAIN_LOOK;
   return (
     <div className="flex min-h-14 items-center gap-3 py-2">
@@ -30,7 +31,7 @@ export function TransactionRow({ transaction, category, dateLabel, badge }: Tran
           <span className="truncate text-body text-text">{title}</span>
           {badge}
         </span>
-        <span className="truncate text-caption text-text-muted">{details}</span>
+        {details !== "" && <span className="truncate text-caption text-text-muted">{details}</span>}
       </div>
       <Amount paise={transaction.amount} variant={transaction.type} />
     </div>

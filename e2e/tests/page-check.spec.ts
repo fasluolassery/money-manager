@@ -38,6 +38,22 @@ test("[FR-3.4] a form taller than a small phone scrolls to every field", async (
   }
 });
 
+test("[FR-3.4] on a short laptop window a form scrolls under its title", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await signIn(page);
+  await visit(page, "/plan/bills");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  const form = page.getByRole("dialog", { name: "New bill" });
+  await form.getByRole("button", { name: "Save" }).scrollIntoViewIfNeeded();
+  for (const part of [
+    form.getByRole("button", { name: "Save" }),
+    form.getByRole("heading", { name: "New bill" }),
+    form.getByRole("button", { name: "Close" }),
+  ]) {
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("[FR-3.4] closing a form returns focus to what opened it", async ({ page }) => {
   await signIn(page);
   await visit(page, "/settings");

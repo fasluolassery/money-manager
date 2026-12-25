@@ -148,9 +148,9 @@ describe("HomePage", () => {
     const top = await screen.findByRole("region", { name: "Top categories" });
     expect(within(top).getByText("34%")).toBeTruthy();
     const recent = screen.getByRole("region", { name: "Recent" });
-    expect(await within(recent).findByText("Today · Food")).toBeTruthy();
+    expect(await within(recent).findByText("Today")).toBeTruthy();
     expect(within(recent).getByText("Swiggy")).toBeTruthy();
-    expect(within(recent).getByText("1 Nov 2026 · Salary")).toBeTruthy();
+    expect(within(recent).getByText("1 Nov 2026")).toBeTruthy();
     expect(within(recent).getByRole("link", { name: "See all" }).getAttribute("href")).toBe(
       "/transactions",
     );
