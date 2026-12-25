@@ -3179,3 +3179,31 @@ A check of how the app uses shadcn/ui found three gaps. The 2px gap of the focus
 ## Out of scope
 
 - New libraries, and any change to how the controls look without focus.
+
+@@@ issue
+key: sidebar-violet
+title: Mark the open page in the sidebar in violet again
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: shadcn-gaps
+flags: none
+implements: FR-12.1
+decisions: none
+
+## Context
+
+The quieter sidebar marks the open page in grey, which feels cold next to the rest of the app, and differs from the tab bar's violet pill.
+
+## Scope
+
+- The open page's row uses `primary` on `primary-soft`, as in the tab bar. The slim rows, thin icons and folding stay.
+- UI.md 4.9 describes it.
+
+## Acceptance criteria
+
+- [ ] The open page is marked in violet in the sidebar, open and folded, in light and dark.
+- [ ] Hovering another page still shows the neutral highlight.
+
+## Out of scope
+
+- The tab bar, and the sidebar's sizes and folding.

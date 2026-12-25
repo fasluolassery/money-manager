@@ -378,7 +378,7 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the app icon and name), and cards in two columns. The sidebar is quiet: slim rows with thin icons, a neutral highlight on the open section, and Settings at the bottom, apart from the daily sections. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the app icon and name), and cards in two columns. The sidebar is quiet: slim rows with thin icons, a `primary-soft` highlight on the open section, and Settings at the bottom, apart from the daily sections. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -666,7 +666,7 @@ Lucide icons, the same in the tab bar and the sidebar:
 | Settings         | `settings`       |
 | Add              | `plus`           |
 
-In the sidebar the active section uses `text` on a `surface-muted` row. In the tab bar it uses `primary`, with a `primary-soft` pill behind the icon and a Medium label. The others use `text-muted`.
+The active section uses `primary` for its icon and label, on a `primary-soft` background: the whole row in the sidebar, a pill behind the icon in the tab bar, where the label is also Medium. The others use `text-muted`.
 
 ### 4.10 Charts and numbers in charts
 

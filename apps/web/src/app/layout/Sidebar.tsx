@@ -25,7 +25,7 @@ function SidebarLink({ item, active, collapsed }: SidebarLinkProps) {
         "relative flex min-h-9 items-center gap-3 rounded-sm px-2.5 text-label transition-colors after:absolute after:inset-x-0 after:-inset-y-1",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
         active
-          ? "bg-surface-muted text-text"
+          ? "bg-primary-soft text-primary"
           : "text-text-muted hover:bg-surface-muted/60 hover:text-text",
       )}
     >
