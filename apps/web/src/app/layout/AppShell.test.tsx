@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { domAnimation, LazyMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -43,11 +43,12 @@ function renderAppShell(isDesktop: boolean, path = "/") {
     ],
     { initialEntries: [path] },
   );
-  return render(
+  render(
     <LazyMotion features={domAnimation}>
       <RouterProvider router={r} />
     </LazyMotion>,
   );
+  return r;
 }
 
 // ─── BottomNav ────────────────────────────────────────────────────────────────
@@ -120,11 +121,70 @@ describe("AppShell phone layout", () => {
   });
 });
 
+describe("AppShell phone Add button while scrolling", () => {
+  /** Scrolls the page to `top`; jsdom has no layout, so the page's size is set by hand. */
+  function scrollTo(top: number) {
+    const main = screen.getByRole("main");
+    Object.defineProperties(main, {
+      scrollHeight: { value: 2000, configurable: true },
+      clientHeight: { value: 800, configurable: true },
+    });
+    main.scrollTop = top;
+    fireEvent.scroll(main);
+  }
+  const addButton = () => screen.getByRole("button", { name: "Add transaction" });
+  const isHidden = () => addButton().closest(".pointer-events-none") !== null;
+
+  it("[FR-12.2] hides while I scroll down and comes back when I scroll up", () => {
+    renderAppShell(false);
+    expect(isHidden()).toBe(false);
+    scrollTo(300);
+    expect(isHidden()).toBe(true);
+    scrollTo(280);
+    expect(isHidden()).toBe(false);
+  });
+
+  it("[FR-12.2] stays hidden when the page bounces at its end", () => {
+    renderAppShell(false);
+    scrollTo(1200);
+    scrollTo(1240);
+    scrollTo(1200);
+    expect(isHidden()).toBe(true);
+  });
+
+  it("[FR-12.2] comes back when it gets the keyboard focus", () => {
+    renderAppShell(false);
+    scrollTo(300);
+    act(() => addButton().focus());
+    expect(isHidden()).toBe(false);
+  });
+
+  it("[FR-12.2] is there again on another screen", async () => {
+    const router = renderAppShell(false);
+    scrollTo(300);
+    await act(() => router.navigate("/reports"));
+    expect(isHidden()).toBe(false);
+  });
+
+  it("[FR-12.2] is still there when I return to the screen I had scrolled", async () => {
+    const router = renderAppShell(false);
+    scrollTo(300);
+    await act(() => router.navigate("/reports"));
+    await act(() => router.navigate("/"));
+    expect(isHidden()).toBe(false);
+  });
+});
+
 describe("AppShell desktop layout", () => {
   it("[FR-3.3] [FR-4.6] [FR-12.2] desktop layout: sidebar and Add button in top bar are visible", () => {
     renderAppShell(true);
     expect(screen.getByRole("navigation", { name: /main navigation/i })).toBeDefined();
     expect(screen.getByRole("button", { name: /add/i })).toBeDefined();
+  });
+
+  it("[FR-12.1] desktop layout: the app's name appears once", () => {
+    renderAppShell(true);
+    expect(screen.getAllByText("Outgo")).toHaveLength(1);
   });
 });
 

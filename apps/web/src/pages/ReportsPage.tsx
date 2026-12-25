@@ -59,7 +59,7 @@ function MonthSections({ summary }: { summary: ReportsSummaryResponse }) {
         <>
           <Card className="p-4 md:p-5">
             <Suspense fallback={chartFallback}>
-              <SpendingPie categories={summary.categories} />
+              <SpendingPie summary={summary} />
             </Suspense>
           </Card>
           <CategoryBreakdown summary={summary} comparison={comparison.data} />

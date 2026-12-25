@@ -63,7 +63,7 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 ### 2.1 Add an expense (the most important flow)
 
-1. Tap **Add** (floating button, bottom right). The Add sheet slides up.
+1. Tap **Add** (floating button, bottom right; it hides while a page scrolls down and returns when it scrolls up). The Add sheet slides up.
 2. The amount field is focused with the number keypad open. Type the amount.
 3. Tap a category tile in the grid below the amount.
 4. Tap **Save**.
@@ -355,8 +355,8 @@ Bill, goal and lending details share one layout:
 
 ```text
 ┌──────────────┬──────────────────────────────────────────────────┐
-│ Outgo        │  Hi Save                            [＋ Add]      │
-│              │                                                  │
+│ Outgo        │                                     [＋ Add]      │
+│              │  Hi Save                                         │
 │ ⌂ Home       │  ┌──────────────────────┐ ┌──────────────────────┐│
 │ ☰ Txns       │  │ Balance ₹42,300      │ │ Bills due            ││
 │ ◔ Reports    │  │ Spent in November    │ │ Electricity  [Pay]   ││
@@ -369,7 +369,7 @@ Bill, goal and lending details share one layout:
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, the Add button in the top bar, and cards in two columns. Transactions becomes a table with columns for date, category, payee, note and amount. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the name), and cards in two columns. Transactions becomes a table with columns for date, category, payee, note and amount. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -662,7 +662,7 @@ The active section uses `primary` for its icon and label; the others use `text-m
 - **Axis labels** use a compact Indian format, with at most one decimal and no trailing `.0`: ₹950, ₹18.5K, ₹1.2L (lakh), ₹1.5Cr (crore). Produced by `formatRupeesCompact` in `packages/shared/src/money.ts`.
 - **Tooltips, labels next to slices and the category list** always use the full format from Spec Rule 14 (₹18,450).
 - **Month labels** on the bar chart: `Nov`; when the 6 months span two years, `Nov '26`.
-- **Pie chart:** largest slice first, each in its category's icon colour (Section 4.1), so it matches the category's tile everywhere; "Everything else" is `text-muted`. Two categories may share a colour, so slices have a gap between them and their names in the tooltip; the category list next to it is the accessible text version (Section 8).
+- **Pie chart:** a ring with the month's total in the middle; largest slice first, each in its category's icon colour (Section 4.1), so it matches the category's tile everywhere; "Everything else" is `text-muted`. Two categories may share a colour, so slices have a gap between them and their names in the tooltip; the category list next to it is the accessible text version (Section 8).
 - **Bar chart:** one bar per month in `primary`; the current month is drawn the same as the others, never highlighted as "good" or "bad".
 - **Dark theme:** the same palette, except slate becomes `#94A3B8` so it stays visible; every slice and bar keeps at least 3:1 contrast with `surface`, checked when the theme is built.
 - **Empty data:** a chart with nothing to show is replaced by its `EmptyState`, never drawn as an empty circle or blank axes.
@@ -837,6 +837,7 @@ Motion is **subtle**: quick, small movements that explain what just happened (so
 | Swipe to delete             | follows the finger; releasing past 40% of the row width deletes, otherwise it springs back |
 | Amount after an action      | counts to the new value (`slow`), **only after something I did**, never on page load |
 | Progress bar                | fills to the new value (`slow`)                                        |
+| Floating Add button         | slides 24px down and fades out while the page scrolls down; comes back when it scrolls up (`base`) |
 | Skeleton                    | gentle pulse, 1.5s per cycle                                           |
 | Toast                       | sonner's slide and fade                                                |
 

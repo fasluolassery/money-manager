@@ -79,7 +79,7 @@ beforeEach(() => {
       let data: unknown = null;
       if (url.endsWith("/home")) data = home(billsDue);
       else if (url.endsWith("/categories")) data = CATEGORIES;
-      else if (url.endsWith("/me")) data = { timezone: "Asia/Kolkata" };
+      else if (url.endsWith("/me")) data = { name: "Save Kumar", timezone: "Asia/Kolkata" };
       else if (url.endsWith("/pay")) {
         billsDue = [INTERNET];
         data = { ...ELECTRICITY, nextDueDate: "2026-12-26", status: "later", version: 2 };
