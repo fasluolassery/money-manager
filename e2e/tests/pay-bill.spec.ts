@@ -34,8 +34,9 @@ test("[FR-7.12] [FR-3.4] pays a bill and sees the expense in the transactions", 
   await test.step("see the expense (FR-7.13)", async () => {
     await page.goto("/transactions");
     // A bill payment's note is the bill's name, and it carries the Bill badge.
-    const payment = page.getByRole("button", { name: new RegExp(name) });
+    // Its row is a list item on phones and a table row on laptops (UI.md 4.8).
+    const payment = page.getByRole("main").locator("li, tr").filter({ hasText: name });
     await expect(payment).toContainText("₹999");
-    await expect(payment).toContainText("Bill");
+    await expect(payment.getByText("Bill", { exact: true })).toBeVisible();
   });
 });

@@ -369,7 +369,7 @@ Bill, goal and lending details share one layout:
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the name), and cards in two columns. Transactions becomes a table with columns for date, category, payee, note and amount. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the name), and cards in two columns. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -516,7 +516,7 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 | ------------------ | --------- | --------- | ------------------------------------------------ |
 | `background`       | `#FAF9FC` | `#17171C` | app background                                   |
 | `surface`          | `#FFFFFF` | `#1F1F26` | cards, sheets, dialogs                           |
-| `surface-muted`    | `#F3F1F8` | `#27272F` | inputs, unselected tiles, table stripes          |
+| `surface-muted`    | `#F3F1F8` | `#27272F` | inputs, unselected tiles, hovered table rows     |
 | `border`           | `#E7E4EE` | `#33323C` | card and input borders, dividers                 |
 | `text`             | `#1C1A22` | `#F4F3F7` | main text, **expense amounts**                   |
 | `text-muted`       | `#6B6878` | `#A09DAD` | labels, dates, secondary text                    |
@@ -637,6 +637,7 @@ Tailwind's default breakpoints, with exactly three layouts:
 | 768–1023px (`md`)    | Medium   | sidebar, Add button in the top bar  | one column of cards, centred; transaction list as rows         |
 | 1024px and up (`lg`) | Wide     | sidebar, Add button in the top bar  | two columns of cards; transactions as a table (UI 3.8)         |
 
+- **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
 - Sheets become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
 - Layout depends only on width, never on the device type.

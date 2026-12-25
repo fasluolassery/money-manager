@@ -86,6 +86,11 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
     await expect(row(page, payee)).toContainText("₹350");
   });
 
+  await test.step("a table on a wide laptop, a list on a phone (UI.md 4.8)", async () => {
+    const wide = testInfo.project.name !== "phone";
+    await expect(page.getByRole("table", { name: "Transactions" })).toHaveCount(wide ? 1 : 0);
+  });
+
   await test.step("the page is light until another theme is chosen (UI.md 3.7)", async () => {
     await page.emulateMedia({ colorScheme: "dark" });
     await expectPageColours(page, "light");

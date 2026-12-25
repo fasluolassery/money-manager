@@ -1,4 +1,9 @@
-import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
+import {
+  type CalendarDate,
+  DEFAULT_TIMEZONE,
+  type HomeResponse,
+  todayIn,
+} from "@money-manager/shared";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
@@ -15,6 +20,47 @@ import { useOpenAddTransaction } from "@/lib/add-transaction.js";
 import { ApiError } from "@/lib/api-client.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
+import { useWideLayout } from "@/lib/use-wide-layout.js";
+
+/**
+ * Home's cards: one column in the order of UI.md 3.1, or the two columns of UI.md 3.8. The columns
+ * are real groups, not just placed by CSS, so the keyboard follows what the eye sees.
+ */
+function HomeCards({ home, today }: { home: HomeResponse; today: CalendarDate }) {
+  const wide = useWideLayout();
+  const summary = <HomeSummaryCard home={home} />;
+  const topCategories = <TopCategoriesCard categories={home.topCategories} />;
+  const recent = <RecentCard transactions={home.recent} today={today} />;
+  const bills = <BillsDueCard bills={home.billsDue} today={today} />;
+  const lending = <OverdueLendingCard records={home.overdueLending} today={today} />;
+  const backup = <BackupReminderCard show={home.backupReminder} />;
+  if (!wide) {
+    return (
+      <>
+        {summary}
+        {topCategories}
+        {recent}
+        {bills}
+        {lending}
+        {backup}
+      </>
+    );
+  }
+  return (
+    <div className="grid grid-cols-2 items-start gap-6">
+      <div className="flex min-w-0 flex-col gap-6">
+        {summary}
+        {topCategories}
+        {lending}
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
+        {bills}
+        {recent}
+        {backup}
+      </div>
+    </div>
+  );
+}
 
 /** Home (UI.md 3.1, FR-12.3). Before the first transaction it's a friendly empty state (UI.md 2.3). */
 export default function HomePage() {
@@ -49,12 +95,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       {me && <h1 className="text-title text-text">{greeting(me.name)}</h1>}
-      <HomeSummaryCard home={home} />
-      <TopCategoriesCard categories={home.topCategories} />
-      <RecentCard transactions={home.recent} today={today} />
-      <BillsDueCard bills={home.billsDue} today={today} />
-      <OverdueLendingCard records={home.overdueLending} today={today} />
-      <BackupReminderCard show={home.backupReminder} />
+      <HomeCards home={home} today={today} />
     </div>
   );
 }

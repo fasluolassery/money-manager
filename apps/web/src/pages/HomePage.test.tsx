@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
 import HomePage from "./HomePage.js";
 
+vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => false }));
+
 const FOOD = "6730f1a2b3c4d5e6f7a8b901";
 const SALARY = "6730f1a2b3c4d5e6f7a8b902";
 const tx = (id: string, categoryId: string, extra: object) => ({

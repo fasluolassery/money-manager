@@ -6,7 +6,11 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./HomePage.js";
 
-vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
+/** The window's width in pixels; the medium layout unless a test widens it (UI.md 4.8). */
+const screenWidth = vi.hoisted(() => ({ px: 800 }));
+vi.mock("@/lib/use-media-query.js", () => ({
+  useMediaQuery: (query: string) => screenWidth.px >= Number(/\d+/.exec(query)?.[0]),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
@@ -163,5 +167,26 @@ describe("HomePage bills due", () => {
       "Internet paid",
       expect.not.objectContaining({ icon: expect.anything() }),
     );
+  });
+});
+
+describe("HomePage: the order of the cards", () => {
+  afterEach(() => {
+    screenWidth.px = 800;
+  });
+  const headings = async () => {
+    await screen.findByRole("heading", { name: "Bills due" });
+    return screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+  };
+
+  it("[FR-12.3] puts recent before bills due in one column", async () => {
+    renderHome();
+    expect(await headings()).toEqual(["Recent", "Bills due"]);
+  });
+
+  it("[FR-3.3] [FR-12.3] leads the wide layout's second column with bills due", async () => {
+    screenWidth.px = 1024;
+    renderHome();
+    expect(await headings()).toEqual(["Bills due", "Recent"]);
   });
 });

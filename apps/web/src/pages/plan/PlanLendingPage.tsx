@@ -11,6 +11,7 @@ import { LendingCard } from "@/features/lending/components/LendingCard.js";
 import { LendingFormSheet } from "@/features/lending/components/LendingFormSheet.js";
 import { useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
+import { CARD_LIST_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -91,7 +92,7 @@ export default function PlanLendingPage() {
     body = <p className="text-body text-text-muted">No records match these filters.</p>;
   } else {
     body = (
-      <ul className="flex flex-col gap-3" aria-label="Lending records">
+      <ul className={CARD_LIST_CLASS} aria-label="Lending records">
         {records.data.map((record) => (
           <li key={record.id}>
             <LendingCard record={record} today={today} />

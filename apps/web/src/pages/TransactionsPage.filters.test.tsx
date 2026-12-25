@@ -13,7 +13,10 @@ import {
   transaction,
 } from "./transactions/transactions-test-server.js";
 
-vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
+// The medium layout (UI.md 4.8); the wide one has its own tests.
+vi.mock("@/lib/use-media-query.js", () => ({
+  useMediaQuery: (query: string) => query === "(min-width: 768px)",
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const SWIGGY = transaction("6730f1a2b3c4d5e6f7a8b9a1", "2026-11-24", { payee: "Swiggy" });
