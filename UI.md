@@ -654,7 +654,7 @@ Lucide icons, the same in the tab bar and the sidebar:
 | Section / action | Icon             |
 | ---------------- | ---------------- |
 | Home             | `house`          |
-| Transactions     | `receipt`        |
+| Transactions     | `arrow-left-right` |
 | Reports          | `chart-pie`      |
 | Plan             | `calendar-check` |
 | Settings         | `settings`       |
