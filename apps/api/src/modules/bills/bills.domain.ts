@@ -176,6 +176,19 @@ export function assertNotPaused(bill: Pick<Bill, "paused">): void {
   if (bill.paused) throw new RuleViolationError(RULE_MESSAGES.billPaused);
 }
 
+/**
+ * A due date set by hand comes after the last cycle paid or skipped (FR-7.6): each due date closes
+ * once, so an earlier one would leave the bill impossible to pay. Undo that cycle to go back.
+ */
+export function assertDueAfterLastCycle(
+  nextDueDate: CalendarDate | undefined,
+  last: Pick<BillCycle, "dueDate"> | null,
+): void {
+  if (nextDueDate !== undefined && last !== null && nextDueDate <= last.dueDate) {
+    throw new RuleViolationError(RULE_MESSAGES.billDueDateClosed);
+  }
+}
+
 /** Only a paused bill can be resumed (FR-7.16). */
 export function assertPaused(bill: Pick<Bill, "paused">): void {
   if (!bill.paused) throw new RuleViolationError(RULE_MESSAGES.billNotPaused);

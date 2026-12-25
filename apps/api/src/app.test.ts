@@ -215,6 +215,16 @@ describe("Request logging", () => {
     expect(logText).not.toContain("supersecret-value");
     expect(logText).not.toContain("token-secret-value");
   });
+
+  it("[FR-10.11] logs the path without its query, which can hold a search or a sign-in code", async () => {
+    const lines: string[] = [];
+    const logger = pino({ level: "info" }, { write: (line: string) => void lines.push(line) });
+
+    await request(appUnderTest(TEST_CONFIG, logger)).get("/api/v1/lending/people?q=Rahul");
+
+    expect(JSON.parse(lines.at(-1) ?? "{}").req.url).toBe("/api/v1/lending/people");
+    expect(lines.join("")).not.toContain("Rahul");
+  });
 });
 
 describe("Graceful shutdown", () => {

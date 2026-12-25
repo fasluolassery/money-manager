@@ -12,6 +12,7 @@ import { createE2eSignInRouter } from "./auth/e2e-sign-in.js";
 import type { Config } from "./config.js";
 import type { AppCradle } from "./container.js";
 import { NotFoundError } from "./errors.js";
+import { LOG_SERIALIZERS } from "./logger.js";
 import { clientIpHeader } from "./middleware/client-ip.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { createOriginCheck } from "./middleware/origin-check.js";
@@ -135,6 +136,38 @@ export function gracefulShutdown(
 }
 
 /**
+ * One line per request: method, path, status, duration and user id (DESIGN 9.4). The path goes
+ * without its query, which can hold a search, a name or Google's one-time sign-in code.
+ */
+function requestLog(logger: pino.Logger) {
+  return pinoHttp({
+    logger,
+    genReqId: () => randomUUID(),
+    customLogLevel: (_req, res, err) => {
+      if (err !== undefined || res.statusCode >= 500) return "error";
+      const { statusCode } = res;
+      if (statusCode === 401 || statusCode === 403 || statusCode === 429) return "warn";
+      return "info";
+    },
+    customProps: (req) => {
+      const { userId } = req as Request;
+      return userId === undefined ? {} : { userId };
+    },
+    // Serializers get the real request and error, not pino's converted copies.
+    wrapSerializers: false,
+    serializers: {
+      ...LOG_SERIALIZERS,
+      req: (req: Request) => ({
+        id: req.id,
+        method: req.method,
+        url: (req.originalUrl ?? req.url).split("?")[0],
+      }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
+  });
+}
+
+/**
  * Better Auth's endpoints. Mounted before `express.json()`, which would consume the
  * body Better Auth reads itself (Q-06). Its own limiter counts per client IP.
  */
@@ -182,22 +215,7 @@ export function createApp(
     next();
   });
 
-  app.use(
-    pinoHttp({
-      logger,
-      genReqId: () => randomUUID(),
-      customLogLevel: (_req, res, err) => {
-        if (err !== undefined || res.statusCode >= 500) return "error";
-        const { statusCode } = res;
-        if (statusCode === 401 || statusCode === 403 || statusCode === 429) return "warn";
-        return "info";
-      },
-      serializers: {
-        req: (req) => ({ id: req.id, method: req.method, url: req.url }),
-        res: (res) => ({ statusCode: res.statusCode }),
-      },
-    }),
-  );
+  app.use(requestLog(logger));
 
   app.use((_req: Request, res: Response, next: NextFunction) => {
     res.setHeader("X-Request-Id", String(_req.id));

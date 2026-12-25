@@ -14,6 +14,7 @@ import { assertCategoryFits } from "../transactions/transactions.domain.js";
 import { createBillActions } from "./bill-actions.js";
 import { type BillsServiceDeps, loadBill, todayFor } from "./bills.context.js";
 import {
+  assertDueAfterLastCycle,
   buildBillChanges,
   buildNewBill,
   toBillCycleResponse,
@@ -102,6 +103,7 @@ export function createBillsService(deps: BillsServiceDeps) {
       const today = await todayFor(deps, userId);
       const bill = await loadBill(deps, userId, id);
       if (body.categoryId !== undefined) await settleCategory(deps, userId, body.categoryId);
+      assertDueAfterLastCycle(body.nextDueDate, await billsRepository.latestCycle(userId, id));
       const updated = await billsRepository.updateBill(
         bill,
         body.version,

@@ -1,15 +1,11 @@
 import type { CalendarDate, Id, LendingDirection, Paise } from "@money-manager/shared";
 import { type Collection, type Db, type Filter, ObjectId, type WithId } from "mongodb";
 import { AGGREGATION_MAX_TIME_MS } from "../../db/client.js";
-import { duplicateKeyIndexName, isDuplicateKeyError } from "../../db/errors.js";
+import { translateDriverError } from "../../db/errors.js";
 import { startsWithIgnoringCase } from "../../db/regex.js";
 import type { DbSession } from "../../db/transaction.js";
 import { deleteOwnedVersioned, updateOwnedVersioned } from "../../db/versioned-write.js";
-import {
-  LENDING_COLLECTION,
-  LENDING_IDEMPOTENCY_INDEX,
-  type LendingRecordDocument,
-} from "./lending.collection.js";
+import { LENDING_COLLECTION, type LendingRecordDocument } from "./lending.collection.js";
 import type {
   LendingChanges,
   LendingRecord,
@@ -58,8 +54,8 @@ async function findOne(
 
 /**
  * Saves a new record inside the creating transaction. A parallel retry with the same key is
- * refused by the unique index; that comes back as `false`, so the caller can return the record
- * saved first once this transaction has rolled back (DESIGN 6.4).
+ * refused by the unique index and throws a `ConflictError`, which ends this transaction, so the
+ * caller can return the record saved first (DESIGN 6.4).
  */
 async function insertRecord(records: Records, record: NewLendingRecord, session: DbSession) {
   const { id, transactionId, ...fields } = record;
@@ -68,14 +64,8 @@ async function insertRecord(records: Records, record: NewLendingRecord, session:
       { ...fields, _id: new ObjectId(id), transactionId: new ObjectId(transactionId) },
       { session },
     );
-    return true;
   } catch (error) {
-    const retried =
-      record.idempotencyKey !== null &&
-      isDuplicateKeyError(error) &&
-      duplicateKeyIndexName(error) === LENDING_IDEMPOTENCY_INDEX;
-    if (retried) return false;
-    throw error;
+    translateDriverError(error);
   }
 }
 

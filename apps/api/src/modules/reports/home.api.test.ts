@@ -31,6 +31,34 @@ async function categoryIds(userId: string) {
   };
 }
 
+describe("GET /home and the opening balance", () => {
+  it("[FR-9.21] counts spending from before the opening balance date in the month, not the balance", async () => {
+    await start("2026-11-24T10:00:00.000Z");
+    const { cookie, userId } = await ctx.signIn();
+    const { food } = await categoryIds(userId);
+    await request(ctx.app)
+      .patch("/api/v1/me")
+      .set("Cookie", cookie)
+      .set("Origin", new URL(ctx.config.APP_URL).origin)
+      .send({
+        version: 1,
+        timezone: "Asia/Kolkata",
+        openingBalance: 100_000,
+        openingBalanceDate: "2026-11-10",
+      })
+      .expect(200);
+    const spend = (amount: number, date: string) =>
+      buildTransactionDocument({ userId, categoryId: food, amount, date });
+    await ctx.db.db
+      .collection("transactions")
+      .insertMany([spend(30_000, "2026-11-05"), spend(20_000, "2026-11-12")]);
+
+    const home = (await getHome(cookie)).body.data;
+
+    expect(home).toMatchObject({ spent: 50_000, balance: 80_000 });
+  });
+});
+
 describe("GET /home month figures", () => {
   it("[FR-12.3] [FR-9.19] [FR-9.22] matches the Reports summary for this month, Lending included", async () => {
     await start("2026-11-24T10:00:00.000Z");

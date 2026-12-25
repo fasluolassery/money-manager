@@ -151,7 +151,7 @@ export function createBillsRepository({ db }: { db: Db }) {
     newCycleId: () => new ObjectId().toHexString() as Id,
     insertCycle: (cycle: NewBillCycle, session: DbSession) => insertCycle(cycles, cycle, session),
     /** The cycle with the latest due date, the only one that can be undone (FR-7.19). */
-    latestCycle: async (userId: string, billId: Id, session: DbSession) => {
+    latestCycle: async (userId: string, billId: Id, session?: DbSession) => {
       const document = await cycles.findOne(
         { userId, billId: new ObjectId(billId) },
         { sort: { dueDate: -1 }, session },

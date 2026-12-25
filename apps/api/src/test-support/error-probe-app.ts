@@ -47,6 +47,9 @@ export function registerProbeRoutes(app: Application): void {
     respond(res, nameResponseSchema, req.body);
   });
 
+  app.get("/api/probe/address/:id", (req, res) => {
+    respond(res, nameResponseSchema, { name: req.params.id });
+  });
   app.get("/api/probe/validation", (_req, _res, next) => {
     next(new ValidationError([{ field: "amount", message: "Amount must be more than ₹0" }]));
   });

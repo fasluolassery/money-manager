@@ -11,6 +11,7 @@ import { type DbSession, withTransaction } from "../../db/transaction.js";
 import { RuleViolationError } from "../../errors.js";
 import { type BillsServiceDeps, loadBill, todayFor } from "./bills.context.js";
 import {
+  assertDueAfterLastCycle,
   assertNotPaused,
   assertPaused,
   type Bill,
@@ -106,6 +107,8 @@ async function pauseBill(deps: BillsServiceDeps, action: Action) {
 async function resumeBill(deps: BillsServiceDeps, action: Action, body: ResumeBillBody) {
   return inTransaction(deps, action, async (bill, session) => {
     assertPaused(bill);
+    const last = await deps.billsRepository.latestCycle(bill.userId, bill.id, session);
+    assertDueAfterLastCycle(body.nextDueDate, last);
     const changes = {
       paused: false,
       ...scheduleFrom(body.nextDueDate),

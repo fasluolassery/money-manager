@@ -34,6 +34,21 @@ async function insertTransactions(userId: string, categoryId: string, count: num
   return Object.values(insertedIds).map((id) => id.toHexString());
 }
 
+describe("two devices", () => {
+  it("[FR-2.2] [FR-10.1] what one device saves or deletes, the other sees", async () => {
+    const phone = await ctx.signIn();
+    const laptop = await ctx.signInAgain(phone.userId);
+    const categoryId = await defaultCategoryId(ctx.db.db, phone.userId, "Food");
+    const coffee = { type: "expense", amount: 12_000, categoryId, date: TODAY, payee: "Cafe" };
+
+    const saved = (await api().create(phone.cookie, coffee)).body.data;
+    expect((await api().get(laptop.cookie, saved.id)).body.data).toEqual(saved);
+
+    await api().moveToTrash(laptop.cookie, saved.id, { version: saved.version }).expect(200);
+    await api().get(phone.cookie, saved.id).expect(404);
+  });
+});
+
 describe("GET /transactions", () => {
   it("[FR-5.1] returns 120 transactions in exactly 3 pages, newest first, with no duplicates or gaps", async () => {
     const { cookie, userId } = await ctx.signIn();

@@ -145,6 +145,26 @@ describe("POST /lending/:id/repayments checks", () => {
     expect((await state(cookie, userId, record.id)).transactions).toHaveLength(2);
   });
 
+  it("[FR-8.3] the same repayment sent twice at once is saved once, and both get the record", async () => {
+    const { cookie, userId } = await ctx.signIn();
+    const record = await newRecord(cookie);
+    const body = {
+      version: 1,
+      amount: 100_000,
+      date: "2026-11-10",
+      idempotencyKey: crypto.randomUUID(),
+    };
+
+    const both = await Promise.all([
+      lending().repay(cookie, record.id, body),
+      lending().repay(cookie, record.id, body),
+    ]);
+
+    expect(both.map((r) => r.status).sort()).toEqual([200, 201]);
+    expect(both[0].body.data).toEqual(both[1].body.data);
+    expect((await state(cookie, userId, record.id)).transactions).toHaveLength(2);
+  });
+
   it("[FR-8.3] a future date returns 400, and a stale version 409, both changing nothing", async () => {
     const { cookie, userId } = await ctx.signIn();
     const record = await newRecord(cookie);

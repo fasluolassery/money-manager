@@ -1,7 +1,8 @@
 import { ERROR_MESSAGES } from "@money-manager/shared/errors";
 
 const BASE_URL = "/api/v1";
-const TIMEOUT_MS = 15_000;
+/** How long the app waits for the server before giving up (DESIGN 15.6). */
+export const TIMEOUT_MS = 15_000;
 
 export type FieldError = { field: string; message: string };
 

@@ -1,4 +1,5 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TIMEOUT_MS } from "./api-client.js";
 import { queryKeys } from "./query-keys.js";
 
 export type AuthSession = {
@@ -11,7 +12,10 @@ export type AuthSession = {
  * `null` means signed out (DESIGN 8.3, 8.11).
  */
 export async function fetchAuthSession(): Promise<AuthSession | null> {
-  const response = await fetch("/api/auth/get-session", { credentials: "include" });
+  const response = await fetch("/api/auth/get-session", {
+    credentials: "include",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (response.status === 401) return null;
   // Anything else says nothing about being signed in, so the guard offers Retry instead.
   if (!response.ok) throw new Error("session check failed");
@@ -43,6 +47,7 @@ async function postAuth(path: string): Promise<void> {
     credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: "{}",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error(`${path} failed`);

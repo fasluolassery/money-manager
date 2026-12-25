@@ -2,6 +2,7 @@ import { RULE_MESSAGES } from "@money-manager/shared";
 import { asValue } from "awilix";
 import { afterEach, describe, expect, it } from "vitest";
 import { type AuthTestContext, createAuthTestContext } from "../../test-support/auth-app.js";
+import { billRequests } from "../../test-support/bill-requests.js";
 import { buildObjectId, buildTransactionDocument } from "../../test-support/builders.js";
 import { fixedClock } from "../../test-support/clock.js";
 import { categoryRequests, defaultCategoryId } from "../../test-support/transaction-requests.js";
@@ -61,6 +62,19 @@ describe("category type changes", () => {
     const { cookie, food } = await signInWithFoodInUse();
 
     const res = await api().update(cookie, food, { version: 1, type: "income" });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toBe(RULE_MESSAGES.categoryTypeLocked);
+  });
+
+  it("[FR-5.7] refuses to change the type of a category only a bill uses", async () => {
+    await start();
+    const { cookie, userId } = await ctx.signIn();
+    const rent = await defaultCategoryId(ctx.db.db, userId, "Rent");
+    const bill = { name: "Rent", amount: 900_000, categoryId: rent, nextDueDate: "2026-12-01" };
+    await billRequests(ctx.app, ctx.config.APP_URL).create(cookie, bill);
+
+    const res = await api().update(cookie, rent, { version: 1, type: "income" });
 
     expect(res.status).toBe(422);
     expect(res.body.error.message).toBe(RULE_MESSAGES.categoryTypeLocked);
