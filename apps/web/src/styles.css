@@ -114,6 +114,14 @@
   --radius-sheet: 24px;
 }
 
+/* ─── Page colours (UI.md 4.1): every screen sits on these unless it sets its own ─── */
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--text);
+  }
+}
+
 /* ─── Icon size conventions (UI.md 4.6): 20px content, 24px navigation, 2px stroke ─── */
 @utility icon-content {
   width: 1.25rem;
