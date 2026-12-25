@@ -715,7 +715,7 @@ Every screen and card that loads data handles all of these:
 | ------------ | --------------------------------------------------------------------- |
 | Hover        | laptop only: slightly darker or lighter surface                       |
 | Pressed      | scales to 97% (Section 6)                                             |
-| Focus        | 2px `primary` ring with a 2px gap, shown for keyboard focus only      |
+| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only |
 | Disabled     | 50% opacity, no hover or press effect, still readable by screen readers |
 | Selected     | `primary-soft` background, `primary` border, a check mark             |
 | Busy (action in progress) | the button shows a small spinner in place of its label and ignores further taps |
@@ -793,7 +793,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | `SegmentedControl` | ToggleGroup, single selection |
 | Plan screen panels (Bills, Goals, Lending) | Tabs |
 | Lending toggle in Reports | Switch |
-| Theme choice in Settings | RadioGroup |
+| `RadioGroup` (theme choice in Settings, what to do with a deleted category's transactions) | none: native radio buttons, which already give the right keyboard and screen reader behaviour without another library (DESIGN 10.10) |
 | ⋯ menus on rows and detail screens | DropdownMenu |
 | `ProgressBar` | Progress |
 | `Badge`, `Card`, `Skeleton` | Badge, Card, Skeleton |

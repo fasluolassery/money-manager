@@ -3149,3 +3149,33 @@ The sidebar and the tab bar work but look unstyled. Both have the page's own bac
 ## Out of scope
 
 - The sections and their order, the Add button's place (FR-12.2), and new colours.
+
+@@@ issue
+key: shadcn-gaps
+title: Close the gaps between the shadcn/ui rules and the code
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: navigation-polish
+flags: none
+implements: FR-12.7
+decisions: none
+
+## Context
+
+A check of how the app uses shadcn/ui found three gaps. The 2px gap of the focus ring (UI.md 5.2) is white in dark mode on most controls, because Tailwind's default is white and only some components set the page's colour. The Sheet primitive is in the code although UI.md 5.5 says it isn't used, and nothing imports it. UI.md 5.5 names shadcn/ui's RadioGroup for the theme choice, but the app uses native radio buttons, which need no extra library.
+
+## Scope
+
+- The focus ring's gap takes the page's background colour everywhere, set in one place.
+- Remove the unused Sheet.
+- UI.md 5.5 says radio choices use native radio buttons, and why.
+
+## Acceptance criteria
+
+- [ ] In dark mode the gap of the focus ring has the page's colour, not white.
+- [ ] The Sheet primitive is gone and nothing refers to it in the code.
+- [ ] UI.md 5.5 matches the code for radio choices.
+
+## Out of scope
+
+- New libraries, and any change to how the controls look without focus.
