@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, it, vi } from "vitest";
 import { AppShell } from "./AppShell.js";
-import { PlanLayout } from "./PlanLayout.js";
+import { PlanHeader } from "./PlanHeader.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
 vi.mock("./AddTransactionDrawer.js", () => ({
@@ -28,9 +28,16 @@ it("[FR-3.8] [FR-12.1] a page fading out isn't rebuilt when the Plan tabs come o
         children: [
           {
             path: "/plan",
-            element: <PlanLayout />,
             children: [
-              { path: "goals", element: <Page name="Goals list" /> },
+              {
+                path: "goals",
+                element: (
+                  <>
+                    <PlanHeader onNew={() => undefined} />
+                    <Page name="Goals list" />
+                  </>
+                ),
+              },
               { path: "goals/:id", element: <Page name="One goal" /> },
             ],
           },

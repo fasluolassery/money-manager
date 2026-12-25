@@ -1,5 +1,6 @@
 import { type BillDetailResponse, formatListDate } from "@money-manager/shared";
 import { Amount } from "@/components/Amount.js";
+import { SectionCard } from "@/components/SectionCard.js";
 import { Button } from "@/components/ui/button.js";
 
 interface BillHistoryProps {
@@ -14,19 +15,18 @@ interface BillHistoryProps {
  */
 export function BillHistory({ bill, onUndoLatest, busy }: BillHistoryProps) {
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="bill-history">
-      <div className="flex items-center justify-between">
-        <h2 id="bill-history" className="text-heading text-text">
-          History
-        </h2>
-        {bill.cycles.length > 0 && (
+    <SectionCard
+      title="History"
+      action={
+        bill.cycles.length > 0 && (
           <Button variant="ghost" size="sm" onClick={onUndoLatest} disabled={busy}>
             Undo latest
           </Button>
-        )}
-      </div>
+        )
+      }
+    >
       {bill.cycles.length === 0 ? (
-        <p className="text-body text-text-muted">Nothing paid or skipped yet.</p>
+        <p className="pb-2 text-body text-text-muted">Nothing paid or skipped yet.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {bill.cycles.map((cycle) => (
@@ -40,6 +40,6 @@ export function BillHistory({ bill, onUndoLatest, busy }: BillHistoryProps) {
           ))}
         </ul>
       )}
-    </section>
+    </SectionCard>
   );
 }

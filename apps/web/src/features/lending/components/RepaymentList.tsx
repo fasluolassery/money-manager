@@ -1,5 +1,6 @@
 import { formatListDate, formatRupees, type LendingResponse } from "@money-manager/shared";
 import { Amount } from "@/components/Amount.js";
+import { SectionCard } from "@/components/SectionCard.js";
 
 type Repayment = LendingResponse["repayments"][number];
 
@@ -11,12 +12,9 @@ interface RepaymentListProps {
 /** The record's repayments, newest first; tap one to fix or delete it (FR-8.3, FR-8.10). */
 export function RepaymentList({ record, onEdit }: RepaymentListProps) {
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="repayments">
-      <h2 id="repayments" className="text-heading text-text">
-        Repayments
-      </h2>
+    <SectionCard title="Repayments">
       {record.repayments.length === 0 ? (
-        <p className="text-body text-text-muted">Nothing repaid yet.</p>
+        <p className="pb-2 text-body text-text-muted">Nothing repaid yet.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {[...record.repayments].reverse().map((r) => (
@@ -34,6 +32,6 @@ export function RepaymentList({ record, onEdit }: RepaymentListProps) {
           ))}
         </ul>
       )}
-    </section>
+    </SectionCard>
   );
 }

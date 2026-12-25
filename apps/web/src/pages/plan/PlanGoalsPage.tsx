@@ -1,9 +1,8 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
-import { Plus } from "lucide-react";
 import { useState } from "react";
+import { PlanHeader } from "@/app/layout/PlanHeader.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
-import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useGoals } from "@/features/goals/api.js";
 import { GoalCard } from "@/features/goals/components/GoalCard.js";
@@ -58,7 +57,7 @@ export default function PlanGoalsPage() {
           ))}
         </ul>
         {completed.data.length > 0 && (
-          <section className="flex flex-col gap-2" aria-labelledby="completed-goals">
+          <section className="flex flex-col gap-3" aria-labelledby="completed-goals">
             <h2 id="completed-goals" className="text-heading text-text">
               Completed
             </h2>
@@ -76,13 +75,8 @@ export default function PlanGoalsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <Button variant="ghost" onClick={() => setAdding(true)}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden />
-          New
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4 md:gap-6">
+      <PlanHeader onNew={() => setAdding(true)} />
       {body}
       <GoalFormSheet goal={null} open={adding} onOpenChange={setAdding} />
     </div>

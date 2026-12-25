@@ -176,11 +176,17 @@
   font-size: 2.5rem;
   line-height: 2.75rem;
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 @utility text-title {
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  @media (width >= 48rem) {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
 }
 @utility text-heading {
   font-size: 1.125rem;

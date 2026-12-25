@@ -1,9 +1,11 @@
 import type { CategoryResponse } from "@money-manager/shared";
-import { Lock, Plus } from "lucide-react";
+import { ChevronRight, Lock, Plus } from "lucide-react";
 import { useState } from "react";
 import { BackLink } from "@/components/BackLink.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { GROUP_ROW_CLASS, GROUP_ROW_PRESSABLE_CLASS, GroupCard } from "@/components/GroupCard.js";
 import { IconTile } from "@/components/icon-tile/index.js";
+import { PageHeader } from "@/components/PageHeader.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -21,8 +23,6 @@ const GROUPS = [
   { title: "Built in", type: "both" },
 ] as const;
 
-const ROW = "flex min-h-12 w-full items-center gap-3 rounded-md px-2 text-left text-body text-text";
-
 function CategoryRow({ category, onEdit }: { category: CategoryResponse; onEdit: () => void }) {
   const label = (
     <>
@@ -32,7 +32,7 @@ function CategoryRow({ category, onEdit }: { category: CategoryResponse; onEdit:
   );
   if (category.builtIn) {
     return (
-      <li className={ROW}>
+      <li className={GROUP_ROW_CLASS}>
         {label}
         <Lock aria-label="Built in, can't be changed" className="icon-content text-text-muted" />
       </li>
@@ -44,9 +44,10 @@ function CategoryRow({ category, onEdit }: { category: CategoryResponse; onEdit:
         type="button"
         onClick={onEdit}
         aria-label={`Edit ${category.name}`}
-        className={`${ROW} hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
+        className={`${GROUP_ROW_CLASS} ${GROUP_ROW_PRESSABLE_CLASS}`}
       >
         {label}
+        <ChevronRight aria-hidden className="icon-content shrink-0 text-text-muted" />
       </button>
     </li>
   );
@@ -62,14 +63,15 @@ function CategoryGroups({ categories }: { categories: CategoryResponse[] }) {
   };
   return (
     <>
-      <Button type="button" className="self-start" onClick={() => openForm(null)}>
-        <Plus aria-hidden className="icon-content" />
-        Add category
-      </Button>
+      <PageHeader title="Categories">
+        <Button type="button" variant="secondary" onClick={() => openForm(null)}>
+          <Plus aria-hidden className="icon-content" />
+          Add category
+        </Button>
+      </PageHeader>
       {GROUPS.map(({ title, type }) => (
-        <section key={type} className="flex flex-col gap-1">
-          <h2 className="px-2 text-caption text-text-muted">{title}</h2>
-          <ul className="flex flex-col">
+        <GroupCard key={type} title={title}>
+          <ul className="divide-y divide-border">
             {categories
               .filter((c) => c.type === type)
               .map((category) => (
@@ -80,7 +82,7 @@ function CategoryGroups({ categories }: { categories: CategoryResponse[] }) {
                 />
               ))}
           </ul>
-        </section>
+        </GroupCard>
       ))}
       <CategoryFormSheet
         category={editing}
@@ -100,10 +102,7 @@ export default function SettingsCategoriesPage() {
   const showSkeleton = useDelayedLoading(isPending);
   return (
     <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <div className="flex flex-col">
-        <BackLink to="/settings" label="Settings" />
-        <h1 className="text-title text-text">Categories</h1>
-      </div>
+      <BackLink to="/settings" label="Settings" />
       {data !== undefined ? (
         <CategoryGroups categories={data} />
       ) : isPending ? (

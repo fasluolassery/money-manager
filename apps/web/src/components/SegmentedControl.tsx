@@ -10,6 +10,8 @@ export interface SegmentedControlOption {
 
 export interface SegmentedControlProps {
   label: string;
+  /** Keeps the label for screen readers only, where the choices already say what it is. */
+  hideLabel?: boolean;
   options: SegmentedControlOption[];
   value: string;
   onChange: (value: string) => void;
@@ -20,6 +22,7 @@ export interface SegmentedControlProps {
 
 export function SegmentedControl({
   label,
+  hideLabel,
   options,
   value,
   onChange,
@@ -32,7 +35,9 @@ export function SegmentedControl({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label id={`${groupId}-label`}>{label}</Label>
+      <Label id={`${groupId}-label`} className={cn(hideLabel && "sr-only")}>
+        {label}
+      </Label>
       <ToggleGroup
         type="single"
         value={value}

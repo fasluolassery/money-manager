@@ -1,8 +1,9 @@
-import { type CalendarDate, formatListDate, type HomeResponse } from "@money-manager/shared";
+import { addDays, type CalendarDate, type HomeResponse } from "@money-manager/shared";
 import { Link } from "react-router";
+import { SectionCard } from "@/components/SectionCard.js";
 import { TransactionRow } from "@/components/TransactionRow.js";
-import { Card } from "@/components/ui/card.js";
 import { useCategories } from "@/features/categories/api.js";
+import { dayLabel } from "@/features/transactions/group-by-day.js";
 
 interface RecentCardProps {
   transactions: HomeResponse["recent"];
@@ -14,31 +15,28 @@ export function RecentCard({ transactions, today }: RecentCardProps) {
   const { data: categories } = useCategories();
   const byId = new Map(categories?.map((c) => [c.id as string, c]));
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="recent">
-      <div className="flex items-baseline justify-between">
-        <h2 id="recent" className="text-heading text-text">
-          Recent
-        </h2>
+    <SectionCard
+      title="Recent"
+      action={
         <Link
           to="/transactions"
           className="relative text-label text-primary after:absolute after:-inset-3"
         >
           See all
         </Link>
-      </div>
-      <Card className="px-4 py-2 md:px-5">
-        <ul className="flex flex-col divide-y divide-border">
-          {transactions.map((transaction) => (
-            <li key={transaction.id}>
-              <TransactionRow
-                transaction={transaction}
-                category={byId.get(transaction.categoryId)}
-                dateLabel={transaction.date === today ? "Today" : formatListDate(transaction.date)}
-              />
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </section>
+      }
+    >
+      <ul className="flex flex-col divide-y divide-border">
+        {transactions.map((transaction) => (
+          <li key={transaction.id}>
+            <TransactionRow
+              transaction={transaction}
+              category={byId.get(transaction.categoryId)}
+              dateLabel={dayLabel(transaction.date, today, addDays(today, -1))}
+            />
+          </li>
+        ))}
+      </ul>
+    </SectionCard>
   );
 }

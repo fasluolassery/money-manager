@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { PageHeader } from "@/components/PageHeader.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useTransactionPages } from "@/features/transactions/api.js";
@@ -29,14 +30,13 @@ import { useWideLayout } from "@/lib/use-wide-layout.js";
 
 function TransactionsHeader() {
   return (
-    <div className="flex items-center justify-between">
-      <h1 className="text-title text-text">Transactions</h1>
-      <Button asChild variant="ghost" size="icon">
+    <PageHeader title="Transactions">
+      <Button asChild variant="ghost" size="icon" className="max-[559px]:-mr-3 md:-mr-3">
         <Link to="/transactions/trash" aria-label="Trash">
           <Trash2 aria-hidden className="icon-content" />
         </Link>
       </Button>
-    </div>
+    </PageHeader>
   );
 }
 

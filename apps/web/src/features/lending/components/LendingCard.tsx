@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ProgressBar.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
 import { dueLabel } from "@/features/bills/due-label.js";
+import { CARD_LINK_CLASS } from "@/lib/card-list.js";
 import { recordLine, repaidProgress } from "../lending-copy.js";
 
 /** Overdue in words as well as colour (UI.md 8), Settled, or the due date as plain text. */
@@ -30,18 +31,20 @@ export function LendingCard({ record, today }: { record: LendingResponse; today:
   const progress = repaidProgress(record);
   const settled = record.status === "settled";
   return (
-    <Card className="px-4 py-3 md:px-5">
-      <Link to={`/plan/lending/${record.id}`} className="flex flex-col gap-2 text-text">
+    <Link to={`/plan/lending/${record.id}`} className={CARD_LINK_CLASS}>
+      <Card className="flex h-full flex-col justify-between gap-4 p-4 text-text md:p-5">
         <span className="flex items-center gap-3">
           <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <span className="max-w-full truncate text-body">{recordLine(record)}</span>
             <LendingStatus record={record} today={today} />
           </span>
-          <Amount paise={settled ? record.amount : record.remaining} variant="total" />
+          <span className="text-heading">
+            <Amount paise={settled ? record.amount : record.remaining} variant="total" />
+          </span>
         </span>
         <ProgressBar percent={progress.percent} label={progress.label} />
-      </Link>
-    </Card>
+      </Card>
+    </Link>
   );
 }

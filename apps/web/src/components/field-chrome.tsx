@@ -33,6 +33,7 @@ export function fieldAriaProps(
 
 interface FieldChromeProps {
   label: string;
+  hideLabel?: boolean;
   fieldId: string;
   error?: string;
   maxLength?: number;
@@ -44,6 +45,7 @@ interface FieldChromeProps {
 /** Label + control slot + error / near-limit counter (UI.md 5.3). */
 export function FieldChrome({
   label,
+  hideLabel,
   fieldId,
   error,
   maxLength,
@@ -55,7 +57,9 @@ export function FieldChrome({
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <Label htmlFor={fieldId}>{label}</Label>
+      <Label htmlFor={fieldId} className={cn(hideLabel && "sr-only")}>
+        {label}
+      </Label>
       {children}
       {(error || maxLength !== undefined) && (
         <div className="flex items-start justify-between gap-2">

@@ -2,6 +2,8 @@ import type { ReportsSummaryResponse } from "@money-manager/shared";
 import { lazy, Suspense, useEffect, useId } from "react";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { PageHeader } from "@/components/PageHeader.js";
+import { SectionCard } from "@/components/SectionCard.js";
 import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { Switch } from "@/components/ui/switch.js";
@@ -77,20 +79,15 @@ function TrendSection() {
   const months = trend.data?.months ?? [];
   if (months.length > 0 && months.every((m) => m.spent === 0)) return null;
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="trend">
-      <h2 id="trend" className="text-heading text-text">
-        Last 6 months
-      </h2>
-      <Card className="p-4 md:p-5">
-        {trend.data ? (
-          <Suspense fallback={chartFallback}>
-            <TrendBars months={months} />
-          </Suspense>
-        ) : (
-          chartFallback
-        )}
-      </Card>
-    </section>
+    <SectionCard title="Last 6 months">
+      {trend.data ? (
+        <Suspense fallback={chartFallback}>
+          <TrendBars months={months} />
+        </Suspense>
+      ) : (
+        chartFallback
+      )}
+    </SectionCard>
   );
 }
 
@@ -109,20 +106,19 @@ export default function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-title text-text">Reports</h1>
-        {summary.data && (
-          <MonthPicker
-            month={month}
-            firstMonth={summary.data.firstMonth}
-            lastMonth={summary.data.lastMonth}
-            onChange={setMonth}
-          />
-        )}
-      </div>
-      <div className="flex justify-end">
-        <LendingToggle checked={includeLending} onChange={setIncludeLending} />
-      </div>
+      <PageHeader title="Reports">
+        <div className="flex min-w-0 max-w-full grow flex-wrap items-center justify-between gap-x-6 md:grow-0">
+          {summary.data && (
+            <MonthPicker
+              month={month}
+              firstMonth={summary.data.firstMonth}
+              lastMonth={summary.data.lastMonth}
+              onChange={setMonth}
+            />
+          )}
+          <LendingToggle checked={includeLending} onChange={setIncludeLending} />
+        </div>
+      </PageHeader>
       {/* Wide: the list fills the right column, a little wider so category names fit. The last row
           stretches, so a long list opens no gaps. */}
       <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start">

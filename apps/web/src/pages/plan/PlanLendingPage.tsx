@@ -1,10 +1,9 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
-import { Plus } from "lucide-react";
 import { useState } from "react";
+import { PlanHeader } from "@/app/layout/PlanHeader.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
-import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { type LendingFilters, useLendingRecords } from "@/features/lending/api.js";
 import { LendingCard } from "@/features/lending/components/LendingCard.js";
@@ -36,6 +35,8 @@ function Filters({
   return (
     <div className="flex flex-wrap gap-3">
       <SegmentedControl
+        hideLabel
+        className="grow md:grow-0"
         label="Direction"
         options={DIRECTION_FILTERS}
         value={filters.direction}
@@ -44,6 +45,8 @@ function Filters({
         }
       />
       <SegmentedControl
+        hideLabel
+        className="grow md:grow-0"
         label="Show"
         options={STATUS_FILTERS}
         value={filters.status}
@@ -103,14 +106,9 @@ export default function PlanLendingPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Filters filters={filters} onChange={setFilters} />
-        <Button variant="ghost" className="ml-auto" onClick={() => setAdding(true)}>
-          <Plus className="mr-1 h-4 w-4" aria-hidden />
-          New
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4 md:gap-6">
+      <PlanHeader onNew={() => setAdding(true)} />
+      <Filters filters={filters} onChange={setFilters} />
       {body}
       <LendingFormSheet record={null} open={adding} onOpenChange={setAdding} />
     </div>

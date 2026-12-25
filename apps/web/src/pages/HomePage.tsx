@@ -6,6 +6,7 @@ import {
 } from "@money-manager/shared";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { PageHeader } from "@/components/PageHeader.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useHome } from "@/features/home/api.js";
 import { BackupReminderCard } from "@/features/home/components/BackupReminderCard.js";
@@ -81,7 +82,7 @@ export default function HomePage() {
     );
   }
 
-  const heading = me && <h1 className="text-title text-text">{greeting(me.name)}</h1>;
+  const heading = me && <PageHeader title={greeting(me.name)} />;
   if (home.recent.length === 0) {
     return (
       <>

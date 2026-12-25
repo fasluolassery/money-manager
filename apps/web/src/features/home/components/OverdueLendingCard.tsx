@@ -3,8 +3,8 @@ import { LENDING_LOOK } from "@money-manager/shared/icons";
 import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
 import { IconTile } from "@/components/icon-tile/index.js";
+import { SectionCard } from "@/components/SectionCard.js";
 import { Badge } from "@/components/ui/badge.js";
-import { Card } from "@/components/ui/card.js";
 import { dueLabel } from "@/features/bills/due-label.js";
 import { owedLine } from "@/features/lending/lending-copy.js";
 
@@ -21,33 +21,28 @@ interface OverdueLendingCardProps {
 export function OverdueLendingCard({ records, today }: OverdueLendingCardProps) {
   if (records.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2" aria-labelledby="overdue-lending">
-      <h2 id="overdue-lending" className="text-heading text-text">
-        Overdue lending
-      </h2>
-      <Card className="px-4 py-2 md:px-5">
-        <ul className="flex flex-col divide-y divide-border">
-          {records.map((record) => (
-            <li key={record.id}>
-              <Link
-                to={`/plan/lending/${record.id}`}
-                className="flex min-h-14 items-center gap-3 py-2 text-text"
-              >
-                <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="truncate text-body">{owedLine(record)}</span>
-                  {record.dueDate !== null && (
-                    <Badge variant="overdue" className="self-start">
-                      {dueLabel(record.dueDate, today)}
-                    </Badge>
-                  )}
-                </span>
-                <Amount paise={record.remaining} variant="expense" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </section>
+    <SectionCard title="Overdue lending">
+      <ul className="flex flex-col divide-y divide-border">
+        {records.map((record) => (
+          <li key={record.id}>
+            <Link
+              to={`/plan/lending/${record.id}`}
+              className="flex min-h-14 items-center gap-3 py-2 text-text"
+            >
+              <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="truncate text-body">{owedLine(record)}</span>
+                {record.dueDate !== null && (
+                  <Badge variant="overdue" className="self-start">
+                    {dueLabel(record.dueDate, today)}
+                  </Badge>
+                )}
+              </span>
+              <Amount paise={record.remaining} variant="expense" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </SectionCard>
   );
 }

@@ -1,9 +1,8 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
-import { Plus } from "lucide-react";
 import { useState } from "react";
+import { PlanHeader } from "@/app/layout/PlanHeader.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
-import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBills } from "@/features/bills/api.js";
@@ -49,7 +48,7 @@ export default function PlanBillsPage() {
     );
   } else {
     body = (
-      <Card className="px-4 py-1 md:px-5">
+      <Card className="overflow-hidden">
         <ul className="flex flex-col divide-y divide-border" aria-label="Bills">
           {bills.data.map((bill) => (
             <li key={bill.id}>
@@ -62,14 +61,9 @@ export default function PlanBillsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 md:gap-6">
       <BillFormSheet bill={null} open={adding} onOpenChange={setAdding} />
-      <div className="flex justify-end">
-        <Button onClick={() => setAdding(true)} variant="ghost">
-          <Plus aria-hidden className="mr-1 h-4 w-4" />
-          New
-        </Button>
-      </div>
+      <PlanHeader onNew={() => setAdding(true)} />
       {body}
     </div>
   );

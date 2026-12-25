@@ -68,8 +68,9 @@ function ShellLayout({ openAdd }: { openAdd: () => void }) {
         <div className="flex flex-1 flex-col overflow-hidden">
           <TopBar onAdd={openAdd} />
           <OfflineBanner />
-          <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-[1120px] px-4 py-6">
+          {/* The scrollbar's space is always kept, so pages don't shift sideways when it appears. */}
+          <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+            <div className="mx-auto w-full max-w-[1120px] px-6 pt-2 pb-10">
               <AnimatedOutlet />
             </div>
           </main>
