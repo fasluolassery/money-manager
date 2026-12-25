@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api-client.js";
 import { celebrate } from "@/lib/celebrate.js";
 import { queryKeys } from "@/lib/query-keys.js";
+import { refreshQueries } from "@/lib/refresh-queries.js";
 
 const send = (method: string, body: object) => ({ method, body: JSON.stringify(body) });
 
@@ -97,6 +98,7 @@ export function useDeleteGoal() {
         `/goals/${goal.id}`,
         send("DELETE", { version: goal.version }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.goals.all() }),
+    onSuccess: (_deleted, goal) =>
+      refreshQueries(queryClient, [queryKeys.goals.all()], queryKeys.goals.detail(goal.id)),
   });
 }

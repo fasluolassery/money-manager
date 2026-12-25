@@ -641,6 +641,7 @@ Tailwind's default breakpoints, with exactly three layouts:
 | 1024px and up (`lg`) | Wide     | sidebar, Add button in the top bar  | two columns of cards; transactions as a table (UI 3.8)         |
 
 - **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages and Settings are at most 672px wide, so labels and values stay close.
+- **Phones held sideways:** in the phone layout from 560px wide, content stops beside the floating Add button instead of running under it, because so little of the page shows at once.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
 - Sheets become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
 - Layout depends only on width, never on the device type.

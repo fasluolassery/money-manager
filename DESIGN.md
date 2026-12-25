@@ -978,8 +978,6 @@ There is no global state library.
 
 **Query keys** come from one factory in `lib/query-keys.ts`, shaped `[feature, ...scope]`, e.g. `["transactions", "list", filters]`, `["reports", "summary", month, includeLending]`. Keys are never written inline.
 
-**Freshness:** data under 5 seconds old isn't asked for again when another part of the screen needs it. A save still refreshes everything in the table below at once.
-
 **Which saves refresh what.** After a successful change, these query groups are invalidated. Every mutation hook lists its groups explicitly:
 
 | Change                                    | Refreshes                                                |
@@ -993,7 +991,9 @@ There is no global state library.
 | Goal or contribution change               | `goals`                                                  |
 | Profile change (opening balance, timezone) | `me`, `home`, `reports`, `bills`, `lending`, `goals` (a new timezone changes what's overdue) |
 
-**Freshness:** queries refetch when the window regains focus, so a change made on the phone shows on the laptop when I switch back to it (Spec Rule 15, milestone 2). There's no polling.
+**Freshness:** queries refetch when the window regains focus, so a change made on the phone shows on the laptop when I switch back to it (Spec Rule 15, milestone 2). There's no polling. Data under 5 seconds old isn't asked for again when another part of the screen needs it; a save still refreshes everything in the table above at once.
+
+**Deleted records:** deleting a bill, goal or lending record refreshes its groups through `lib/refresh-queries.ts`, which never asks for the deleted record again.
 
 ## 9. Validation and error handling
 

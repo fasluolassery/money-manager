@@ -139,3 +139,41 @@ test("[FR-3.8] offline, the page title stays visible and opening the app says wh
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(title).toBeVisible();
 });
+
+test("[FR-12.2] on a phone held sideways, the Add button covers nothing", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await signIn(page);
+  for (const path of ["/", "/transactions", "/reports", "/plan/lending", "/settings"]) {
+    await visit(page, path);
+    const add = await page.getByRole("button", { name: "Add transaction" }).boundingBox();
+    const contentRight = await page.evaluate(() => {
+      const items = [...document.querySelectorAll("main h1, main a, main button, main p, main li")];
+      return Math.max(...items.map((el) => el.getBoundingClientRect().right));
+    });
+    expect(contentRight, path).toBeLessThanOrEqual(add?.x ?? 0);
+  }
+});
+
+test("[FR-6.12] deleting a goal goes to the list without asking for the goal again", async ({
+  page,
+}, testInfo) => {
+  const name = `Goal ${testInfo.project.name} ${Date.now()}`;
+  const missing: string[] = [];
+  page.on("response", (res) => {
+    if (res.status() === 404) missing.push(res.url());
+  });
+  await signIn(page);
+  await visit(page, "/plan/goals");
+  await page.getByRole("button", { name: "New", exact: true }).click();
+  const form = page.getByRole("dialog", { name: "New goal" });
+  await form.getByLabel("Name").fill(name);
+  await form.getByRole("textbox", { name: "Target" }).fill("5000");
+  await form.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("link", { name: new RegExp(name) }).click();
+  await page.getByRole("button", { name: "Delete goal" }).click();
+  const confirm = page.getByRole("alertdialog", { name: `Delete ${name}?` });
+  await confirm.getByRole("button", { name: "Delete goal" }).click();
+  await expect(page).toHaveURL(/\/plan\/goals$/);
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
+  expect(missing).toEqual([]);
+});
