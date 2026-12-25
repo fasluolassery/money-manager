@@ -972,6 +972,7 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 | Filters, search, selected month, tabs   | the URL's search params (Section 8.3)           |
 | Form values                             | React Hook Form                                 |
 | Theme                                   | `localStorage` (Section 8.6)                    |
+| Sidebar folded or open                  | `localStorage` (UI.md 3.8)                      |
 | Short-lived UI state (a sheet is open)  | component state                                 |
 
 There is no global state library.

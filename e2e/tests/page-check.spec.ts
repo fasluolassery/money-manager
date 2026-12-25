@@ -136,6 +136,32 @@ test("[FR-3.4] [FR-12.6] every main page starts its title at the same height", a
   expect(new Set(tops).size, `title heights: ${tops.join(", ")}`).toBe(1);
 });
 
+test("[FR-12.1] Settings sits at the bottom of the sidebar, and labels fit a small phone", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await visit(page, "/settings");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const settings = await nav.getByRole("link", { name: "Settings" }).boundingBox();
+  expect((settings?.y ?? 0) + (settings?.height ?? 0)).toBeGreaterThan(690);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.getByRole("button", { name: "Add transaction" })).toBeVisible();
+  const labels = await nav.getByRole("link").evaluateAll((links) =>
+    links.map((link) => {
+      const range = document.createRange();
+      range.selectNodeContents(link.lastElementChild ?? link);
+      const { left, right } = range.getBoundingClientRect();
+      return { left, right };
+    }),
+  );
+  const ends = [0, ...labels.map((label) => label.right)];
+  const overlaps = labels.filter((label, i) => label.left < (ends[i] ?? 0));
+  expect(overlaps).toEqual([]);
+  expect(ends.at(-1)).toBeLessThanOrEqual(320);
+});
+
 test("[FR-3.4] a missing page or record says so and offers a way back", async ({ page }) => {
   await signIn(page);
   await page.goto("/nowhere");

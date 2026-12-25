@@ -195,6 +195,24 @@ describe("AppShell desktop layout", () => {
   });
 });
 
+describe("Sidebar folding", () => {
+  afterEach(() => localStorage.clear());
+
+  it("[FR-12.1] folds to icons that keep their names, and remembers it on this device", () => {
+    const first = render(withRouter(<Sidebar />));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(screen.queryByText("Outgo")).toBeNull();
+    first.unmount();
+
+    render(withRouter(<Sidebar />));
+    for (const { label } of NAV_ITEMS) {
+      expect(screen.getByRole("link", { name: label }).title).toBe(label);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(screen.getByText("Outgo")).toBeDefined();
+  });
+});
+
 describe("AppShell page transitions", () => {
   it("[FR-12.1] a leaving page keeps showing itself while it fades, not a second copy of the next", async () => {
     vi.mocked(useMediaQuery).mockReturnValue(false);

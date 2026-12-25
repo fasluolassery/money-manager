@@ -370,15 +370,15 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 │ ☰ Txns       │  │ Spent in November    │ │ Bills due            ││
 │ ◔ Reports    │  │ ₹18,450              │ │ Electricity  [Pay]   ││
 │ ◫ Plan       │  │ Balance    Income    │ │ Internet     [Pay]   ││
-│ ⚙︎ Settings   │  └──────────────────────┘ └──────────────────────┘│
+│              │  └──────────────────────┘ └──────────────────────┘│
 │              │  ┌──────────────────────┐ ┌──────────────────────┐│
 │              │  │ Top categories       │ │ Recent               ││
 │              │  │ …                    │ │ …                    ││
-│              │  └──────────────────────┘ └──────────────────────┘│
+│ ⚙︎ Settings   │  └──────────────────────┘ └──────────────────────┘│
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the name), and cards in two columns. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the app icon and name), and cards in two columns. The sidebar is quiet: slim rows with thin icons, a neutral highlight on the open section, and Settings at the bottom, apart from the daily sections. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -607,12 +607,12 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 
 ### 4.5 Elevation
 
-- **Light theme:** cards are flat with a `border` and a very soft shadow. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
+- **Light theme:** cards are flat with a `border` and a very soft shadow. The sidebar and the tab bar use `surface`, so they stand out from the page; the tab bar has a soft shadow above it. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
 - **Dark theme:** no shadows. Higher layers use a lighter surface (`surface` above `background`, `surface-muted` above `surface`).
 
 ### 4.6 Icons and illustrations
 
-- **UI icons:** Lucide, 20px in content and buttons, 24px in navigation, 2px stroke. Icon-only buttons always have an accessible label.
+- **UI icons:** Lucide, 20px in content and buttons, 24px in the tab bar, 2px stroke; 18px in the sidebar with a 1.75px stroke, to match its small labels. Icon-only buttons always have an accessible label.
 - **Category and goal icons:** our own two-tone set of 44 icons, drawn on a 24px grid: a large soft shape with solid details, both in the icon's colour (Section 4.1). They're shown with `IconTile` and look the same on every device. The path data lives in `apps/web/src/components/icon-tile/icon-paths.ts`; a new icon follows the same style.
 - **Illustrations:** unDraw SVGs, recoloured to `primary`, stored in `apps/web/src/assets/illustrations/` and loaded only on the screens that use them. They're decorative (empty `alt`), always next to text that says the same thing.
 
@@ -666,7 +666,7 @@ Lucide icons, the same in the tab bar and the sidebar:
 | Settings         | `settings`       |
 | Add              | `plus`           |
 
-The active section uses `primary` for its icon and label; the others use `text-muted`.
+In the sidebar the active section uses `text` on a `surface-muted` row. In the tab bar it uses `primary`, with a `primary-soft` pill behind the icon and a Medium label. The others use `text-muted`.
 
 ### 4.10 Charts and numbers in charts
 
@@ -800,7 +800,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | Transactions table in the wide layout (Section 4.8) | Table |
 | `Toast` | Sonner |
 | Charts (Section 4.10) | Chart, shadcn/ui's wrapper around Recharts, so chart colours come from the tokens |
-| Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8) |
+| Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8). The folded sidebar's links use the browser's own `title` instead |
 | `IconPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
 
 **Rules:**
@@ -853,6 +853,7 @@ Motion is **subtle**: quick, small movements that explain what just happened (so
 | Amount after an action      | counts to the new value (`slow`), **only after something I did**, never on page load |
 | Progress bar                | fills to the new value (`slow`)                                        |
 | Floating Add button         | slides 24px down and fades out while the page scrolls down; comes back when it scrolls up (`base`) |
+| Sidebar folding             | its width changes (`base`) while the labels fade; instant with reduced motion |
 | Skeleton                    | gentle pulse, 1.5s per cycle                                           |
 | Toast                       | sonner's slide and fade                                                |
 

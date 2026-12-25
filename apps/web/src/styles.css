@@ -39,6 +39,7 @@
 
   /* Shadows — light theme: soft borders + tinted FAB (UI.md 4.5) */
   --shadow-card-raw: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-tab-bar-raw: 0 -2px 12px 0 rgb(0 0 0 / 0.05);
   --shadow-fab-raw: 0 4px 16px 0 rgb(124 58 237 / 0.3);
   --shadow-modal-raw: 0 20px 60px 0 rgb(0 0 0 / 0.25);
 }
@@ -59,6 +60,7 @@
   --alert-soft: #3a1f22;
 
   --shadow-card-raw: none;
+  --shadow-tab-bar-raw: none;
   --shadow-fab-raw: none;
   --shadow-modal-raw: none;
 
@@ -113,6 +115,7 @@
 
   /* Shadows */
   --shadow-card: var(--shadow-card-raw);
+  --shadow-tab-bar: var(--shadow-tab-bar-raw);
   --shadow-fab: var(--shadow-fab-raw);
   --shadow-modal: var(--shadow-modal-raw);
 
@@ -154,7 +157,7 @@
   }
 }
 
-/* ─── Icon size conventions (UI.md 4.6): 20px content, 24px navigation, 2px stroke ─── */
+/* ─── Icon size conventions (UI.md 4.6): 20px content, 24px tab bar, 2px stroke; 18px sidebar, 1.75px ─── */
 @utility icon-content {
   width: 1.25rem;
   height: 1.25rem;
@@ -164,6 +167,12 @@
   width: 1.5rem;
   height: 1.5rem;
   stroke-width: 2;
+}
+
+@utility icon-sidebar {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 1.75;
 }
 
 /* ─── Typography utilities (UI.md 4.2) ─── */
