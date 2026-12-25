@@ -106,7 +106,7 @@ export function createCategoriesService(deps: CategoriesServiceDeps) {
       return { category: toCategoryResponse(result.category), created: result.created };
     },
 
-    /** Rename, new emoji, or a new type while unused (FR-5.3, FR-5.5, FR-5.7, FR-8.9). */
+    /** Rename, new icon or colour, or a new type while unused (FR-5.3, FR-5.5, FR-5.7, FR-8.9). */
     async updateCategory(
       userId: string,
       id: CategoryId,

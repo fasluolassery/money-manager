@@ -6,6 +6,8 @@ import {
   amountSchema,
   calendarDateSchema,
   categoryIdSchema,
+  iconColourSchema,
+  iconNameSchema,
   idSchema,
   openingBalanceSchema,
   timezoneSchema,
@@ -14,8 +16,11 @@ import {
 import { lendingDirectionSchema } from "./lending.js";
 import { transactionSourceKindSchema, transactionTypeSchema } from "./transactions.js";
 
-/** The backup file's format; bump it when the shape changes, so a restore can read old files (FR-10.4). */
-export const BACKUP_FORMAT_VERSION = 1;
+/**
+ * The backup file's format; bump it when the shape changes, so a restore can read old files (FR-10.4).
+ * Version 2: categories have an icon and a colour instead of an emoji.
+ */
+export const BACKUP_FORMAT_VERSION = 2;
 
 const timestampSchema = z.iso.datetime();
 
@@ -39,7 +44,8 @@ const backupProfileSchema = z.object({
 const backupCategorySchema = z.object({
   id: idSchema,
   name: z.string(),
-  emoji: z.string(),
+  icon: iconNameSchema,
+  colour: iconColourSchema,
   type: z.enum(CATEGORY_TYPES),
   builtIn: z.boolean(),
   ...recordMeta,

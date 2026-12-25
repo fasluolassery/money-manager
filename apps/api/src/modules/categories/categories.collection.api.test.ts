@@ -33,8 +33,10 @@ describe("categories validator and indexes", () => {
   it("[FR-5.2] [FR-9.8] refuses a category inserted directly with bad data", async () => {
     const invalid: Record<string, unknown>[] = [
       { type: "transfer" },
-      { emoji: "" },
-      { emoji: undefined },
+      { icon: "rocket" },
+      { icon: undefined },
+      { colour: "red" },
+      { colour: undefined },
       { name: "" },
       { name: "x".repeat(41) },
       { builtIn: "yes" },

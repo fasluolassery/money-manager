@@ -4,7 +4,7 @@ import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart.js";
 import { pieSlices } from "../chart-data.js";
 
 /**
- * The month's spending by category (FR-5.14), largest first in the chart palette (UI.md 4.10).
+ * The month's spending by category (FR-5.14), largest first, each in its category's colour (UI.md 4.10).
  * The category list under it is the text version (UI.md 8).
  */
 export function SpendingPie({ categories }: { categories: ReportsSummaryResponse["categories"] }) {

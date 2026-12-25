@@ -28,8 +28,15 @@ const HOME = {
   spent: 1_845_000,
   income: 5_500_000,
   topCategories: [
-    { categoryId: FOOD, name: "Food", emoji: "🍔", spent: 620_000, share: 34 },
-    { categoryId: SALARY, name: "Rent", emoji: "🏠", spent: 500_000, share: 27 },
+    { categoryId: FOOD, name: "Food", icon: "burger", colour: "orange", spent: 620_000, share: 34 },
+    {
+      categoryId: SALARY,
+      name: "Rent",
+      icon: "house",
+      colour: "violet",
+      spent: 500_000,
+      share: 27,
+    },
   ],
   recent: [
     tx("t1", FOOD, { payee: "Swiggy" }),
@@ -39,8 +46,24 @@ const HOME = {
   overdueLending: [],
 };
 const CATEGORIES = [
-  { id: FOOD, name: "Food", emoji: "🍔", type: "expense", builtIn: false, version: 1 },
-  { id: SALARY, name: "Salary", emoji: "💼", type: "income", builtIn: false, version: 1 },
+  {
+    id: FOOD,
+    name: "Food",
+    icon: "burger",
+    colour: "orange",
+    type: "expense",
+    builtIn: false,
+    version: 1,
+  },
+  {
+    id: SALARY,
+    name: "Salary",
+    icon: "briefcase",
+    colour: "green",
+    type: "income",
+    builtIn: false,
+    version: 1,
+  },
 ];
 
 type Reply = { status: number; body: unknown };

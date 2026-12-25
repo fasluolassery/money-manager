@@ -51,7 +51,15 @@ const home = (billsDue: object[]) => ({
   overdueLending: [],
 });
 const CATEGORIES = [
-  { id: BILLS, name: "Bills", emoji: "🧾", type: "expense", builtIn: false, version: 1 },
+  {
+    id: BILLS,
+    name: "Bills",
+    icon: "receipt",
+    colour: "slate",
+    type: "expense",
+    builtIn: false,
+    version: 1,
+  },
 ];
 
 type Call = { url: string; method: string; body: unknown };

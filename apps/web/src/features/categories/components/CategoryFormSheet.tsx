@@ -1,6 +1,6 @@
 import { type CategoryResponse, TEXT_LIMITS } from "@money-manager/shared";
 import { Controller } from "react-hook-form";
-import { EmojiField } from "@/components/EmojiField.js";
+import { IconField } from "@/components/IconField.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
 import { TextField } from "@/components/TextField.js";
@@ -25,14 +25,9 @@ function CategoryForm({ category, onSaved, onDelete }: CategoryFormProps) {
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <Controller
         control={control}
-        name="emoji"
+        name="look"
         render={({ field }) => (
-          <EmojiField
-            label="Emoji"
-            value={field.value}
-            onChange={field.onChange}
-            disabled={isSaving}
-          />
+          <IconField value={field.value} onChange={field.onChange} disabled={isSaving} />
         )}
       />
       <Controller
@@ -84,7 +79,7 @@ interface CategoryFormSheetProps {
   onDelete: (category: CategoryResponse) => void;
 }
 
-/** Add a category, or rename it and change its emoji (FR-5.5). */
+/** Add a category, or rename it and change its icon (FR-5.5). */
 export function CategoryFormSheet({
   category,
   open,

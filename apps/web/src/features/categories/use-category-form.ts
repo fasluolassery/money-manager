@@ -1,4 +1,5 @@
 import type { CategoryResponse, UserCategoryType } from "@money-manager/shared";
+import { type IconLook, PLAIN_LOOK } from "@money-manager/shared/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,14 +10,14 @@ import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import { useCreateCategory, useUpdateCategory } from "./api.js";
 
-export type CategoryValues = { name: string; emoji: string; type: UserCategoryType };
+export type CategoryValues = { name: string; look: IconLook; type: UserCategoryType };
 
-const FIELDS = ["name", "emoji", "type"] as const;
+const FIELDS = ["name", "type"] as const;
 const isField = (name: string): name is (typeof FIELDS)[number] =>
   (FIELDS as readonly string[]).includes(name);
 
-/** A new category starts as an expense with a neutral emoji (FR-5.5). */
-const NEW_CATEGORY: CategoryValues = { name: "", emoji: "🏷️", type: "expense" };
+/** A new category starts as an expense with a plain icon (FR-5.5). */
+const NEW_CATEGORY: CategoryValues = { name: "", look: PLAIN_LOOK, type: "expense" };
 
 /**
  * The add and edit category form (FR-5.5). A duplicate name shows the server's `409` message
@@ -32,7 +33,11 @@ export function useCategoryForm(category: CategoryResponse | null, onSaved: () =
     defaultValues:
       category === null
         ? NEW_CATEGORY
-        : { name: category.name, emoji: category.emoji, type: toUserType(category.type) },
+        : {
+            name: category.name,
+            look: { icon: category.icon, colour: category.colour },
+            type: toUserType(category.type),
+          },
   });
 
   function showError(error: unknown) {
@@ -47,12 +52,12 @@ export function useCategoryForm(category: CategoryResponse | null, onSaved: () =
   }
 
   const handlers = { onSuccess: onSaved, onError: showError };
-  const submit = form.handleSubmit((values) => {
+  const submit = form.handleSubmit(({ look, type, ...values }) => {
     const name = values.name.trim();
-    if (category === null) create.mutate({ ...values, name, idempotencyKey }, handlers);
+    if (category === null) create.mutate({ ...look, name, type, idempotencyKey }, handlers);
     else
       update.mutate(
-        { id: category.id, body: { version: category.version, name, emoji: values.emoji } },
+        { id: category.id, body: { version: category.version, name, ...look } },
         handlers,
       );
   });

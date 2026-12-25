@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   calendarDateSchema,
   categoryIdSchema,
+  iconColourSchema,
+  iconNameSchema,
   monthSchema,
   VALIDATION_MESSAGES,
 } from "./common.js";
@@ -38,7 +40,12 @@ export const reportsTrendQuerySchema = z
   })
   .strict();
 
-const categoryLabel = { categoryId: categoryIdSchema, name: z.string(), emoji: z.string() };
+const categoryLabel = {
+  categoryId: categoryIdSchema,
+  name: z.string(),
+  icon: iconNameSchema,
+  colour: iconColourSchema,
+};
 
 /**
  * `GET /reports/summary`: the month's spent, income and left over, spending per category with

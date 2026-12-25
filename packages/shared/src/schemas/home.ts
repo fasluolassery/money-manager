@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { billResponseSchema } from "./bills.js";
-import { categoryIdSchema, monthSchema } from "./common.js";
+import { categoryIdSchema, iconColourSchema, iconNameSchema, monthSchema } from "./common.js";
 import { lendingResponseSchema } from "./lending.js";
 import { transactionResponseSchema } from "./transactions.js";
 
@@ -26,7 +26,8 @@ export const homeResponseSchema = z.object({
       z.object({
         categoryId: categoryIdSchema,
         name: z.string(),
-        emoji: z.string(),
+        icon: iconNameSchema,
+        colour: iconColourSchema,
         spent: totalPaiseSchema,
         share: z.number().int().min(0).max(100),
       }),

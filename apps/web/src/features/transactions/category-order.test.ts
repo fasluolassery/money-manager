@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { orderCategoriesForAdd } from "./category-order.js";
 
 const category = (id: string, name: string, type: CategoryResponse["type"], builtIn = false) =>
-  ({ id, name, emoji: "🙂", type, builtIn, version: 1 }) as CategoryResponse;
+  ({ id, name, icon: "tag", colour: "slate", type, builtIn, version: 1 }) as CategoryResponse;
 
 const CATEGORIES = [
   category("a", "Food", "expense"),

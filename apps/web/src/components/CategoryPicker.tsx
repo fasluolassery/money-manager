@@ -2,6 +2,7 @@ import type { CategoryResponse } from "@money-manager/shared";
 import { Check } from "lucide-react";
 import { m } from "motion/react";
 import * as React from "react";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { pressScale, spring } from "@/lib/motion.js";
 import { cn } from "@/lib/utils.js";
 
@@ -12,7 +13,7 @@ interface CategoryTileProps {
 }
 
 /**
- * One category: emoji above the name, at least 72px tall (UI.md 5.3). A long name ends with
+ * One category: its icon above the name, at least 72px tall (UI.md 5.3). A long name ends with
  * "…" and the full name is the accessible label. Selecting it plays the small spring pop (6.3).
  */
 export function CategoryTile({ category, selected, onSelect }: CategoryTileProps) {
@@ -33,9 +34,7 @@ export function CategoryTile({ category, selected, onSelect }: CategoryTileProps
           : "border-border bg-surface hover:bg-surface-muted",
       )}
     >
-      <span aria-hidden className="text-[28px] leading-none">
-        {category.emoji}
-      </span>
+      <IconTile icon={category.icon} colour={category.colour} />
       <span aria-hidden className="w-full truncate text-center text-caption text-text">
         {category.name}
       </span>

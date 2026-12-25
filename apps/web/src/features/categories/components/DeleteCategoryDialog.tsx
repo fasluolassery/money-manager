@@ -32,7 +32,7 @@ export function DeleteCategoryDialog({ flow, categories }: DeleteCategoryDialogP
       {needsMove && (
         <RadioGroup
           label="Move transactions to"
-          options={targets.map((c) => ({ value: c.id, label: `${c.emoji} ${c.name}` }))}
+          options={targets.map((c) => ({ value: c.id, label: c.name }))}
           value={moveTo}
           onChange={flow.setMoveTo}
         />

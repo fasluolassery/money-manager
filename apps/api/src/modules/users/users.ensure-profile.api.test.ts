@@ -40,17 +40,25 @@ describe("first sign-in setup", () => {
     });
   });
 
-  it("[FR-13.1] [FR-5.4] creates the 11 default categories with their emojis", async () => {
+  it("[FR-13.1] [FR-5.4] creates the 11 default categories with their icons and colours", async () => {
     const { userId } = await ctx.createUser();
 
     const created = await categoriesOf(userId);
 
     expect(created).toHaveLength(11);
-    const shape = created.map(({ name, emoji, type, builtIn }) => ({ name, emoji, type, builtIn }));
+    const shape = created.map(({ name, icon, colour, type, builtIn }) => ({
+      name,
+      icon,
+      colour,
+      type,
+      builtIn,
+    }));
     expect(shape).toEqual(expect.arrayContaining([...DEFAULT_CATEGORIES]));
     expect(created.filter((c) => c.type === "expense")).toHaveLength(8);
     expect(created.filter((c) => c.type === "income")).toHaveLength(2);
-    expect(created.filter((c) => c.builtIn)).toMatchObject([{ name: "Lending", emoji: "🤝" }]);
+    expect(created.filter((c) => c.builtIn)).toMatchObject([
+      { name: "Lending", icon: "exchange", colour: "plum" },
+    ]);
   });
 
   it("[FR-13.1] creates the profile on the first request when the hook never ran", async () => {
@@ -71,7 +79,10 @@ describe("ensureProfile repeats", () => {
     const { userId } = await ctx.createUser();
     const { usersService } = ctx.container.cradle;
     const before = await profiles().findOne({ userId });
-    await categories().updateOne({ userId, nameLower: "food" }, { $set: { emoji: "🥗" } });
+    await categories().updateOne(
+      { userId, nameLower: "food" },
+      { $set: { icon: "cutlery", colour: "teal" } },
+    );
 
     await usersService.ensureProfile(userId);
     await usersService.ensureProfile(userId);
@@ -79,7 +90,8 @@ describe("ensureProfile repeats", () => {
     expect(await profiles().find({ userId }).toArray()).toEqual([before]);
     expect(await categoriesOf(userId)).toHaveLength(11);
     expect(await categories().findOne({ userId, nameLower: "food" })).toMatchObject({
-      emoji: "🥗",
+      icon: "cutlery",
+      colour: "teal",
     });
   });
 

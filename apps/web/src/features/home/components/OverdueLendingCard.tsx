@@ -1,6 +1,8 @@
 import type { CalendarDate, HomeResponse } from "@money-manager/shared";
+import { LENDING_LOOK } from "@money-manager/shared/icons";
 import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Card } from "@/components/ui/card.js";
 import { dueLabel } from "@/features/bills/due-label.js";
@@ -31,9 +33,7 @@ export function OverdueLendingCard({ records, today }: OverdueLendingCardProps) 
                 to={`/plan/lending/${record.id}`}
                 className="flex min-h-14 items-center gap-3 py-2 text-text"
               >
-                <span className="text-heading" aria-hidden>
-                  🤝
-                </span>
+                <IconTile icon={LENDING_LOOK.icon} colour={LENDING_LOOK.colour} />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="truncate text-body">{owedLine(record)}</span>
                   {record.dueDate !== null && (

@@ -443,7 +443,8 @@ Better Auth creates and manages its own collections for users, sessions and link
 | `userId`    | string  |                                         |
 | `name`      | string  | trimmed, original letter case kept      |
 | `nameLower` | string  | lowercase copy, for the uniqueness rule |
-| `emoji`     | string  | a single emoji, e.g. `"🍔"`             |
+| `icon`      | string  | a name from `ICON_NAMES`, e.g. `"burger"` |
+| `colour`    | string  | a name from `ICON_COLOURS`, e.g. `"orange"` |
 | `type`      | string  | `"expense"`, `"income"` or `"both"`     |
 | `builtIn`   | boolean | true only for Lending                   |
 
@@ -658,7 +659,7 @@ Log out and log out of all devices use Better Auth's endpoints under `/api/auth/
 | ------ | ----------------- | --------------------------------------------------------------------- |
 | GET    | `/categories`     | all categories                                                        |
 | POST   | `/categories`     | create                                                                |
-| PATCH  | `/categories/:id` | change name, emoji, or type (type only while unused)                  |
+| PATCH  | `/categories/:id` | change name, icon, colour, or type (type only while unused)                  |
 | DELETE | `/categories/:id` | delete; body `{ moveToCategoryId }` required if it has transactions or bills |
 
 **Transactions**
@@ -736,7 +737,7 @@ The mirror of the error discipline (Section 9.6): **only fields the client needs
 - **Never in a response:** `userId`, `nameLower`, `idempotencyKey`, `_id` (sent as `id`, a string), BSON types, or any Better Auth data beyond the user's name and email on `GET /me`.
 - Ids are strings, money is integer paise, calendar dates are `YYYY-MM-DD`, timestamps are ISO 8601 strings (Section 6.1).
 - In development and tests, `respond` **fails** if the data has a field the schema doesn't list, so a leak is caught immediately. In production it strips unknown fields and logs a warning.
-- The backup download (`GET /me/backup`) has its own export schema; it includes ids, so a future restore can rebuild links, but still no `userId` or auth data.
+- The backup download (`GET /me/backup`) has its own export schema; it includes ids, so a future restore can rebuild links, but still no `userId` or auth data. Its `formatVersion` goes up when the file's shape changes: version 2 (2026-12-25) has a category's icon and colour in place of its emoji.
 
 ### 6.7 HTTP caching
 

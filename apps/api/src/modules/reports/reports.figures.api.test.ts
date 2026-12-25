@@ -62,6 +62,14 @@ async function loadFixture(userId: string) {
   );
 }
 
+/** The name, icon and colour the default categories have in every report (FR-5.4). */
+const LABELS = {
+  food: { name: "Food", icon: "burger", colour: "orange" },
+  rent: { name: "Rent", icon: "house", colour: "violet" },
+  transport: { name: "Transport", icon: "bus", colour: "blue" },
+  lending: { name: "Lending", icon: "exchange", colour: "plum" },
+};
+
 describe("GET /reports/summary", () => {
   it("[FR-5.11] [FR-5.12] [FR-5.13] [FR-9.19] [FR-9.20] [FR-9.24] returns the exact figures for the fixture month", async () => {
     const { cookie, userId } = await ctx.signIn();
@@ -78,10 +86,10 @@ describe("GET /reports/summary", () => {
       income: 5_600_000,
       leftOver: 4_020_000,
       categories: [
-        { categoryId: ids.food, name: "Food", emoji: "🍔", spent: 670_000, share: 42 },
-        { categoryId: ids.rent, name: "Rent", emoji: "🏠", spent: 500_000, share: 32 },
-        { categoryId: ids.transport, name: "Transport", emoji: "🚌", spent: 210_000, share: 13 },
-        { categoryId: ids.lending, name: "Lending", emoji: "🤝", spent: 200_000, share: 13 },
+        { categoryId: ids.food, ...LABELS.food, spent: 670_000, share: 42 },
+        { categoryId: ids.rent, ...LABELS.rent, spent: 500_000, share: 32 },
+        { categoryId: ids.transport, ...LABELS.transport, spent: 210_000, share: 13 },
+        { categoryId: ids.lending, ...LABELS.lending, spent: 200_000, share: 13 },
       ],
     });
   });
@@ -161,32 +169,28 @@ describe("GET /reports/comparison", () => {
       categories: [
         {
           categoryId: ids.food,
-          name: "Food",
-          emoji: "🍔",
+          ...LABELS.food,
           spent: 670_000,
           previousSpent: 580_000,
           change: 90_000,
         },
         {
           categoryId: ids.rent,
-          name: "Rent",
-          emoji: "🏠",
+          ...LABELS.rent,
           spent: 500_000,
           previousSpent: 500_000,
           change: 0,
         },
         {
           categoryId: ids.transport,
-          name: "Transport",
-          emoji: "🚌",
+          ...LABELS.transport,
           spent: 210_000,
           previousSpent: 240_000,
           change: -30_000,
         },
         {
           categoryId: ids.lending,
-          name: "Lending",
-          emoji: "🤝",
+          ...LABELS.lending,
           spent: 200_000,
           previousSpent: 0,
           change: 200_000,

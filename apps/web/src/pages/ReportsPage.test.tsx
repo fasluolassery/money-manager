@@ -16,8 +16,8 @@ const summary = (month: string) => ({
   income: 5_600_000,
   leftOver: 4_020_000,
   categories: [
-    { categoryId: FOOD, name: "Food", emoji: "🍔", spent: 670_000, share: 42 },
-    { categoryId: RENT, name: "Rent", emoji: "🏠", spent: 500_000, share: 32 },
+    { categoryId: FOOD, name: "Food", icon: "burger", colour: "orange", spent: 670_000, share: 42 },
+    { categoryId: RENT, name: "Rent", icon: "house", colour: "violet", spent: 500_000, share: 32 },
   ],
 });
 const COMPARISON = {
@@ -28,7 +28,8 @@ const COMPARISON = {
     {
       categoryId: FOOD,
       name: "Food",
-      emoji: "🍔",
+      icon: "burger",
+      colour: "orange",
       spent: 670_000,
       previousSpent: 580_000,
       change: 90_000,
@@ -36,7 +37,8 @@ const COMPARISON = {
     {
       categoryId: RENT,
       name: "Rent",
-      emoji: "🏠",
+      icon: "house",
+      colour: "violet",
       spent: 500_000,
       previousSpent: 500_000,
       change: 0,

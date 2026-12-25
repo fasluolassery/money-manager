@@ -1,6 +1,12 @@
-import { type BillResponse, type CalendarDate, formatListDate } from "@money-manager/shared";
+import {
+  type BillResponse,
+  type CalendarDate,
+  formatListDate,
+  type IconLook,
+} from "@money-manager/shared";
 import { Link } from "react-router";
 import { Amount } from "@/components/Amount.js";
+import { IconTile } from "@/components/icon-tile/index.js";
 import { Badge } from "@/components/ui/badge.js";
 import { cn } from "@/lib/utils.js";
 import { dueLabel } from "../due-label.js";
@@ -17,15 +23,15 @@ export function BillStatusBadge({ bill, today }: { bill: BillResponse; today: Ca
 
 interface BillCardProps {
   bill: BillResponse;
-  emoji: string | undefined;
+  look: IconLook;
   today: CalendarDate;
 }
 
 /**
- * One bill in the Bills tab (UI.md 3.5): its category's emoji, name, when it's due or that it's
+ * One bill in the Bills tab (UI.md 3.5): its category's icon, name, when it's due or that it's
  * overdue or paused, and the amount. Paused bills are muted. Opens the bill's detail.
  */
-export function BillCard({ bill, emoji, today }: BillCardProps) {
+export function BillCard({ bill, look, today }: BillCardProps) {
   return (
     <Link
       to={`/plan/bills/${bill.id}`}
@@ -34,9 +40,7 @@ export function BillCard({ bill, emoji, today }: BillCardProps) {
         bill.status === "paused" && "opacity-60",
       )}
     >
-      <span className="text-heading" aria-hidden>
-        {emoji ?? "🧾"}
-      </span>
+      <IconTile icon={look.icon} colour={look.colour} />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span className="truncate text-body">{bill.name}</span>
         <BillStatusBadge bill={bill} today={today} />
