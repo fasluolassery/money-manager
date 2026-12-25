@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Server } from "node:http";
 import { join } from "node:path";
 import type { AwilixContainer } from "awilix";
+import compression from "compression";
 import express, { type NextFunction, type Request, type Response, Router } from "express";
 import helmet from "helmet";
 import type pino from "pino";
@@ -236,6 +237,9 @@ export function createApp(
     next(new NotFoundError());
   });
 
+  // Only the app's own files: API answers mix secrets with typed text, which compression can leak
+  // (BREACH), and they are small anyway (DESIGN 7.6).
+  app.use(compression());
   const [serveFiles, spaFallback] = staticMiddleware(webDistPath);
   app.use(serveFiles);
   app.use(spaFallback);

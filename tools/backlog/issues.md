@@ -2885,3 +2885,35 @@ Before the milestone 1 sign-off, every page, form and dialog was opened on a pho
 
 - The first page's load time, which is a separate issue.
 - New features or a new look.
+
+@@@ issue
+key: first-load
+title: Load the first screen within the time budget
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: page-check
+flags: none
+implements: FR-3.4
+decisions: none
+
+## Context
+
+On a simulated mid-range phone on 4G, Home showed its numbers after 5.5 seconds. The budget is 2.5 (DESIGN 12). The server sent every file uncompressed, Home's code came as about 25 tiny files, and the app asked for the session, the profile and the figures one after another, only once that code had arrived.
+
+## Scope
+
+- Compress the app's own files, never the API's answers.
+- Merge tiny shared files.
+- Ask for the first screen's data while its code downloads.
+
+## Acceptance criteria
+
+- [ ] On the simulated phone, the largest content of Home and of the sign-in page shows within 2.5 seconds.
+- [ ] The app's own files are compressed, and API answers are not.
+- [ ] A signed-out visit asks for nothing but the session.
+- [ ] A visit without a session still returns to the page it wanted after signing in.
+- [ ] The initial JavaScript stays inside its 200 KB budget.
+
+## Out of scope
+
+- The first load of pages other than Home and sign-in.

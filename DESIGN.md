@@ -749,6 +749,8 @@ The mirror of the error discipline (Section 9.6): **only fields the client needs
 | Hashed build assets (`/assets/*`)         | `public, max-age=31536000, immutable`            |
 | Icons, manifest                           | `public, max-age=86400`                           |
 
+**Compression:** the `compression` middleware compresses the app's own files (HTML, JS, CSS, icons), which cuts the first download to about a third. `/api/*` responses are never compressed: they mix private data with text I typed, which compression can leak to someone watching the traffic (BREACH), and they are small.
+
 ### 6.8 OpenAPI document
 
 - `docs/openapi.json` is **generated** from the shared Zod request and response schemas and the route list, never written by hand.
@@ -956,6 +958,8 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 
 - Each top-level route is lazy-loaded with React Router, so the first screen doesn't download Reports (Recharts) or Plan code.
 - Motion's features and `canvas-confetti` are loaded on demand (UI.md 6.1).
+- **Small shared files are merged** (`experimentalMinChunkSize` in `vite.config.ts`), because each file costs a round trip.
+- **The first screen's data is asked for while its code downloads** (`app/start-data.ts`): the session, then the profile and, on Home, its figures.
 - These keep the initial download inside the performance budget (Section 12).
 
 ### 8.11 Frontend data rules
@@ -973,6 +977,8 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 There is no global state library.
 
 **Query keys** come from one factory in `lib/query-keys.ts`, shaped `[feature, ...scope]`, e.g. `["transactions", "list", filters]`, `["reports", "summary", month, includeLending]`. Keys are never written inline.
+
+**Freshness:** data under 5 seconds old isn't asked for again when another part of the screen needs it. A save still refreshes everything in the table below at once.
 
 **Which saves refresh what.** After a successful change, these query groups are invalidated. Every mutation hook lists its groups explicitly:
 
