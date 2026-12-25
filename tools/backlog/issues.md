@@ -2698,3 +2698,46 @@ decisions: D-23
 ## Out of scope
 
 - Changing how the charts load in the app.
+
+@@@ issue
+key: screen-polish
+title: Polish Home, Transactions, Reports and the app shell
+milestone: m3
+labels: type: feature | area: web | size: M
+deps: app-shell, home-month, tx-filters, reports-screen, category-icons
+flags: ui
+implements: FR-4.6, FR-5.10, FR-5.14, FR-12.2, FR-12.3
+decisions: D-24
+
+## Context
+
+A review of the running app against UI.md found small things that make it look unfinished:
+
+- The laptop header repeats "Outgo", which the sidebar already shows.
+- Home has no "Hi Save" greeting (UI.md 3.1).
+- Transactions has an empty band under Search, kept for a character counter.
+- Filters looks like plain text, not a button.
+- The spending pie doesn't say what it adds up to.
+- On a phone, the floating Add button covers the amounts it floats over.
+
+## Scope
+
+- The laptop's top bar holds only the Add button.
+- Home starts with the greeting, on phones and laptops, using my first name.
+- Search has no character counter and no space kept for one; its limit stays.
+- Filters uses the secondary button style.
+- The middle of the pie shows the month's total spending.
+- On phones, the Add button hides while I scroll down and comes back when I scroll up, open another screen or move the keyboard focus to it. FR-4.6 and FR-12.2 say so.
+
+## Acceptance criteria
+
+- [ ] On a laptop, "Outgo" appears once.
+- [ ] Home greets me by my first name, on a phone and a laptop.
+- [ ] The space between Search and Filters matches the space between other controls, and Filters looks like a button.
+- [ ] The middle of the pie shows the month's total, and a large total such as ₹1,23,45,678 fits.
+- [ ] On a phone, the Add button hides when I scroll down and comes back when I scroll up, open another screen or focus it with the keyboard.
+- [ ] With "reduce motion" on, the Add button doesn't slide.
+
+## Out of scope
+
+- The two-column laptop layout and the transactions table (UI.md 3.8).

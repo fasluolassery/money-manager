@@ -108,7 +108,8 @@ describe("ReportsPage", () => {
   it("[FR-12.5] [FR-5.11] [FR-5.12] [FR-5.16] shows the API's numbers for the month", async () => {
     renderReports("/reports?month=2026-11");
 
-    expect(await screen.findByText("₹15,800")).toBeTruthy();
+    // Once in the totals and once in the middle of the pie.
+    await vi.waitFor(() => expect(screen.getAllByText("₹15,800")).toHaveLength(2));
     expect(screen.getByText("+₹56,000")).toBeTruthy();
     expect(screen.getByText("+₹40,200")).toBeTruthy();
     const list = screen.getByRole("region", { name: "By category" });

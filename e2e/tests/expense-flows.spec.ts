@@ -37,6 +37,14 @@ async function expectPhoneShell(page: Page) {
   expect(spaceBelowPage).toBeGreaterThanOrEqual(spaceAddCovers);
 }
 
+/** Search keeps no empty band below it: Filters sits one 12px step away (UI.md 4.3). */
+async function expectSearchNextToFilters(page: Page) {
+  const search = await page.getByLabel("Search").boundingBox();
+  const filters = await page.getByRole("button", { name: "Filters" }).boundingBox();
+  if (search === null || filters === null) throw new Error("Search or Filters is not on screen");
+  expect(filters.y - (search.y + search.height)).toBeCloseTo(12, 0);
+}
+
 async function expectLaptopShell(page: Page) {
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByText("Transactions")).toHaveCSS("font-size", "14px");
@@ -64,6 +72,7 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
   await test.step("the shell uses the type styles and keeps its edges clear (UI.md 4.2, 4.3)", async () => {
     if (testInfo.project.name === "phone") await expectPhoneShell(page);
     else await expectLaptopShell(page);
+    await expectSearchNextToFilters(page);
   });
 
   await test.step("add (UI.md 2.1)", async () => {

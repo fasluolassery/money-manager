@@ -123,7 +123,7 @@ Transfers between my own accounts are **not** part of the first version.
 
 **Speed:** Adding an expense must take under 5 seconds. Concretely:
 
-- **FR-4.6** An **Add** button is visible on every screen.
+- **FR-4.6** An **Add** button is available on every screen (FR-12.2).
 - **FR-4.7** Opening the form focuses the amount field and shows the number keypad on phones.
 - **FR-4.8** The category picker only shows categories matching the selected type, with the most recently used ones first.
 - **FR-4.9** Amount + one category tap + Save is enough. Saving an expense with defaults takes at most 3 taps after typing the amount, and under 5 seconds in total.
@@ -448,7 +448,7 @@ The Express server also serves the built frontend, so the app and the API share 
 4. **Plan:** Bills, Goals and Lending, as three tabs
 5. **Settings**
 
-**FR-12.2** The **Add** button (Rule 4) is a floating button on phones and a button in the top bar on laptops, visible on every screen.
+**FR-12.2** The **Add** button (Rule 4) is a floating button on phones and a button in the top bar on laptops, on every screen. On phones it hides while I scroll down, so it doesn't cover amounts, and comes back when I scroll up, open another screen or focus it.
 
 **FR-12.3** **Home:**
 

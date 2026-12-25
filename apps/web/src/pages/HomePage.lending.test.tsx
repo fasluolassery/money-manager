@@ -60,7 +60,7 @@ beforeEach(() => {
           overdueLending,
         };
       else if (url.endsWith("/categories")) data = [];
-      else if (url.endsWith("/me")) data = { timezone: "Asia/Kolkata" };
+      else if (url.endsWith("/me")) data = { name: "Save Kumar", timezone: "Asia/Kolkata" };
       return { ok: true, status: 200, json: async () => ({ success: true, data }) };
     }),
   );

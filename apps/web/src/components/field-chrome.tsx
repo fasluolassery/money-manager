@@ -57,26 +57,28 @@ export function FieldChrome({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={fieldId}>{label}</Label>
       {children}
-      <div className="flex items-start justify-between gap-2">
-        {error ? (
-          <p id={`${fieldId}-error`} role="alert" className="text-caption text-alert">
-            {error}
-          </p>
-        ) : null}
-        {maxLength !== undefined ? (
-          <p
-            id={`${fieldId}-counter`}
-            className={cn(
-              "ml-auto text-caption",
-              nearLimit ? "text-alert" : "text-text-muted",
-              !nearLimit && !error && "invisible",
-            )}
-            aria-live="polite"
-          >
-            {length}/{maxLength}
-          </p>
-        ) : null}
-      </div>
+      {(error || maxLength !== undefined) && (
+        <div className="flex items-start justify-between gap-2">
+          {error ? (
+            <p id={`${fieldId}-error`} role="alert" className="text-caption text-alert">
+              {error}
+            </p>
+          ) : null}
+          {maxLength !== undefined ? (
+            <p
+              id={`${fieldId}-counter`}
+              className={cn(
+                "ml-auto text-caption",
+                nearLimit ? "text-alert" : "text-text-muted",
+                !nearLimit && !error && "invisible",
+              )}
+              aria-live="polite"
+            >
+              {length}/{maxLength}
+            </p>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

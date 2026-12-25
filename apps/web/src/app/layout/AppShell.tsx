@@ -1,14 +1,14 @@
-import { Plus } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
-import { Button } from "@/components/ui/button.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
 import { detailSlideIn, tabCrossFade } from "@/lib/motion.js";
+import { useHideOnScroll } from "@/lib/use-hide-on-scroll.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { AddTransactionDrawer, preloadAddTransactionForm } from "./AddTransactionDrawer.js";
 import { BottomNav } from "./BottomNav.js";
+import { FloatingAddButton } from "./FloatingAddButton.js";
 import { Sidebar } from "./Sidebar.js";
 import { TopBar } from "./TopBar.js";
 
@@ -59,6 +59,7 @@ export function AppShell() {
 
 function ShellLayout({ openAdd }: { openAdd: () => void }) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
+  const add = useHideOnScroll(useLocation().pathname);
 
   if (isDesktop) {
     return (
@@ -81,22 +82,16 @@ function ShellLayout({ openAdd }: { openAdd: () => void }) {
     <div className="flex h-dvh flex-col overflow-hidden">
       <OfflineBanner />
       {/* The Add button's offset (5rem) and height (3.5rem), so the page's end scrolls clear of it */}
-      <main className="flex-1 overflow-y-auto pb-[calc(8.5rem_+_env(safe-area-inset-bottom,0px))]">
+      <main
+        onScroll={add.onScroll}
+        className="flex-1 overflow-y-auto pb-[calc(8.5rem_+_env(safe-area-inset-bottom,0px))]"
+      >
         <div className="mx-auto w-full max-w-[1120px] px-4 py-4">
           <AnimatedOutlet />
         </div>
       </main>
       <BottomNav />
-      {/* safe-area-inset-bottom so the FAB clears the iOS home indicator */}
-      <Button
-        variant="fab"
-        size="icon"
-        aria-label="Add transaction"
-        onClick={openAdd}
-        className="fixed right-4 z-10 bottom-[calc(5rem_+_env(safe-area-inset-bottom,0px))]"
-      >
-        <Plus className="icon-nav" aria-hidden />
-      </Button>
+      <FloatingAddButton onAdd={openAdd} hidden={add.hidden} onShow={add.show} />
     </div>
   );
 }

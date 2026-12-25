@@ -43,8 +43,8 @@ function SearchField({ state }: { state: FilterState }) {
       placeholder="Note or payee"
       type="search"
       value={typed}
-      onChange={(event) => setTyped(event.target.value)}
-      maxLength={TRANSACTION_SEARCH_MAX}
+      // Cut here, not with `maxLength`, which also keeps space for a character counter.
+      onChange={(event) => setTyped(event.target.value.slice(0, TRANSACTION_SEARCH_MAX))}
     />
   );
 }
@@ -106,7 +106,12 @@ export function TransactionFiltersBar({ state, today }: TransactionFiltersBarPro
     <div className="flex flex-col gap-3">
       <SearchField state={state} />
       <div className="flex items-center gap-2">
-        <Button type="button" variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Button
+          type="button"
+          variant="secondary"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
           <SlidersHorizontal className="mr-1 h-4 w-4" aria-hidden />
           {count === 0 ? "Filters" : `Filters (${count})`}
         </Button>

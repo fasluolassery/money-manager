@@ -82,7 +82,10 @@ beforeEach(() => {
       else if (url.endsWith("/categories"))
         reply = { status: 200, body: { success: true, data: CATEGORIES } };
       else if (url.endsWith("/me"))
-        reply = { status: 200, body: { success: true, data: { timezone: "Asia/Kolkata" } } };
+        reply = {
+          status: 200,
+          body: { success: true, data: { name: "Save Kumar", timezone: "Asia/Kolkata" } },
+        };
       return { ok: reply.status < 400, status: reply.status, json: async () => reply.body };
     }),
   );
@@ -118,6 +121,12 @@ describe("HomePage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add your first expense" }));
 
     expect(openAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("[FR-12.3] greets me by my first name", async () => {
+    renderHome();
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Hi Save" })).toBeTruthy();
   });
 
   it("[FR-12.3] shows the balance, this month's spending as the hero number, and income", async () => {

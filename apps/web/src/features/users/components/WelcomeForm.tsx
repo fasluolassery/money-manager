@@ -3,14 +3,9 @@ import { Controller } from "react-hook-form";
 import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { Button } from "@/components/ui/button.js";
+import { greeting } from "../greeting.js";
 import { useWelcomeForm } from "../use-welcome-form.js";
 import { TimezonePicker } from "./TimezonePicker.js";
-
-/** First name only, as in the Home greeting (UI.md 9). */
-function greeting(name: string): string {
-  const firstName = name.trim().split(/\s+/)[0];
-  return firstName ? `Hi ${firstName}` : "Hi there";
-}
 
 /** The welcome screen (UI.md 3.9): opening balance, its date, timezone, Continue or Skip. */
 export function WelcomeForm({ me }: { me: MeResponse }) {

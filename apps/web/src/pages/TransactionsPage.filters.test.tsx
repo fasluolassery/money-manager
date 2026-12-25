@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TRANSACTION_SEARCH_MAX } from "@money-manager/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -122,5 +123,18 @@ describe("TransactionsPage: search and filters", () => {
 
     await screen.findByRole("button", { name: /Swiggy/ });
     expect(lastList()).toBe("/api/v1/transactions?from=2026-11-10");
+  });
+});
+
+describe("TransactionsPage search limit", () => {
+  it("[FR-5.10] cuts a long search at its limit, without a character counter", async () => {
+    renderPage();
+    const search = (await screen.findByLabelText("Search")) as HTMLInputElement;
+
+    await userEvent.click(search);
+    await userEvent.paste("x".repeat(TRANSACTION_SEARCH_MAX + 5));
+
+    expect(search.value).toHaveLength(TRANSACTION_SEARCH_MAX);
+    expect(screen.queryByText(new RegExp(`/${TRANSACTION_SEARCH_MAX}$`))).toBeNull();
   });
 });

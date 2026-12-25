@@ -10,6 +10,7 @@ import { OverdueLendingCard } from "@/features/home/components/OverdueLendingCar
 import { RecentCard } from "@/features/home/components/RecentCard.js";
 import { TopCategoriesCard } from "@/features/home/components/TopCategoriesCard.js";
 import { useMe } from "@/features/users/api.js";
+import { greeting } from "@/features/users/greeting.js";
 import { useOpenAddTransaction } from "@/lib/add-transaction.js";
 import { ApiError } from "@/lib/api-client.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
@@ -47,6 +48,7 @@ export default function HomePage() {
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
   return (
     <div className="flex flex-col gap-4 md:gap-6">
+      {me && <h1 className="text-title text-text">{greeting(me.name)}</h1>}
       <HomeSummaryCard home={home} />
       <TopCategoriesCard categories={home.topCategories} />
       <RecentCard transactions={home.recent} today={today} />
