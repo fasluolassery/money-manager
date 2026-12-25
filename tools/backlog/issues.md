@@ -2806,3 +2806,35 @@ In Reports, each category's name, amount, share and change share one line (UI.md
 ## Out of scope
 
 - The other lists, whose names already fit.
+
+@@@ issue
+key: paired-updates
+title: Update the logging and size-check libraries that have to move together
+milestone: m3
+labels: type: chore | area: ci | size: S
+deps: report-names
+flags: none
+implements: none
+decisions: none
+
+## Context
+
+Four Dependabot pull requests can't be merged on their own. pino-http 11 needs pino 10, while the API uses pino 9, so its types don't match (#129). size-limit and @size-limit/preset-app are two parts of one tool and must have the same version (#125, #127). Dependabot can't rebase its lint-staged update (#128).
+
+## Scope
+
+- pino 9 to 10 together with pino-http 10 to 11.
+- size-limit and @size-limit/preset-app 11 to 14 together.
+- lint-staged 17.6.1 to 17.6.2.
+
+## Acceptance criteria
+
+- [ ] Only one version of pino is installed for the API.
+- [ ] A request's log line still has the same fields, and holds no headers, cookies or bodies.
+- [ ] The size check measures the same files as before and still fails when the first page is over its limit.
+- [ ] The commit hook still checks and formats staged files.
+- [ ] #125, #127, #128 and #129 are closed.
+
+## Out of scope
+
+- Other dependency updates.
