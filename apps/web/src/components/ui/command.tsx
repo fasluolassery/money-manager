@@ -27,7 +27,7 @@ const CommandInput = React.forwardRef<
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        "flex h-10 w-full bg-transparent py-3 text-body outline-none",
+        "flex h-11 w-full bg-transparent py-3 text-body outline-none",
         "placeholder:text-text-muted disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
@@ -43,7 +43,10 @@ const CommandList = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.List
     ref={ref}
-    className={cn("max-h-[300px] overflow-y-auto overflow-x-hidden", className)}
+    className={cn(
+      "max-h-[min(300px,calc(var(--radix-popover-content-available-height,100dvh)_-_4rem))] overflow-y-auto overflow-x-hidden",
+      className,
+    )}
     {...props}
   />
 ));
@@ -84,7 +87,7 @@ const CommandItem = React.forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-body outline-none",
+      "relative flex cursor-default select-none items-center gap-2 min-h-11 rounded-sm px-2 py-1.5 text-body outline-none",
       "data-[disabled=true]:pointer-events-none data-[selected=true]:bg-primary-soft data-[selected=true]:text-text data-[disabled=true]:opacity-50",
       className,
     )}

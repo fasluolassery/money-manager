@@ -3,6 +3,7 @@ import { LazyMotion, MotionConfig } from "motion/react";
 import { type ReactNode, useEffect } from "react";
 import { Toaster } from "@/components/Toaster.js";
 import { UpdatePrompt } from "@/components/UpdatePrompt.js";
+import { shouldRetry } from "@/lib/should-retry.js";
 import { applyThemeColor, readThemeChoice } from "@/lib/theme.js";
 
 // Separate file forces a Vite code-split boundary so the feature bundle stays
@@ -16,7 +17,7 @@ const loadMotionFeatures = async () => {
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 2,
+      retry: shouldRetry,
       refetchOnWindowFocus: true,
     },
     mutations: {

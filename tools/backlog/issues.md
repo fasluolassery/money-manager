@@ -2838,3 +2838,50 @@ Four Dependabot pull requests can't be merged on their own. pino-http 11 needs p
 ## Out of scope
 
 - Other dependency updates.
+
+@@@ issue
+key: page-check
+title: Fix what the page-by-page check found
+milestone: m3
+labels: type: bug | area: web | size: M
+deps: paired-updates
+flags: none
+implements: FR-3.4, FR-3.8
+decisions: none
+
+## Context
+
+Before the milestone 1 sign-off, every page, form and dialog was opened on a phone, a small phone, a tablet and a laptop, in both themes. The check found places where the app breaks its own rules in UI.md 4.3, 5.1 and 8.
+
+## Scope
+
+- Forms on phones: a form taller than the screen scrolls, and its title stays in view.
+- Calendar: the chosen day is readable when it is today, and the month arrows sit beside the month's name.
+- Keyboard: closing a form or a dialog returns focus to the button that opened it.
+- Touch targets: buttons, tabs, chips, fields and links are at least 44px, by a larger tap area where the look stays small.
+- Offline: the banner no longer covers the page title, and opening the app offline says so instead of showing the sign-in page.
+- Missing pages: a page or record that doesn't exist says so at once, with a way back.
+- Headings: the Plan lists and the empty Home have a main heading, and Categories has a way back to Settings.
+- Text at 200% size: the bottom tabs and the Plan and Reports controls stay on the screen.
+- Contrast: overdue badges reach 4.5:1.
+- Dates in the future: Next due date no longer offers Yesterday.
+- Browser tests: each run deletes its test database, instead of leaving 300 MB in `/tmp`.
+- Laptop: a single column of settings or a record's details is no longer stretched across the whole width, and the backdrop is the same as on phones.
+
+## Acceptance criteria
+
+- [ ] On a 360×640 phone, every field and button of the edit transaction and new bill forms can be reached by scrolling.
+- [ ] Today, when chosen, has readable text in the calendar in both themes.
+- [ ] After closing a form or a confirmation with the keyboard, focus is on the control that opened it.
+- [ ] No control on any page, form or dialog has a tap area under 44×44px, except calendar days and controls inside a larger tappable row.
+- [ ] Offline, the page title is visible under the banner, and opening the app doesn't show the sign-in page.
+- [ ] An unknown page and a deleted bill, goal or lending record say they don't exist, without a wait, and offer a way back.
+- [ ] Every page has one main heading.
+- [ ] At 200% text size on a phone, no page scrolls sideways and all five tabs are visible.
+- [ ] All text meets 4.5:1 contrast in both themes.
+- [ ] Running the browser tests leaves no database behind in `/tmp`.
+
+## Out of scope
+
+- The first page's load time, which is a separate issue.
+- New features or a new look.

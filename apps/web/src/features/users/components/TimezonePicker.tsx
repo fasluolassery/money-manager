@@ -42,7 +42,7 @@ export function TimezonePicker({ value, onChange, error, disabled }: TimezonePic
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-72 p-0">
-            <Command label="Search timezones">
+            <Command label="Search timezones" defaultValue={value}>
               <CommandInput placeholder="Search timezones…" />
               <CommandList>
                 <CommandEmpty>No timezone found.</CommandEmpty>

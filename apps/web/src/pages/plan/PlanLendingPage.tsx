@@ -106,7 +106,7 @@ export default function PlanLendingPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Filters filters={filters} onChange={setFilters} />
-        <Button variant="ghost" onClick={() => setAdding(true)}>
+        <Button variant="ghost" className="ml-auto" onClick={() => setAdding(true)}>
           <Plus className="mr-1 h-4 w-4" aria-hidden />
           New
         </Button>

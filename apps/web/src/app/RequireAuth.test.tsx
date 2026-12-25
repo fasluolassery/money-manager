@@ -87,6 +87,18 @@ describe("RequireAuth", () => {
   });
 });
 
+describe("when the server can't be reached", () => {
+  it.each([
+    ["the network fails", async () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["the server has a problem", async () => ({ ok: false, status: 503 })],
+  ])("[FR-3.8] offers Retry, not the sign-in page, when %s", async (_case, answer) => {
+    vi.stubGlobal("fetch", vi.fn(answer));
+    renderGuarded("/");
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeDefined();
+    expect(screen.queryByText("Sign-in screen")).toBeNull();
+  });
+});
+
 describe("onboarding guard", () => {
   it("[FR-13.4] sends a signed-in user who hasn't finished the welcome screen to /welcome", async () => {
     stubApi(SESSION, profile({ onboardedAt: null, version: 1 }));

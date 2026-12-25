@@ -81,20 +81,24 @@ export default function HomePage() {
     );
   }
 
+  const heading = me && <h1 className="text-title text-text">{greeting(me.name)}</h1>;
   if (home.recent.length === 0) {
     return (
-      <EmptyState
-        message="Let's track your first expense"
-        actionLabel="Add your first expense"
-        onAction={openAdd}
-      />
+      <>
+        {heading}
+        <EmptyState
+          message="Let's track your first expense"
+          actionLabel="Add your first expense"
+          onAction={openAdd}
+        />
+      </>
     );
   }
 
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      {me && <h1 className="text-title text-text">{greeting(me.name)}</h1>}
+      {heading}
       <HomeCards home={home} today={today} />
     </div>
   );

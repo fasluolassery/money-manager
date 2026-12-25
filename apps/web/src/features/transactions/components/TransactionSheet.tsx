@@ -28,7 +28,7 @@ function SourceDetails({ transaction }: { transaction: TransactionResponse }) {
       {transaction.source.recordId !== undefined && (
         <Link
           to={`/plan/lending/${transaction.source.recordId}`}
-          className="text-label text-primary"
+          className="inline-flex min-h-11 items-center self-start text-label text-primary"
         >
           Open lending record
         </Link>

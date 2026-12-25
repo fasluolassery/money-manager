@@ -6,11 +6,11 @@ import {
   formatRupees,
   todayIn,
 } from "@money-manager/shared";
-import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { ErrorState } from "@/components/ErrorState.js";
+import { useNavigate, useParams } from "react-router";
+import { DetailHeader } from "@/components/DetailHeader.js";
 import { IconTile } from "@/components/icon-tile/index.js";
+import { RecordError } from "@/components/RecordError.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBill } from "@/features/bills/api.js";
@@ -24,7 +24,7 @@ import { ResumeBillSheet } from "@/features/bills/components/ResumeBillSheet.js"
 import { useBillActions } from "@/features/bills/use-bill-actions.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useMe } from "@/features/users/api.js";
-import { ApiError } from "@/lib/api-client.js";
+import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -70,6 +70,8 @@ function BillSummary({ bill, today, onPay, onSkip, busy }: BillSummaryProps) {
   );
 }
 
+const BACK = { to: "/plan/bills", label: "Back to Bills" };
+
 type Sheet = "edit" | "pay" | "resume" | null;
 
 /**
@@ -90,8 +92,7 @@ export default function PlanBillDetailPage() {
   const closeUnless = (name: Sheet) => (open: boolean) => setSheet(open ? name : null);
 
   if (error) {
-    const requestId = error instanceof ApiError ? error.requestId : undefined;
-    return <ErrorState requestId={requestId} onRetry={() => void refetch()} />;
+    return <RecordError error={error} onRetry={() => void refetch()} record="bill" back={BACK} />;
   }
   if (bill === undefined) {
     return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
@@ -99,16 +100,8 @@ export default function PlanBillDetailPage() {
   const paused = bill.status === "paused";
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <Link to="/plan/bills" className="flex items-center gap-1 text-label text-primary">
-          <ChevronLeft className="h-4 w-4" aria-hidden />
-          Back
-        </Link>
-        <Button variant="ghost" onClick={() => setSheet("edit")}>
-          Edit
-        </Button>
-      </div>
+    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
+      <DetailHeader backTo={BACK.to} onEdit={() => setSheet("edit")} />
       <BillSummary
         bill={bill}
         today={today}

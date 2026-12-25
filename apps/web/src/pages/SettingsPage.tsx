@@ -17,6 +17,7 @@ import { TimezoneSetting } from "@/features/settings/components/TimezoneSetting.
 import { useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
 import { APP_VERSION } from "@/lib/app-version.js";
+import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -76,7 +77,7 @@ export default function SettingsPage() {
   const me = useMe();
   const showSkeleton = useDelayedLoading(me.isPending);
   return (
-    <div className="flex flex-col gap-6">
+    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
       <h1 className="text-title text-text">Settings</h1>
       {me.isError ? (
         <ErrorState

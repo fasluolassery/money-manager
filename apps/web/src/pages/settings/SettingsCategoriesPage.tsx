@@ -1,6 +1,7 @@
 import type { CategoryResponse } from "@money-manager/shared";
 import { Lock, Plus } from "lucide-react";
 import { useState } from "react";
+import { BackLink } from "@/components/BackLink.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { IconTile } from "@/components/icon-tile/index.js";
 import { Button } from "@/components/ui/button.js";
@@ -10,6 +11,7 @@ import { CategoryFormSheet } from "@/features/categories/components/CategoryForm
 import { DeleteCategoryDialog } from "@/features/categories/components/DeleteCategoryDialog.js";
 import { useDeleteCategoryFlow } from "@/features/categories/use-delete-category.js";
 import { ApiError } from "@/lib/api-client.js";
+import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -97,8 +99,11 @@ export default function SettingsCategoriesPage() {
   const { data, isPending, error, refetch } = useCategories();
   const showSkeleton = useDelayedLoading(isPending);
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-title text-text">Categories</h1>
+    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
+      <div className="flex flex-col">
+        <BackLink to="/settings" label="Settings" />
+        <h1 className="text-title text-text">Categories</h1>
+      </div>
       {data !== undefined ? (
         <CategoryGroups categories={data} />
       ) : isPending ? (
