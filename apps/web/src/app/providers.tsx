@@ -29,7 +29,7 @@ function ThemeWatcher() {
   useEffect(() => {
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     function handler(e: MediaQueryListEvent) {
-      // Only follow the OS when the user has not set an explicit preference.
+      // Only follow the OS when the user chose "Follow device".
       if (readThemeChoice() === "system") {
         document.documentElement.classList.toggle("dark", e.matches);
         applyThemeColor();

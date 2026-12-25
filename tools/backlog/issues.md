@@ -2497,3 +2497,35 @@ decisions: D-24, D-43, D-44
 ## Out of scope
 
 - Changing any token's value.
+
+@@@ issue
+key: light-theme-default
+title: Make the light theme the default
+milestone: m2
+labels: type: feature | area: web | size: S
+deps: settings, page-theme-colours
+flags: ui
+implements: FR-12.7
+decisions: D-24, D-44
+
+## Context
+
+Until a theme is chosen in Settings, the app follows the device, so a device set to dark opens the app in dark. The app should open in the light theme for everyone, and change only when another theme is chosen in Settings (FR-12.7, DESIGN 8.6).
+
+## Scope
+
+- With no theme chosen on this device, the app uses the light theme, whatever the device is set to, from the first paint.
+- Settings lists Light, Dark and Follow device, in that order. "Follow device" is now a choice that is stored like the others.
+- SPEC FR-12.7, DESIGN 8.6 and UI.md 3.7 say so.
+- The theme step in the end-to-end expense flow covers the light default and choosing a theme in Settings. It stays a step in a critical flow, not a new flow (D-44).
+
+## Acceptance criteria
+
+- [ ] On a device set to dark where no theme was chosen, the app opens in the light theme and Settings shows "Light".
+- [ ] Choosing Dark in Settings applies straight away and survives a reload.
+- [ ] Choosing Follow device uses the device's theme, survives a reload and reacts when the device's theme changes.
+
+## Out of scope
+
+- Changing any token's value.
+- Storing the theme on the server; it stays per device.

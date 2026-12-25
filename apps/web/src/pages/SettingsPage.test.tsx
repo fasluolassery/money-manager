@@ -71,7 +71,7 @@ describe("SettingsPage", () => {
     expect(screen.getByRole("link", { name: /Categories/ }).getAttribute("href")).toBe(
       "/settings/categories",
     );
-    expect(screen.getByRole("button", { name: /Theme\s*Follow device/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Theme\s*Light/ })).toBeTruthy();
     expect(screen.getByText("Asia/Kolkata")).toBeTruthy();
     expect(screen.getByText("Version 0.0.0-test")).toBeTruthy();
   });

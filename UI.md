@@ -337,7 +337,7 @@ Bill, goal and lending details share one layout:
 │   Opening balance    ₹10,000  ›    │
 │   Categories                  ›    │
 │ App                                │
-│   Theme          Follow device ›   │
+│   Theme                  Light ›   │
 │   Timezone       Asia/Kolkata  ›   │
 │ Data                               │
 │   Download backup             ⤓    │
