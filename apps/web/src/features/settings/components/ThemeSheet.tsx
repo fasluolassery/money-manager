@@ -6,9 +6,9 @@ import { readThemeChoice, setThemeChoice, THEME_CHOICES, type ThemeChoice } from
 
 /** What each theme choice is called in Settings (UI.md 3.7). */
 export const THEME_LABELS: Record<ThemeChoice, string> = {
-  system: "Follow device",
   light: "Light",
   dark: "Dark",
+  system: "Follow device",
 };
 
 const OPTIONS = THEME_CHOICES.map((choice) => ({ value: choice, label: THEME_LABELS[choice] }));
@@ -34,7 +34,7 @@ interface ThemeSheetProps {
   onChange: (choice: string) => void;
 }
 
-/** Follow device, light or dark, remembered on this device only (FR-12.7). */
+/** Light, dark or follow device, remembered on this device only (FR-12.7). */
 export function ThemeSheet({ open, onOpenChange, choice, onChange }: ThemeSheetProps) {
   return (
     <ResponsiveDrawer open={open} onOpenChange={onOpenChange} title="Theme">

@@ -466,7 +466,7 @@ The Express server also serves the built frontend, so the app and the API share 
 
 **FR-12.6** **Plan:** the bills (Rule 7), goals (Rule 6) and lending (Rule 8) lists, each with its own add button.
 
-**FR-12.7** **Settings:** categories, opening balance and date, timezone, theme (follow device, light or dark; remembered per device), download backup, log out, log out of all devices, delete account, and the app version.
+**FR-12.7** **Settings:** categories, opening balance and date, timezone, theme (light, dark or follow device; light until I choose; remembered per device), download backup, log out, log out of all devices, delete account, and the app version.
 
 ## Rule 13: Signup flow
 

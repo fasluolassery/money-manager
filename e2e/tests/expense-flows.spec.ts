@@ -9,6 +9,19 @@ const PAGE_COLOURS = {
   light: { background: "rgb(250, 249, 252)", text: "rgb(28, 26, 34)" },
 } as const;
 
+async function expectPageColours(page: Page, theme: keyof typeof PAGE_COLOURS) {
+  const body = page.locator("body");
+  await expect(body).toHaveCSS("background-color", PAGE_COLOURS[theme].background);
+  await expect(body).toHaveCSS("color", PAGE_COLOURS[theme].text);
+}
+
+async function chooseTheme(page: Page, choice: string) {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: /^Theme/ }).click();
+  await page.getByRole("radio", { name: choice }).click();
+  await expect(page.getByRole("button", { name: /^Theme/ })).toContainText(choice);
+}
+
 test.beforeEach(async ({ page }) => {
   const signIn = await page.request.post("/api/test/sign-in");
   expect(signIn.status()).toBe(204);
@@ -32,13 +45,19 @@ test("[FR-5.1] [FR-3.4] [FR-12.7] adds an expense, edits it, deletes it and undo
     await expect(row(page, payee)).toContainText("₹350");
   });
 
-  await test.step("the page follows the device's theme (UI.md 4.1)", async () => {
-    for (const colorScheme of ["dark", "light"] as const) {
-      await page.emulateMedia({ colorScheme });
-      const body = page.locator("body");
-      await expect(body).toHaveCSS("background-color", PAGE_COLOURS[colorScheme].background);
-      await expect(body).toHaveCSS("color", PAGE_COLOURS[colorScheme].text);
-    }
+  await test.step("the page is light until another theme is chosen (UI.md 3.7)", async () => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expectPageColours(page, "light");
+
+    await chooseTheme(page, "Dark");
+    await page.goto("/transactions");
+    await expectPageColours(page, "dark");
+
+    await chooseTheme(page, "Follow device");
+    await page.goto("/transactions");
+    await expectPageColours(page, "dark");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expectPageColours(page, "light");
   });
 
   await test.step("edit (UI.md 2.2)", async () => {
