@@ -90,6 +90,7 @@ export function DateField({
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
+              today={today}
               selected={value}
               onSelect={onChange}
               disabled={disableFuture ? { after: today } : undefined}

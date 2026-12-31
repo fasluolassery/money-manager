@@ -3207,3 +3207,61 @@ The quieter sidebar marks the open page in grey, which feels cold next to the re
 ## Out of scope
 
 - The tab bar, and the sidebar's sizes and folding.
+
+@@@ issue
+key: calendar-today
+title: Mark the right day as today in the date picker
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: sidebar-violet
+flags: none
+implements: FR-9.8
+decisions: none
+
+## Context
+
+The forms take today from the timezone in my profile, but the calendar inside them marks today from the device's clock. When the two are on different dates, the calendar marks the wrong day. The end-to-end test for today's colour also fails in CI from 18:30 to midnight UTC for this reason, which blocks every pull request then.
+
+## Scope
+
+- `DateField` and `DeadlineField` tell the calendar which day is today.
+- `DeadlineField` takes its earliest day separately from today: a lending record's due date starts at the record's date, which isn't always today.
+
+## Acceptance criteria
+
+- [ ] With the device and the profile on different dates, the calendar marks the profile's today, in both fields.
+- [ ] A lending record's due date still can't be before the record's date, and the calendar marks today, not the record's date.
+- [ ] The end-to-end tests pass with the browser in a timezone that is on another date.
+
+## Out of scope
+
+- How the calendar looks, and the timezone setting itself.
+
+@@@ issue
+key: ci-main-runs
+title: Stop finished pull requests from cancelling CI on main
+milestone: m3
+labels: type: bug | area: ci | size: S
+deps: calendar-today
+flags: nocode
+implements: none
+decisions: none
+
+## Context
+
+DESIGN 10.2 says runs on `main` are never cancelled, but the last eight were. Editing a merged pull request's description starts a pull request run whose ref is `main`, so it shares the concurrency group of the push to `main` and cancels it. Railway will wait for CI on `main` before it deploys ({{deploy-railway}}), so this would stop deploys.
+
+## Scope
+
+- Give every push to `main` its own concurrency group, and each pull request its own.
+- Don't run CI for a pull request that is already closed.
+- DESIGN 10.2 describes it.
+
+## Acceptance criteria
+
+- [ ] A push to `main` runs to the end, also when the merged pull request is edited straight after.
+- [ ] A newer push to an open pull request still cancels its older run.
+
+## Out of scope
+
+- What the CI steps check, and making them faster.
