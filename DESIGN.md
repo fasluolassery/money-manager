@@ -536,7 +536,8 @@ Every collection also has `_id`, `createdAt`, `updatedAt` and `version` (Section
 | `transactions`, `categories`, `bills`, `goals`, `lendingRecords` | `{ userId: 1, idempotencyKey: 1 }` unique, only where `idempotencyKey` is set | a retried create can't make a duplicate (Section 6.4) |
 | `goals`          | `{ userId: 1, completedAt: 1 }`          | active and completed lists                                 |
 | `bills`          | `{ userId: 1, nextDueDate: 1 }`          | upcoming and overdue bills                                 |
-| `billCycles`     | `{ billId: 1, dueDate: 1 }` unique       | history; **makes paying the same cycle twice impossible**  |
+| `billCycles`     | `{ billId: 1, dueDate: 1 }` unique       | **makes paying the same cycle twice impossible**           |
+| `billCycles`     | `{ userId: 1, billId: 1, dueDate: -1 }`  | a bill's history, newest first, and its latest cycle       |
 | `lendingRecords` | `{ userId: 1, settledAt: 1 }`            | open and settled lists                                     |
 | `lendingRecords` | `{ userId: 1, person: 1 }`               | person autocomplete                                        |
 

@@ -3416,3 +3416,57 @@ Two rules can't be followed as written. The page speed limit is checked "by Ligh
 
 - The 2.5 second limit itself, and making any screen faster.
 - Marking milestone 1 finished.
+
+@@@ issue
+key: transactions-first-load
+title: Load Transactions within the time budget
+milestone: m2
+labels: type: bug | area: web | size: S
+deps: first-load
+flags: none
+implements: FR-3.4
+decisions: none
+
+## Context
+
+On the simulated phone, opening Transactions directly takes 2.7 to 3.0 seconds on a first visit, measured with 60 transactions. The limit is 2.5 (DESIGN 12). Home and sign-in are inside it since {{first-load}}, which left the other pages out.
+
+## Scope
+
+- Find what holds the page back, then load Transactions within the limit.
+
+## Acceptance criteria
+
+- [ ] Measured as DESIGN 12 describes, Transactions shows within 2.5 seconds.
+- [ ] Home, sign-in and Reports are no slower than before.
+- [ ] The initial JavaScript stays inside its 200 KB budget.
+
+## Out of scope
+
+- Later visits, which load the code from the device.
+
+@@@ issue
+key: cycle-index-docs
+title: List the bill history index in the design
+milestone: m1
+labels: type: docs | area: db | size: S
+deps: db
+flags: nocode
+implements: none
+decisions: none
+
+## Context
+
+The milestone 1 audit compared the database indexes with DESIGN 5.4. They match, except that `billCycles` also has an index on user, bill and due date, which serves a bill's history. DESIGN 5.4 doesn't list it.
+
+## Scope
+
+- Add the index to DESIGN 5.4.
+
+## Acceptance criteria
+
+- [ ] DESIGN 5.4 lists every index the app's collections define, and no others.
+
+## Out of scope
+
+- Changing any index.
