@@ -135,6 +135,39 @@ Railway sets `PORT` itself.
 
 **Notifications and spending** ([DESIGN 11.6–11.7](DESIGN.md#116-cost)): turn on email notifications for failed deploys and crashed services, and on the workspace's Usage page set an email alert at $5 and a hard limit at $10.
 
+### One-time setup: staging on Render
+
+Staging runs on Render's free plan, kept awake by a free UptimeRobot check ([DESIGN 1.19, 11.2](DESIGN.md#112-production-setup)). It needs its own Atlas project, made the same way as the two above, so the free clusters are development, staging and production.
+
+Create a free Render account and a **Web Service** from this GitHub repository. Render's settings live in its dashboard; these are all of them:
+
+| Setting | Value |
+| --- | --- |
+| Source | this repository, branch `main` |
+| Auto-Deploy | after CI checks pass |
+| Region | Singapore |
+| Instance type | Free |
+| Runtime | Node; it reads Node 24 from `.nvmrc` |
+| Build command | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
+| Start command | `node apps/api/dist/main.js` |
+| Health check path | `/api/health` |
+
+**Variables:** the same as Railway's, with staging values:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `APP_URL` | the Render URL with `https://`, e.g. `https://outgo-staging.onrender.com` |
+| `MONGODB_URI` | the **staging** cluster's connection string |
+| `LOG_LEVEL` | `info` |
+| `BETTER_AUTH_SECRET` | a new random value for staging (`openssl rand -hex 32`), never production's |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from the same Google OAuth client |
+| `MONGOMS_DISABLE_POSTINSTALL` | `1` |
+
+Render sets `PORT` itself. Add `https://<staging domain>/api/auth/callback/google` to the Google OAuth client's redirect URIs.
+
+**Keep it awake:** Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake. On a free UptimeRobot account, add an **HTTP(s)** monitor for `https://<staging domain>/api/health` every 5 minutes, with email alerts on. One always-on free service uses at most 744 of Render's 750 free hours a month.
+
 ### Deploying
 
 Merge a pull request to `main`. CI runs on `main`; when the `ci` check passes, Railway builds, starts the new version, and switches traffic to it once `/api/health` returns `200`. If the health check fails, the previous version keeps running.

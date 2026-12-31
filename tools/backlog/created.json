@@ -109,5 +109,7 @@
   "build-tests-in-ci": 223,
   "signoff-rules": 224,
   "transactions-first-load": 228,
-  "cycle-index-docs": 229
+  "cycle-index-docs": 229,
+  "staging-render": 231,
+  "staging-decision": 232
 }
