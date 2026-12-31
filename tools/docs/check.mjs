@@ -16,6 +16,8 @@ const ui = read("UI.md");
 const backlog = read("tools/backlog/issues.md");
 const created = JSON.parse(read("tools/backlog/created.json"));
 const finished = JSON.parse(read("tools/docs/finished-milestones.json"));
+// Requirement ID → key of the issue where it is checked by hand (Spec Rule 16).
+const byHand = new Map(Object.entries(JSON.parse(read("tools/docs/checked-by-hand.json"))));
 
 const frKey = (id) => id.slice(3).split(".").map(Number);
 const byFr = (a, b) => {
@@ -163,7 +165,7 @@ for (const block of backlog.split(/^@@@ issue\s*$/m).slice(1)) {
   const ref = number ? `#${number}` : `(${key}, not yet on GitHub)`;
   for (const id of expandIds(field("implements"))) {
     if (!issues.has(id)) issues.set(id, []);
-    issues.get(id).push({ ref, milestone: field("milestone") });
+    issues.get(id).push({ key, ref, milestone: field("milestone") });
   }
 }
 
@@ -188,13 +190,21 @@ const walk = (dir) => {
 };
 for (const dir of ["apps", "packages", "e2e"]) walk(join(root, dir));
 
+// Requirements checked by hand: each names a real requirement and an issue that implements it.
+const byHandRef = (id) => issues.get(id)?.find((i) => i.key === byHand.get(id))?.ref;
+for (const [id, key] of byHand) {
+  if (!requirements.has(id)) problems.push(`checked-by-hand.json: unknown requirement ${id}`);
+  else if (!byHandRef(id))
+    problems.push(`checked-by-hand.json: ${id} is not implemented by issue "${key}"`);
+}
+
 // Coverage rules.
 for (const r of requirements.values()) {
   if (r.kind !== "Must") continue;
   if (!issues.has(r.id)) problems.push(`${r.id} (Must) is implemented by no issue`);
   if (!modules.has(r.id)) problems.push(`${r.id} (Must) belongs to no module in DESIGN 14`);
   const inFinished = (issues.get(r.id) ?? []).some((i) => finished.includes(i.milestone));
-  if (inFinished && !tests.has(r.id))
+  if (inFinished && !tests.has(r.id) && !byHand.has(r.id))
     problems.push(`${r.id} (Must) is in a finished milestone but no test carries its ID`);
 }
 
@@ -225,7 +235,8 @@ for (const id of ids) {
   const r = requirements.get(id);
   const iss = (issues.get(id) ?? []).map((i) => i.ref).join(", ") || "**none**";
   const mods = [...(modules.get(id) ?? [])].join(", ") || "**none**";
-  const tst = [...(tests.get(id) ?? [])].sort().join("<br>") || "not yet";
+  const checkedByHand = byHandRef(id) && `checked by hand in ${byHandRef(id)}`;
+  const tst = [...(tests.get(id) ?? [])].sort().join("<br>") || checkedByHand || "not yet";
   lines.push(`| ${id} | ${r.kind} | ${r.summary} | ${iss} | ${mods} | ${tst} |`);
 }
 lines.push("", "## Decisions", "", "| ID | Decision | Recorded in |", "| --- | --- | --- |");
