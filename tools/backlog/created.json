@@ -104,5 +104,8 @@
   "calendar-today": 214,
   "ci-main-runs": 215,
   "popover-dialogs": 218,
-  "suggestions-position": 220
+  "suggestions-position": 220,
+  "signoff-accessibility": 222,
+  "build-tests-in-ci": 223,
+  "signoff-rules": 224
 }

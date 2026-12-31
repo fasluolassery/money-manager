@@ -1127,7 +1127,7 @@ A change reaches production only after passing every gate below, in order.
 | Build         | build `web` and `api`                        | the build fails                              |
 | Bundle budget | `size-limit` on the built web app            | initial JavaScript above **200 KB gzipped** (Section 12) |
 | API document  | `pnpm gen:openapi`, then compare             | `docs/openapi.json` differs from the code (Section 6.8) |
-| Docs and traceability | `node tools/docs/check.mjs --ci`     | a broken section reference; a duplicate or unknown requirement or decision ID; a Must requirement with no issue; `TRACEABILITY.md` out of date; a finished milestone's Must requirement with no test |
+| Docs and traceability | `node tools/docs/check.mjs --ci`     | a broken section reference; a duplicate or unknown requirement or decision ID; a Must requirement with no issue; `TRACEABILITY.md` out of date; a finished milestone's Must requirement with no test, unless it is listed as checked by hand (Section 10.8) |
 | Issues match docs | `node tools/backlog/create-issues.mjs --verify` (read-only, with the workflow's GitHub token) | a live issue differs from `tools/backlog/issues.md` |
 | Pull request record | `pnpm pr:check` (pull requests only; re-runs when the description or labels change) | the title, branch, `Closes #` or `type:` label is wrong, or the record lacks an issue line, or a line has no evidence or reason (Section 10.7). Dependabot's pull requests are exempt |
 | End-to-end    | Playwright against the built app             | any failing end-to-end test                  |
@@ -1272,6 +1272,7 @@ An issue moves from **Backlog** to **Ready** only when:
 - **Property-based tests** (fast-check) for the shared money and date helpers and every domain module: random inputs check invariants such as "parsing a formatted amount gives back the same paise", "a bill's next due date is always later and never past its month's last day", "remaining = amount − repayments, never below zero".
 - **Time is injected:** domain tests pass "today"; API tests use a fixed clock, never the real date.
 - **Names describe behaviour and carry requirement IDs:** `it("[FR-8.4] rejects a repayment larger than the remaining amount")`, not `it("works")`. A test may carry several IDs. `tools/docs/check.mjs` reads them to build `TRACEABILITY.md`.
+- **Checked by hand:** a requirement no test can prove (Spec Rule 16) is listed in `tools/docs/checked-by-hand.json`, as its ID and the key of the backlog issue where it is checked. That issue must implement the requirement. A finished milestone may then have it without a test.
 - **Flaky tests are bugs:** a test that fails intermittently is fixed or deleted in the next pull request; it's never retried until it passes.
 - Tests live next to the code they test (`*.test.ts`); end-to-end tests live in `e2e/`.
 - **One root `vitest.config.ts`** runs `shared`, `api` and `web` as Vitest projects and finds tests only under each workspace's `src/` (never compiled copies in `dist/`). `pnpm test` runs them all; `pnpm test:coverage` applies the 90% line and branch thresholds to `*.domain.ts` files only (Section 10.2), including domain files no test imports.
@@ -1412,9 +1413,16 @@ When Railway Hobby is not affordable for a stretch (SPEC Q-08), **do not** switc
 | Metric                                           | Budget            | Checked                                        |
 | ------------------------------------------------ | ----------------- | ---------------------------------------------- |
 | Initial JavaScript (gzipped)                     | ≤ 200 KB          | every pull request, by `size-limit` in CI      |
-| First screen visible (Largest Contentful Paint) on a mid-range Android phone, 4G | ≤ 2.5 s | Lighthouse mobile run at each milestone sign-off |
+| First screen visible (Largest Contentful Paint) on a mid-range Android phone, 4G | ≤ 2.5 s | measured in Chrome as described below, at each milestone sign-off |
 | API response time, 95th percentile               | ≤ 300 ms          | from request durations in the logs, at each milestone sign-off |
 | Add expense, from tapping Add to the "Expense saved" toast | < 5 s   | timed by hand on my phone (Spec Rule 4)         |
+
+**Measuring the first screen:**
+
+- **What:** the production build, on a first visit (nothing cached, no service worker), for every main screen the milestone added. Signed-in screens have sample data.
+- **How:** Chrome through Playwright, with its Pixel 7 profile and these limits set through the DevTools protocol: 1.6 Mbit/s down, 750 Kbit/s up, 150 ms latency, and a processor 4× slower.
+- **Result:** the last Largest Contentful Paint entry 6 seconds after opening the page. Four runs on an otherwise idle computer; the median counts.
+- **Why not Lighthouse's own figure:** its DevTools mode adds about 560 ms to every request instead of 150, to imitate a slow 4G connection, and its simulated mode estimates the time instead of measuring it. On the same build they gave 4.1 and 4.5 seconds for Home where this method gave 2.3 (December 2026). So the 2.5 second limit is for ordinary 4G; on a slow connection the first visit takes longer.
 
 **Keeping inside the budget:**
 
@@ -1440,12 +1448,12 @@ CI enforces what tools can check (Section 10). This checklist covers the rest, r
 | API contract | `docs/openapi.json` matches the code; responses carry no internal fields (Section 6.6); only catalogue error codes are returned (Section 9.6). |
 | Errors and logs | No library error text reaches a response or the screen; logs contain no bodies, cookies, names or emails (Section 9.4). |
 | UI | Only design tokens are used; every screen handles loading, empty, error and offline (UI.md 5.1); copy matches UI.md 9; amounts use `Amount`; the accessibility baseline holds (UI.md 8) on a phone and a laptop. |
-| Performance | Bundle within budget; Lighthouse mobile LCP and API p95 within Section 12. |
+| Performance | Bundle within budget; LCP and API p95 within Section 12, measured as it says. |
 | Tests | Spec Rule 16's required tests exist; domain coverage ≥ 90%; no flaky or skipped tests; end-to-end tests pass on both viewports. |
 | Deployment | Health check and rollback work (Section 11.3); environment variables match Section 11.4; cost within budget (Section 11.6). |
 | Dependencies | `pnpm audit` is clean; every dependency added since the last sign-off is justified and permissively licensed (Section 10.10); nothing unused remains. |
 | Documentation | SPEC, DESIGN and UI.md describe what was built; the Risks section in SPEC.md is reviewed. |
-| Traceability | `TRACEABILITY.md` is current; every Must requirement of a finished milestone has at least one test carrying its ID (Section 10.8). |
+| Traceability | `TRACEABILITY.md` is current; every Must requirement of a finished milestone has at least one test carrying its ID, or is listed as checked by hand (Section 10.8). |
 | Code quality | Files and functions within the size guidance; none of the smells in Section 15.7; no speculative code (15.3); utilities in their one home (15.2); composition rules (15.4); timeouts and normalization in place (15.6). |
 
 ## 14. Module map
