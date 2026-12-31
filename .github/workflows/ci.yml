@@ -11,8 +11,9 @@ permissions:
   issues: read
   pull-requests: read
 
+# Not github.ref: once a pull request is merged, its events have main's ref and would cancel main's run.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -22,6 +23,8 @@ env:
 jobs:
   ci:
     name: ci
+    # Editing a closed pull request's description has nothing left to check.
+    if: github.event_name == 'push' || github.event.pull_request.state == 'open'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
