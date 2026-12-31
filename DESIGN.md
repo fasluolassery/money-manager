@@ -1138,7 +1138,7 @@ A change reaches production only after passing every gate below, in order.
 - Third-party actions are pinned to a full commit SHA, with the version in a comment; Dependabot updates them (Section 10.4).
 - gitleaks is downloaded at a pinned version and checked against a SHA-256 hash written in the workflow before it runs.
 - On a pull request it scans the pull request's commits; on a push to `main`, the pushed commits.
-- A newer push to the same pull request cancels the older run; runs on `main` are never cancelled.
+- A newer push to the same pull request cancels the older run; runs on `main` are never cancelled. Each pull request and each push to `main` has its own concurrency group, and events on a closed pull request run nothing.
 
 API tests use `mongodb-memory-server`'s replica set mode, because MongoDB transactions (Section 4.6) only work on a replica set. No Docker needed.
 
