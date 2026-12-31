@@ -3265,3 +3265,32 @@ DESIGN 10.2 says runs on `main` are never cancelled, but the last eight were. Ed
 ## Out of scope
 
 - What the CI steps check, and making them faster.
+
+@@@ issue
+key: popover-dialogs
+title: Update the popover and the dialogs together
+milestone: m3
+labels: type: chore | area: web | size: S
+deps: dev-libraries
+flags: none
+implements: FR-4.13, FR-8.2
+decisions: none
+
+## Context
+
+Dependabot's update of `@radix-ui/react-popover` to 1.5 (#212) fails a lending form test. The new popover needs a newer copy of a library that it shares with the dialogs. With two copies, a popover inside a dialog doesn't know the dialog is there, and nothing in it can be clicked: the person and payee suggestions, and the calendar.
+
+## Scope
+
+- Update `@radix-ui/react-popover`, `@radix-ui/react-dialog` and `@radix-ui/react-alert-dialog` together, so they share one copy again.
+- Group the `@radix-ui` packages in Dependabot, so they arrive in one pull request.
+
+## Acceptance criteria
+
+- [ ] The lockfile has one version of `@radix-ui/react-dismissable-layer`.
+- [ ] Inside a form, a suggestion and a calendar day can be clicked in a real browser, on phone and laptop.
+- [ ] Dependabot's settings group the `@radix-ui` packages.
+
+## Out of scope
+
+- Major updates, and how the dialogs and popovers look.

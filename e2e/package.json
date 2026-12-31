@@ -10,6 +10,6 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/node": "^26.6.12",
-    "mongodb-memory-server": "^10.4.3"
+    "mongodb-memory-server": "^12.1.0"
   }
 }
