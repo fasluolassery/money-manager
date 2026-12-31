@@ -8,8 +8,10 @@ export interface DeadlineFieldProps {
   label: string;
   value: Date | undefined;
   onChange: (date: Date | undefined) => void;
-  /** Today in the user's timezone; earlier days can't be picked (Spec Rule 9). */
+  /** Today in the user's timezone (Spec Rule 9). */
   today: Date;
+  /** The first day that can be picked; today unless given. */
+  earliest?: Date;
   /** How the chosen date reads, e.g. "31 Dec 2026". */
   formatDate: (date: Date) => string;
   error?: string;
@@ -17,11 +19,11 @@ export interface DeadlineFieldProps {
 }
 
 /**
- * An optional date from today on, such as a goal's deadline (FR-6.1, FR-9.4), with Clear to
- * remove it. Unlike `DateField` it has no Today and Yesterday chips, which suit past dates.
+ * An optional date from today or `earliest` on, such as a goal's deadline (FR-6.1, FR-9.4), with
+ * Clear to remove it. Unlike `DateField` it has no Today and Yesterday chips, which suit past dates.
  */
 export function DeadlineField(props: DeadlineFieldProps) {
-  const { label, value, onChange, today, formatDate, error, disabled } = props;
+  const { label, value, onChange, today, earliest = today, formatDate, error, disabled } = props;
   const errorId = `${React.useId()}-error`;
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
@@ -45,10 +47,11 @@ export function DeadlineField(props: DeadlineFieldProps) {
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
+              today={today}
               selected={value}
               onSelect={onChange}
-              disabled={{ before: today }}
-              defaultMonth={value ?? today}
+              disabled={{ before: earliest }}
+              defaultMonth={value ?? earliest}
             />
           </PopoverContent>
         </Popover>

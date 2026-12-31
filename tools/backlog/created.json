@@ -100,5 +100,7 @@
   "layout-polish": 201,
   "navigation-polish": 203,
   "shadcn-gaps": 205,
-  "sidebar-violet": 207
+  "sidebar-violet": 207,
+  "calendar-today": 214,
+  "ci-main-runs": 215
 }

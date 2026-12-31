@@ -128,3 +128,19 @@ describe("PlanLendingPage", () => {
     });
   });
 });
+
+describe("the due date of a new lending record", () => {
+  it("[FR-9.4] [FR-9.8] starts the due date at the record's date, and marks today", async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: /^New$/ }));
+    const dialog = await screen.findByRole("dialog", { name: "New lending record" });
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Yesterday" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Optional" }));
+
+    const day = (name: RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
+    expect(day(/^Today, /).textContent).toBe("24");
+    expect(day(/November 23rd/).disabled).toBe(false);
+    expect(day(/November 22nd/).disabled).toBe(true);
+  });
+});

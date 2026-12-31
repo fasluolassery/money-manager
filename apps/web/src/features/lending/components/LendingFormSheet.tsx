@@ -102,7 +102,8 @@ function DateFields({
             label="Due date"
             value={field.value}
             onChange={field.onChange}
-            today={date}
+            today={today}
+            earliest={date}
             formatDate={(day) => formatFormDate(fromLocalDate(day))}
             error={formState.errors.dueDate?.message}
             disabled={isSaving}

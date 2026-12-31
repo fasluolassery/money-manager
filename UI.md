@@ -737,7 +737,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Inputs**
 
 - **`TextField`** and **`TextArea`**: label above, error message below in `alert`, a character counter near the limit, using the limits in Spec Rule 9.
-- **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. A date that may lie ahead, such as a bill's next due date, has no Yesterday chip. Future dates are disabled where the spec forbids them (Spec Rule 4).
+- **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. A date that may lie ahead, such as a bill's next due date, has no Yesterday chip. Future dates are disabled where the spec forbids them (Spec Rule 4). The calendar marks today in the user's timezone, not the device's (Spec Rule 9).
 - **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
 - **`IconPicker`**: for a category's or goal's icon and colour (Section 5.4).
