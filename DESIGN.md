@@ -1116,7 +1116,8 @@ A change reaches production only after passing every gate below, in order.
 | Secret scan   | gitleaks over the pull request's commits     | anything that looks like a secret            |
 | Lint + format | `biome ci`                                   | any lint error or unformatted file           |
 | Type check    | `tsc --noEmit`                               | any type error                               |
-| Unit tests    | Vitest                                       | any failing test                             |
+| Build         | build `web` and `api`                        | the build fails                              |
+| Unit tests    | Vitest, after the build because some tests check the built app | any failing test; no build to check |
 | Coverage      | Vitest coverage on `*.domain.ts` files       | domain line or branch coverage below **90%** |
 | API tests     | Vitest + Supertest against an in-memory MongoDB replica set | any failing test          |
 | Security audit | `pnpm audit --prod --audit-level=high`      | a high or critical vulnerability in a production dependency |
@@ -1124,7 +1125,6 @@ A change reaches production only after passing every gate below, in order.
 | Boundaries    | `pnpm check:boundaries` (dependency-cruiser) | an import that crosses a forbidden boundary, or a circular import (Section 10.4) |
 | Discipline    | `pnpm check:discipline`                      | a clock call in a domain file, or raw money arithmetic outside `money.ts` (Section 10.4) |
 | Duplication   | `pnpm check:duplication` (jscpd)             | a duplicated block of 10+ lines or 50+ tokens outside tests and generated files (Section 15.2) |
-| Build         | build `web` and `api`                        | the build fails                              |
 | Bundle budget | `size-limit` on the built web app            | initial JavaScript above **200 KB gzipped** (Section 12) |
 | API document  | `pnpm gen:openapi`, then compare             | `docs/openapi.json` differs from the code (Section 6.8) |
 | Docs and traceability | `node tools/docs/check.mjs --ci`     | a broken section reference; a duplicate or unknown requirement or decision ID; a Must requirement with no issue; `TRACEABILITY.md` out of date; a finished milestone's Must requirement with no test, unless it is listed as checked by hand (Section 10.8) |
