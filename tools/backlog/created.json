@@ -107,5 +107,7 @@
   "suggestions-position": 220,
   "signoff-accessibility": 222,
   "build-tests-in-ci": 223,
-  "signoff-rules": 224
+  "signoff-rules": 224,
+  "transactions-first-load": 228,
+  "cycle-index-docs": 229
 }
