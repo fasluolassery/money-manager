@@ -43,11 +43,11 @@ function flagCriteria(issue) {
   if (issue.key.endsWith("-signoff")) {
     extra.push(
       "Manual accessibility baseline check (UI.md Section 8) passed on this milestone's new screens.",
-      "Performance budget checked (DESIGN 12): Lighthouse mobile LCP ≤ 2.5 s, API p95 ≤ 300 ms from the logs.",
+      "Performance budget checked as DESIGN 12 describes: LCP ≤ 2.5 s on the simulated phone, API p95 ≤ 300 ms from the logs.",
       "The Risks section in SPEC.md reviewed and updated.",
       "The audit checklist (DESIGN 13) run on the code built so far; every finding fixed or filed as an issue.",
       "The root `package.json` version bumped to the release's `X.Y.0` before tagging, so Settings shows it (DESIGN 10.7).",
-      "This milestone is added to `tools/docs/finished-milestones.json`, and `node tools/docs/check.mjs --ci` passes: every Must requirement it implements has a test carrying its ID (SPEC Rule 16, DESIGN 10.8).",
+      "This milestone is added to `tools/docs/finished-milestones.json`, and `node tools/docs/check.mjs --ci` passes: every Must requirement it implements has a test carrying its ID, or is listed as checked by hand (SPEC Rule 16, DESIGN 10.8).",
     );
   }
   return extra;
