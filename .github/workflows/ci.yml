@@ -87,6 +87,10 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      # Before the unit tests: some of them check the built app.
+      - name: Build
+        run: pnpm build
+
       - name: Unit tests
         run: pnpm test
 
@@ -99,9 +103,6 @@ jobs:
       - name: Security audit
         run: pnpm audit --prod --audit-level=high
 
-      - name: Build
-        run: pnpm build
-
       - name: Size limit
         run: pnpm --filter @money-manager/web size
 
@@ -109,32 +110,6 @@ jobs:
         run: |
           pnpm gen:openapi
           git diff --exit-code docs/openapi.json
-
-      - name: No inline scripts in built output
-        run: |
-          node -e "
-            const html = require('fs').readFileSync('apps/web/dist/index.html', 'utf8');
-            if (/<script(?![^>]*\bsrc\s*=)[^>]*>\s*\S/i.test(html)) {
-              console.error('inline script found in dist/index.html'); process.exit(1);
-            }
-            console.log('OK: no inline scripts');
-          "
-
-      - name: PWA assets in built output
-        run: |
-          node -e "
-            const fs = require('fs');
-            const manifest = JSON.parse(fs.readFileSync('apps/web/dist/manifest.webmanifest', 'utf8'));
-            if (manifest.name !== 'Outgo') { console.error('manifest.name wrong'); process.exit(1); }
-            if (manifest.short_name !== 'Outgo') { console.error('manifest.short_name wrong'); process.exit(1); }
-            if (!Array.isArray(manifest.icons) || manifest.icons.length < 3) { console.error('icons missing'); process.exit(1); }
-            if (!manifest.icons.some(i => i.purpose === 'maskable')) { console.error('maskable icon missing'); process.exit(1); }
-            console.log('OK: manifest valid');
-            const sw = fs.readFileSync('apps/web/dist/sw.js', 'utf8');
-            // Workbox serialises /\/api\// with escaped slashes, so do not use includes('/api/').
-            if (!/api[\s\S]*NetworkOnly/.test(sw)) { console.error('SW missing NetworkOnly rule for /api/'); process.exit(1); }
-            console.log('OK: service worker routes /api to NetworkOnly');
-          "
 
       - name: Install Chrome for end-to-end tests
         run: pnpm --filter @money-manager/e2e exec playwright install --with-deps chromium
