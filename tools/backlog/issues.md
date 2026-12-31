@@ -3323,3 +3323,96 @@ The payee and person fields never show their suggestions. The list opens, but th
 
 - Which suggestions are offered, and in what order.
 - Updating the popover library ({{popover-dialogs}}).
+
+@@@ issue
+key: signoff-accessibility
+title: Fix the accessibility problems found at sign-off
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: onboarding
+flags: ui
+implements: FR-2.3, FR-5.14, FR-5.15, FR-12.6
+decisions: none
+
+## Context
+
+The milestone 1 accessibility check found three problems. On Reports, the Tab key stops on the charts, which are hidden from screen readers, so the focus lands on nothing. The Plan tabs name a panel that isn't on the page. The sign-in page has no main landmark.
+
+## Scope
+
+- Take the Reports charts out of the Tab order; their text versions stay.
+- Give the open Plan tab a real panel, holding its list.
+- Make the sign-in page's content its main landmark.
+
+## Acceptance criteria
+
+- [ ] On Reports, no Tab stop is inside a hidden chart.
+- [ ] The selected Plan tab controls a panel that is on the page and named after the tab.
+- [ ] The sign-in page has one main landmark, holding its heading and button.
+
+## Out of scope
+
+- How these screens look.
+
+@@@ issue
+key: build-tests-in-ci
+title: Run the tests of the built app in CI
+milestone: m1
+labels: type: chore | area: ci | size: S
+deps: ci, pwa
+flags: none
+implements: FR-3.1, FR-3.5, FR-3.6
+decisions: none
+
+## Context
+
+Five tests check the built web app: its manifest, its service worker and that it has no inline scripts. CI runs the unit tests before the build, so it skips all five every time. Two hand-written workflow steps repeat most of the same checks.
+
+## Scope
+
+- Build before the unit tests in CI.
+- In CI, a missing build fails these tests instead of skipping them.
+- Remove the two workflow steps that repeat them.
+
+## Acceptance criteria
+
+- [ ] CI's unit test step runs every test and skips none.
+- [ ] In CI, these tests fail when there is no build; on a developer's computer they are skipped, as before.
+- [ ] Everything the removed steps checked is still checked by a test.
+
+## Out of scope
+
+- What the built app contains.
+
+@@@ issue
+key: signoff-rules
+title: Make two sign-off checks possible to carry out
+milestone: m1
+labels: type: docs | size: S
+deps: ci
+flags: none
+implements: FR-10.2
+decisions: none
+
+## Context
+
+Two rules can't be followed as written. The page speed limit is checked "by Lighthouse", but #190 measured it another way and the two disagree: Home takes about 4.5 seconds in one and 2.3 in the other. And every Must requirement needs a test, but no test can prove a monthly bill (FR-10.2), so milestone 1 could never be marked finished.
+
+## Scope
+
+- DESIGN 12 says exactly how page speed is measured, using the method of #190.
+- Spec Rule 16 allows a requirement no test can prove to be checked by hand, in a named issue. The docs check and `TRACEABILITY.md` know which ones.
+- FR-10.2 is checked by hand in {{deploy-railway}}.
+- The sign-off issues say the same.
+
+## Acceptance criteria
+
+- [ ] DESIGN 12 gives the device, connection, processor speed and number of runs, and says why Lighthouse's own figure isn't used.
+- [ ] With milestone 1 marked finished, the docs check passes; without the FR-10.2 entry it fails.
+- [ ] An entry that names an unknown requirement, or an issue that doesn't implement it, fails the docs check.
+- [ ] `TRACEABILITY.md` shows FR-10.2 as checked by hand, with its issue.
+
+## Out of scope
+
+- The 2.5 second limit itself, and making any screen faster.
+- Marking milestone 1 finished.
