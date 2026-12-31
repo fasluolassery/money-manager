@@ -79,6 +79,7 @@ function SuggestionList({
 }
 
 function FreeTextInput({
+  ref,
   fieldId,
   listId,
   errorId,
@@ -92,6 +93,8 @@ function FreeTextInput({
   onOpen,
   onEscape,
 }: {
+  /** The popover is placed against this element; without it the list has no position. */
+  ref?: React.Ref<HTMLInputElement>;
   fieldId: string;
   listId: string;
   errorId: string;
@@ -107,6 +110,7 @@ function FreeTextInput({
 }) {
   return (
     <Input
+      ref={ref}
       id={fieldId}
       role="combobox"
       aria-expanded={open}

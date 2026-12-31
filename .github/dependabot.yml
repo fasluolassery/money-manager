@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # They share a layer library: updated apart, a popover inside a dialog can't be clicked (#218).
+    groups:
+      radix-ui:
+        patterns: ["@radix-ui/*"]
     labels: ["type: chore", "area: ci"]
 
   - package-ecosystem: github-actions
