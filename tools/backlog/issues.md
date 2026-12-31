@@ -3294,3 +3294,32 @@ Dependabot's update of `@radix-ui/react-popover` to 1.5 (#212) fails a lending f
 ## Out of scope
 
 - Major updates, and how the dialogs and popovers look.
+
+@@@ issue
+key: suggestions-position
+title: Show the payee and person suggestions under their field
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: dev-libraries
+flags: none
+implements: FR-4.13, FR-8.2
+decisions: none
+
+## Context
+
+The payee and person fields never show their suggestions. The list opens, but the popover isn't attached to its text field, so it has no position and stays outside the screen. The unit tests pass because they have no layout.
+
+## Scope
+
+- Attach the suggestions list to its text field in `Autocomplete`.
+- An end-to-end test that clicks a suggestion.
+
+## Acceptance criteria
+
+- [ ] On phone and laptop, typing part of a payee used before shows it under the field, and a tap fills the field.
+- [ ] The same works for the person of a lending record.
+
+## Out of scope
+
+- Which suggestions are offered, and in what order.
+- Updating the popover library ({{popover-dialogs}}).
