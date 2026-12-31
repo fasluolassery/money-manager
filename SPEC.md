@@ -560,8 +560,8 @@ These are deliberately **not** built in the first version. Any of them can be ad
 - Optimistic updates in the UI (DESIGN 8.4)
 - Vibration and sound feedback (UI.md 7)
 - A formal WCAG target or audit; a practical baseline instead (UI.md 8)
-- Error tracking and uptime monitoring services (DESIGN 9.4, 11.7)
-- A staging environment and a custom domain (DESIGN 11.1, 11.6)
+- Error tracking and uptime monitoring services for production (DESIGN 9.4, 11.7); staging's keep-awake check is the one exception (D-46)
+- A custom domain (DESIGN 11.6)
 
 ## Decisions (product)
 

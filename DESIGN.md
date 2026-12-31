@@ -180,11 +180,11 @@ Technical decisions, `D-28` onward; product decisions `D-01`–`D-27` are in SPE
 
 ### 1.19 Environments and monitoring
 
-- **ID:** D-46. **Decided:** 2026-11-10.
-- **Chosen:** local and production only, two Atlas projects, Railway's subdomain, Railway's email alerts (Section 11).
-- **Why:** a staging copy, a custom domain and a monitoring service each cost money or upkeep a personal app doesn't need yet.
-- **Rejected:** *a staging environment; a custom domain; third-party error tracking or uptime monitoring.*
-- **Binds:** Sections 11.1 and 11.7.
+- **ID:** D-46. **Decided:** 2026-11-10; staging added 2026-12-31.
+- **Chosen:** local, **staging** and production. Staging runs on **Render's free plan** in Singapore, kept awake by a free external pinger (UptimeRobot) on `/api/health`, with its own free Atlas cluster in a third Atlas project. Production stays on Railway Hobby with Railway's subdomain and email alerts (Section 11).
+- **Why:** a staging copy lets a change be tried on a real host and a real phone before production, and on Render's free plan it costs nothing. Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake; a check every 5 minutes keeps it awake, and one always-on service uses at most 744 of the 750 free hours a month. *Replaced (2026-11-10):* "local and production only", which rejected a staging environment for its cost.
+- **Rejected:** *Railway's free plan for staging* (it sleeps after 5 to 10 minutes and Railway picks the region); *Koyeb's free plan* (a card hold, and only Frankfurt or Washington); *Fly.io* (without a card, machines stop after 5 minutes); *a custom domain; third-party error tracking; uptime monitoring for production.*
+- **Binds:** Sections 11.1, 11.2, 11.6 and 11.7; staging setup is issue `staging-render` (#231). Staging is not production: D-28's no-sleep rule and Section 11.9 apply to production only.
 
 ### 1.20 Security posture
 
@@ -1312,13 +1312,14 @@ Words come from the glossary in SPEC.md: it's a "lending record", never a "loan"
 | Environment | App runs on                     | Database                                  |
 | ----------- | ------------------------------- | ----------------------------------------- |
 | Local       | my machine (Vite + Express)     | a separate free Atlas cluster for development |
+| Staging     | Render, free plan, Singapore    | the staging free Atlas cluster            |
 | Production  | Railway, Hobby plan             | the production free Atlas cluster         |
 | Tests       | my machine and CI               | in-memory MongoDB (Section 10.2)          |
 | End-to-end  | my machine and CI, production build | in-memory MongoDB, with the test-only sign-in (Section 10.2) |
 
-There is no staging environment. Pull request CI and local testing cover that role.
+Staging is where a change on `main` is tried on a real host and phone before production. It deploys from `main` once CI passes, like production, and holds only test data.
 
-Atlas allows one free cluster per project, so development and production use **two Atlas projects**. Development data never touches production.
+Atlas allows one free cluster per project, so development, staging and production use **three Atlas projects**. Development and staging data never touch production.
 
 ### 11.2 Production setup
 
@@ -1329,6 +1330,13 @@ Atlas allows one free cluster per project, so development and production use **t
 - **Railway's settings live in its dashboard**, and the README's Deployment section lists every one. Railway's config file (`railway.json`) is deprecated and new services can't use it; its replacement needs an extra dependency, which one service with five settings doesn't justify (Section 10.10).
 
 **Atlas network access:** Railway's outgoing IP addresses are not fixed on the Hobby plan, so Atlas has to allow connections from any IP. The database is then protected by its username and a long random password only. If the setup changes later, revisit this first.
+
+**Staging** follows the same build, start and health check on Render's free plan (D-46):
+
+- One **Render** free web service in **Singapore**, from this repository's `main`, with auto-deploy after CI checks pass, on Render's free subdomain (e.g. `outgo-staging.onrender.com`).
+- `NODE_ENV=production`, so staging runs exactly as production does; its `MONGODB_URI` points at the staging Atlas cluster, so the `money-manager` database there is a separate copy.
+- A free **UptimeRobot** HTTP monitor calls `/api/health` every 5 minutes, so the service never sits idle long enough to sleep. That also makes UptimeRobot staging's uptime alert.
+- Render's settings live in its dashboard, like Railway's, and the README's Deployment section lists them.
 
 ### 11.3 Deploy flow
 
@@ -1382,7 +1390,8 @@ flowchart LR
 | Railway Hobby            | $5/month, including $5 of usage (checked 2026-11-24, Q-03) |
 | MongoDB Atlas (2 clusters) | free                                        |
 | Google sign-in           | free                                          |
-| Domain                   | none; using Railway's subdomain               |
+| Staging (Render free, UptimeRobot free, third Atlas cluster) | free |
+| Domain                   | none; using Railway's and Render's subdomains |
 
 Total: about $5 a month. One always-on Node process with about 0.25 GB of RAM and little CPU uses about $3 of usage, inside the included $5. At ₹85–90 to the dollar, plus an Indian card's foreign-transaction fee, that is about ₹440–470, within the ₹500/month budget (Spec Rule 10) but with little margin. Railway sends an email alert at $5 of usage and has a hard limit of $10, the lowest it allows. The actual monthly cost is checked after the first billing period (#15).
 
@@ -1390,7 +1399,8 @@ Total: about $5 a month. One always-on Node process with about 0.25 GB of RAM an
 
 - **Railway email notifications** are turned on for failed deploys and crashed services. No third-party monitoring service (Spec Rule 10).
 - Logs are read in Railway's log viewer (Section 9.4). Searching by request id finds every line of a failed request.
-- Since there's no uptime alerting, a quiet outage is noticed when I next open the app. That is accepted for a personal app.
+- Since there's no uptime alerting for production, a quiet outage is noticed when I next open the app. That is accepted for a personal app.
+- **Staging:** UptimeRobot's 5-minute check on `/api/health` keeps it awake and emails when it is down; Render's own logs show the rest.
 
 ### 11.8 Development sample data
 

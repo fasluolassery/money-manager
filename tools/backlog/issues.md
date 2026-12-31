@@ -3470,3 +3470,66 @@ The milestone 1 audit compared the database indexes with DESIGN 5.4. They match,
 ## Out of scope
 
 - Changing any index.
+
+@@@ issue
+key: staging-render
+title: Set up staging on Render's free plan
+milestone: m1
+labels: type: infra | area: deploy | size: S
+deps: deploy
+flags: post-signoff, nocode
+implements: none
+decisions: D-46
+
+## Context
+
+D-46 (changed 2026-12-31) adds a free staging environment: Render's free plan in Singapore, kept awake by a free UptimeRobot check on `/api/health`, with its own free Atlas cluster. Production stays on Railway Hobby ({{deploy-railway}}).
+
+## Scope
+
+- Atlas: a third project with a free cluster for staging, a database user and network access as in DESIGN 11.2.
+- Render: one free web service from `main` in Singapore, with the README's build and start commands, health check and variables.
+- Google OAuth: the staging callback URL.
+- UptimeRobot: an HTTP monitor on the staging `/api/health` every 5 minutes, with email alerts.
+
+## Acceptance criteria
+
+- [ ] Merging to `main` deploys staging, but only after the `ci` check passes.
+- [ ] The staging URL serves the app shell over HTTPS, and `/api/health` returns 200.
+- [ ] Signing in with Google works on staging.
+- [ ] After an hour with no use, the staging app still opens without a cold start.
+
+## Out of scope
+
+- Production ({{deploy-railway}}).
+- A custom domain (DESIGN 11.6).
+
+@@@ issue
+key: staging-decision
+title: Record the free staging setup in the design
+milestone: m1
+labels: type: docs | area: deploy | size: S
+deps: deploy
+flags: post-signoff, nocode
+implements: none
+decisions: D-46
+
+## Context
+
+D-46 rejected a staging environment. On 2026-12-31 the choice changed to a free staging copy on Render, kept awake by a free pinger, with its own free Atlas cluster. The decision and the docs change first; {{staging-render}} sets it up.
+
+## Scope
+
+- DESIGN: D-46 with the new date and what it replaced, and Sections 11.1, 11.2, 11.6 and 11.7.
+- SPEC: Rule 17 no longer lists a staging environment as out of scope.
+- README: a Deployment part for staging with every Render setting and variable, and the keep-awake check.
+
+## Acceptance criteria
+
+- [ ] D-46 records the staging choice, its date and the choice it replaced.
+- [ ] DESIGN 11 and the README describe staging completely enough to set it up from them alone.
+- [ ] Production stays on Railway Hobby, and nothing about it changes.
+
+## Out of scope
+
+- Creating the Render, Atlas or UptimeRobot accounts ({{staging-render}}).
