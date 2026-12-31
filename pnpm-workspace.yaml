@@ -2,3 +2,8 @@ packages:
   - apps/*
   - packages/*
   - e2e
+
+# workbox-build 7.4 asks for glob 11, whose published versions have known vulnerabilities (#195).
+# Remove this once workbox-build asks for a patched glob itself.
+overrides:
+  "workbox-build>glob": ^15.0.14
