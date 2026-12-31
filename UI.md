@@ -939,7 +939,7 @@ No formal WCAG target or audit in the first version. Instead, every screen meets
 | Text size        | `rem` sizes; layouts still work at 200% text size; only the bottom tab labels stop growing, at 14px, so all five fit |
 | Gestures         | every gesture has a non-gesture alternative (Section 2.2)                    |
 | Motion           | the reduced-motion rules in Section 6.5                                      |
-| Charts           | every chart has the same numbers available as text (the category list next to it) |
+| Charts           | every chart has the same numbers available as text (the category list next to it); the chart itself is hidden from screen readers and skipped by the Tab key |
 | Structure        | one `h1` per screen, headings in order, lists marked up as lists             |
 
 shadcn/ui's components (built on Radix) handle most of the focus and keyboard behaviour; custom components must match them.

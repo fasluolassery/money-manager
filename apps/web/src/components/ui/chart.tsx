@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils.js";
 /**
  * shadcn/ui-style Chart container (UI.md 5.5, 4.10): sizes the Recharts chart to its parent and
  * hides it from assistive technology, because every chart sits next to a text version (UI.md 8).
+ * So a chart must not take the focus: it turns off Recharts' own keyboard layer.
  */
 export function ChartContainer({
   className,
