@@ -17,7 +17,7 @@ export function SpendingPie({ summary }: { summary: ReportsSummaryResponse }) {
         <span className="text-heading text-text tabular-nums">{formatRupees(summary.spent)}</span>
       </div>
       <ChartContainer className="relative h-full">
-        <PieChart>
+        <PieChart accessibilityLayer={false}>
           <Pie
             data={slices}
             dataKey="spent"
@@ -25,6 +25,7 @@ export function SpendingPie({ summary }: { summary: ReportsSummaryResponse }) {
             innerRadius="70%"
             outerRadius="96%"
             strokeWidth={2}
+            rootTabIndex={-1}
             isAnimationActive={false}
           >
             {slices.map((slice) => (

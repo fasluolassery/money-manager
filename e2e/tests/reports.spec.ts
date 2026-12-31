@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("[FR-5.11] [FR-5.16] shows a category's full name on a small phone", async ({ page }) => {
+test("[FR-5.11] [FR-5.14] [FR-5.15] [FR-5.16] Reports fits a small phone and the Tab key", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const signIn = await page.request.post("/api/test/sign-in");
   expect(signIn.status()).toBe(204);
@@ -21,5 +23,11 @@ test("[FR-5.11] [FR-5.16] shows a category's full name on a small phone", async 
     await expect(name).toBeVisible();
     const hiddenWidth = await name.evaluate((span) => span.scrollWidth - span.clientWidth);
     expect(hiddenWidth).toBe(0);
+  });
+
+  await test.step("the Tab key never stops inside a hidden chart (UI.md 8)", async () => {
+    await expect(page.locator(".recharts-pie-sector").first()).toBeVisible();
+    await expect(page.locator(".recharts-bar-rectangle").first()).toBeVisible();
+    await expect(page.locator('[aria-hidden="true"] [tabindex="0"]')).toHaveCount(0);
   });
 });
