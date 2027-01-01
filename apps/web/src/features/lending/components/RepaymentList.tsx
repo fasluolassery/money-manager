@@ -1,6 +1,7 @@
 import { formatListDate, formatRupees, type LendingResponse } from "@money-manager/shared";
 import { Amount } from "@/components/Amount.js";
 import { SectionCard } from "@/components/SectionCard.js";
+import { DETAIL_ROW_CLASS } from "@/lib/card-list.js";
 
 type Repayment = LendingResponse["repayments"][number];
 
@@ -21,7 +22,7 @@ export function RepaymentList({ record, onEdit }: RepaymentListProps) {
             <li key={r.id}>
               <button
                 type="button"
-                className="flex min-h-11 w-full items-center justify-between py-2 text-left"
+                className={DETAIL_ROW_CLASS}
                 onClick={() => onEdit(r)}
                 aria-label={`Edit repayment of ${formatRupees(r.amount)} on ${formatListDate(r.date)}`}
               >

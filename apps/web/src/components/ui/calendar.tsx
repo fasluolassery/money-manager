@@ -49,7 +49,8 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary [&>button]:hover:text-primary-foreground",
         // The chosen day keeps its own background, or its text would vanish.
         today: "[&>button]:font-semibold [&:not([data-selected])>button]:bg-surface-muted",
-        outside: "[&>button]:text-text-muted [&>button]:opacity-50",
+        outside:
+          "[&:not([data-selected])>button]:text-text-muted [&:not([data-selected])>button]:opacity-50",
         disabled: "[&>button]:text-text-muted [&>button]:opacity-50 [&>button]:pointer-events-none",
         range_middle: "[&>button]:bg-primary-soft [&>button]:text-text [&>button]:rounded-none",
         hidden: "invisible",

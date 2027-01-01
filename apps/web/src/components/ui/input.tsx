@@ -1,10 +1,14 @@
 import * as React from "react";
+import { useFocusWhenRefused } from "@/lib/use-focus-when-refused.js";
 import { cn } from "@/lib/utils.js";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, ...props }, ref) => {
+    const inputRef = React.useRef<HTMLInputElement>(null);
+    React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
+    useFocusWhenRefused(inputRef, props.disabled === true, props["aria-invalid"] === true);
     return (
       <input
         type={type}
@@ -16,7 +20,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           "aria-invalid:border-alert aria-invalid:ring-alert",
           className,
         )}
-        ref={ref}
+        ref={inputRef}
         {...props}
       />
     );
