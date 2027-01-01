@@ -90,7 +90,7 @@ export function useLendingForm(record: LendingResponse | null, today: Date, onSa
       announceLendingSave(saved, record, "Lending record saved");
     },
     onError: (error: unknown) => {
-      if (handleStaleRecord(error, queryClient, queryKeys.lending.all())) return;
+      if (handleStaleRecord(error, queryClient, queryKeys.lending.all(), onSaved)) return;
       const ruleField = error instanceof ApiError ? RULE_FIELDS.get(error.message) : undefined;
       if (ruleField !== undefined)
         return showFieldErrors([{ field: ruleField, message: (error as ApiError).message }]);

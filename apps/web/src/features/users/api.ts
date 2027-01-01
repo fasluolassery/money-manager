@@ -105,8 +105,9 @@ export function showProfileSaveError(
   error: unknown,
   queryClient: QueryClient,
   showFieldErrors: (errors: FieldError[]) => void,
+  onReload?: () => void,
 ): void {
-  if (handleStaleRecord(error, queryClient, queryKeys.me())) return;
+  if (handleStaleRecord(error, queryClient, queryKeys.me(), onReload)) return;
   const fields = saveErrorFields(error);
   if (fields.length > 0) showFieldErrors(fields);
   else toast.error(saveErrorMessage(error));

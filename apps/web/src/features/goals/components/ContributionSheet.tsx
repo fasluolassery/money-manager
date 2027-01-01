@@ -34,7 +34,7 @@ function useContributionSave(goal: GoalResponse, onDone: () => void) {
       toast.success(message);
     },
     onError: (error: unknown) => {
-      if (!handleStaleRecord(error, queryClient, queryKeys.goals.all()))
+      if (!handleStaleRecord(error, queryClient, queryKeys.goals.all(), onDone))
         toast.error(saveErrorMessage(error));
     },
   });

@@ -79,7 +79,7 @@ export function useBillForm(
       toast.success(`${saved.name} saved`);
     },
     onError: (error: unknown) => {
-      if (handleStaleRecord(error, queryClient, queryKeys.bills.all())) return;
+      if (handleStaleRecord(error, queryClient, queryKeys.bills.all(), onSaved)) return;
       const fields = saveErrorFields(error).filter(({ field }) => isField(field));
       if (fields.length > 0) showFieldErrors(fields);
       else toast.error(saveErrorMessage(error));

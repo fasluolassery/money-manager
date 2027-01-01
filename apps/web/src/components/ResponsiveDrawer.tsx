@@ -18,6 +18,12 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { useReturnFocus } from "@/lib/use-return-focus.js";
 
+/** A toast lies outside the form, but using its buttons must not close the form (UI.md 7.2). */
+function keepOpenForToasts(event: Event) {
+  const { target } = event;
+  if (target instanceof Element && target.closest("[data-sonner-toaster]")) event.preventDefault();
+}
+
 interface ResponsiveDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +54,7 @@ export function ResponsiveDrawer({
         <DialogContent
           className="flex max-h-[90dvh] max-w-md flex-col gap-3"
           onCloseAutoFocus={returnFocus}
+          onInteractOutside={keepOpenForToasts}
         >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
@@ -63,7 +70,7 @@ export function ResponsiveDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent onCloseAutoFocus={returnFocus}>
+      <DrawerContent onCloseAutoFocus={returnFocus} onInteractOutside={keepOpenForToasts}>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}

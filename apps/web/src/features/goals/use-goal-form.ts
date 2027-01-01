@@ -53,7 +53,7 @@ export function useGoalForm(goal: GoalResponse | null, onSaved: () => void) {
     for (const { field, message } of errors) if (isField(field)) form.setError(field, { message });
   }
   function showError(error: unknown) {
-    if (handleStaleRecord(error, queryClient, queryKeys.goals.all())) return;
+    if (handleStaleRecord(error, queryClient, queryKeys.goals.all(), onSaved)) return;
     const fields = saveErrorFields(error).filter(({ field }) => isField(field));
     if (fields.length > 0) showFieldErrors(fields);
     else toast.error(saveErrorMessage(error));
