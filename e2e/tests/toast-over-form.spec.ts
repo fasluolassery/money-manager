@@ -46,6 +46,9 @@ test("[FR-9.10] the message about a change on another device works while the for
 
   const reopened = await openExpense(page, payee);
   await expect(reopened).toBeVisible();
-  await page.mouse.click(5, 5);
-  await expect(reopened).toBeHidden();
+  // A sheet notices presses outside it a moment after it appears, later than a fast test presses.
+  await expect(async () => {
+    await page.mouse.click(5, 5);
+    await expect(reopened).toBeHidden({ timeout: 1000 });
+  }).toPass({ timeout: 5000 });
 });

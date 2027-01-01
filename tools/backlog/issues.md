@@ -3592,6 +3592,32 @@ Found on staging: when a save is refused because the record changed on another d
 - Merging two edits of the same record.
 
 @@@ issue
+key: toast-test-timing
+title: Make the test of messages over a form reliable
+milestone: m1
+labels: type: chore | area: ci | size: S
+deps: toast-over-form
+implements: FR-9.10
+decisions: none
+
+## Context
+
+The end-to-end test of messages over a form failed once on `main` and passed everywhere else. Its last step presses outside the form as soon as it appears, but the sheet only notices outside presses 35 to 130 ms later (measured on a slowed processor), so a press can come too early. A failed run also holds back the staging deploy.
+
+## Scope
+
+- The step presses again until the form closes.
+
+## Acceptance criteria
+
+- [ ] The test passes 10 times in a row on the phone and the laptop profiles.
+- [ ] The test still fails if pressing outside doesn't close the form.
+
+## Out of scope
+
+- Any change to the app.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1
