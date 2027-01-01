@@ -1207,7 +1207,7 @@ Every rule below fails CI. A rule is only switched off for a line with a comment
 
 Services still need to pass a database session into repositories (Section 4.6). `db/` re-exports it as its own `DbSession` type, so services never import `mongodb`, even for types.
 
-- **Dependabot** opens weekly pull requests for dependency updates, which go through the same CI.
+- **Dependabot** opens weekly pull requests for dependency updates, which go through the same CI. The `@radix-ui` packages come in one pull request, because they share a layer library that must stay at one version.
 
 ### 10.5 Definition of done
 
