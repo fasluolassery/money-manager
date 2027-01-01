@@ -3294,3 +3294,242 @@ Dependabot's update of `@radix-ui/react-popover` to 1.5 (#212) fails a lending f
 ## Out of scope
 
 - Major updates, and how the dialogs and popovers look.
+
+@@@ issue
+key: suggestions-position
+title: Show the payee and person suggestions under their field
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: dev-libraries
+flags: none
+implements: FR-4.13, FR-8.2
+decisions: none
+
+## Context
+
+The payee and person fields never show their suggestions. The list opens, but the popover isn't attached to its text field, so it has no position and stays outside the screen. The unit tests pass because they have no layout.
+
+## Scope
+
+- Attach the suggestions list to its text field in `Autocomplete`.
+- An end-to-end test that clicks a suggestion.
+
+## Acceptance criteria
+
+- [ ] On phone and laptop, typing part of a payee used before shows it under the field, and a tap fills the field.
+- [ ] The same works for the person of a lending record.
+
+## Out of scope
+
+- Which suggestions are offered, and in what order.
+- Updating the popover library ({{popover-dialogs}}).
+
+@@@ issue
+key: signoff-accessibility
+title: Fix the accessibility problems found at sign-off
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: onboarding
+flags: ui
+implements: FR-2.3, FR-5.14, FR-5.15, FR-12.6
+decisions: none
+
+## Context
+
+The milestone 1 accessibility check found three problems. On Reports, the Tab key stops on the charts, which are hidden from screen readers, so the focus lands on nothing. The Plan tabs name a panel that isn't on the page. The sign-in page has no main landmark.
+
+## Scope
+
+- Take the Reports charts out of the Tab order; their text versions stay.
+- Give the open Plan tab a real panel, holding its list.
+- Make the sign-in page's content its main landmark.
+
+## Acceptance criteria
+
+- [ ] On Reports, no Tab stop is inside a hidden chart.
+- [ ] The selected Plan tab controls a panel that is on the page and named after the tab.
+- [ ] The sign-in page has one main landmark, holding its heading and button.
+
+## Out of scope
+
+- How these screens look.
+
+@@@ issue
+key: build-tests-in-ci
+title: Run the tests of the built app in CI
+milestone: m1
+labels: type: chore | area: ci | size: S
+deps: ci, pwa
+flags: none
+implements: FR-3.1, FR-3.5, FR-3.6
+decisions: none
+
+## Context
+
+Five tests check the built web app: its manifest, its service worker and that it has no inline scripts. CI runs the unit tests before the build, so it skips all five every time. Two hand-written workflow steps repeat most of the same checks.
+
+## Scope
+
+- Build before the unit tests in CI.
+- In CI, a missing build fails these tests instead of skipping them.
+- Remove the two workflow steps that repeat them.
+
+## Acceptance criteria
+
+- [ ] CI's unit test step runs every test and skips none.
+- [ ] In CI, these tests fail when there is no build; on a developer's computer they are skipped, as before.
+- [ ] Everything the removed steps checked is still checked by a test.
+
+## Out of scope
+
+- What the built app contains.
+
+@@@ issue
+key: signoff-rules
+title: Make two sign-off checks possible to carry out
+milestone: m1
+labels: type: docs | size: S
+deps: ci
+flags: none
+implements: FR-10.2
+decisions: none
+
+## Context
+
+Two rules can't be followed as written. The page speed limit is checked "by Lighthouse", but #190 measured it another way and the two disagree: Home takes about 4.5 seconds in one and 2.3 in the other. And every Must requirement needs a test, but no test can prove a monthly bill (FR-10.2), so milestone 1 could never be marked finished.
+
+## Scope
+
+- DESIGN 12 says exactly how page speed is measured, using the method of #190.
+- Spec Rule 16 allows a requirement no test can prove to be checked by hand, in a named issue. The docs check and `TRACEABILITY.md` know which ones.
+- FR-10.2 is checked by hand in {{deploy-railway}}.
+- The sign-off issues say the same.
+
+## Acceptance criteria
+
+- [ ] DESIGN 12 gives the device, connection, processor speed and number of runs, and says why Lighthouse's own figure isn't used.
+- [ ] With milestone 1 marked finished, the docs check passes; without the FR-10.2 entry it fails.
+- [ ] An entry that names an unknown requirement, or an issue that doesn't implement it, fails the docs check.
+- [ ] `TRACEABILITY.md` shows FR-10.2 as checked by hand, with its issue.
+
+## Out of scope
+
+- The 2.5 second limit itself, and making any screen faster.
+- Marking milestone 1 finished.
+
+@@@ issue
+key: transactions-first-load
+title: Load Transactions within the time budget
+milestone: m2
+labels: type: bug | area: web | size: S
+deps: first-load
+flags: none
+implements: FR-3.4
+decisions: none
+
+## Context
+
+On the simulated phone, opening Transactions directly takes 2.7 to 3.0 seconds on a first visit, measured with 60 transactions. The limit is 2.5 (DESIGN 12). Home and sign-in are inside it since {{first-load}}, which left the other pages out.
+
+## Scope
+
+- Find what holds the page back, then load Transactions within the limit.
+
+## Acceptance criteria
+
+- [ ] Measured as DESIGN 12 describes, Transactions shows within 2.5 seconds.
+- [ ] Home, sign-in and Reports are no slower than before.
+- [ ] The initial JavaScript stays inside its 200 KB budget.
+
+## Out of scope
+
+- Later visits, which load the code from the device.
+
+@@@ issue
+key: cycle-index-docs
+title: List the bill history index in the design
+milestone: m1
+labels: type: docs | area: db | size: S
+deps: db
+flags: nocode
+implements: none
+decisions: none
+
+## Context
+
+The milestone 1 audit compared the database indexes with DESIGN 5.4. They match, except that `billCycles` also has an index on user, bill and due date, which serves a bill's history. DESIGN 5.4 doesn't list it.
+
+## Scope
+
+- Add the index to DESIGN 5.4.
+
+## Acceptance criteria
+
+- [ ] DESIGN 5.4 lists every index the app's collections define, and no others.
+
+## Out of scope
+
+- Changing any index.
+
+@@@ issue
+key: staging-render
+title: Set up staging on Render's free plan
+milestone: m1
+labels: type: infra | area: deploy | size: S
+deps: deploy
+flags: post-signoff, nocode
+implements: none
+decisions: D-46
+
+## Context
+
+D-46 (changed 2026-12-31) adds a free staging environment: Render's free plan in Singapore, kept awake by a free UptimeRobot check on `/api/health`, with its own free Atlas cluster. Production stays on Railway Hobby ({{deploy-railway}}).
+
+## Scope
+
+- Atlas: a third project with a free cluster for staging, a database user and network access as in DESIGN 11.2.
+- Render: one free web service from `main` in Singapore, with the README's build and start commands, health check and variables.
+- Google OAuth: the staging callback URL.
+- UptimeRobot: an HTTP monitor on the staging `/api/health` every 5 minutes, with email alerts.
+
+## Acceptance criteria
+
+- [ ] Merging to `main` deploys staging, but only after the `ci` check passes.
+- [ ] The staging URL serves the app shell over HTTPS, and `/api/health` returns 200.
+- [ ] Signing in with Google works on staging.
+- [ ] After an hour with no use, the staging app still opens without a cold start.
+
+## Out of scope
+
+- Production ({{deploy-railway}}).
+- A custom domain (DESIGN 11.6).
+
+@@@ issue
+key: staging-decision
+title: Record the free staging setup in the design
+milestone: m1
+labels: type: docs | area: deploy | size: S
+deps: deploy
+flags: post-signoff, nocode
+implements: none
+decisions: D-46
+
+## Context
+
+D-46 rejected a staging environment. On 2026-12-31 the choice changed to a free staging copy on Render, kept awake by a free pinger, with its own free Atlas cluster. The decision and the docs change first; {{staging-render}} sets it up.
+
+## Scope
+
+- DESIGN: D-46 with the new date and what it replaced, and Sections 11.1, 11.2, 11.6 and 11.7.
+- SPEC: Rule 17 no longer lists a staging environment as out of scope.
+- README: a Deployment part for staging with every Render setting and variable, and the keep-awake check.
+
+## Acceptance criteria
+
+- [ ] D-46 records the staging choice, its date and the choice it replaced.
+- [ ] DESIGN 11 and the README describe staging completely enough to set it up from them alone.
+- [ ] Production stays on Railway Hobby, and nothing about it changes.
+
+## Out of scope
+
+- Creating the Render, Atlas or UptimeRobot accounts ({{staging-render}}).

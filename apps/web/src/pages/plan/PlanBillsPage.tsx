@@ -1,6 +1,6 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
 import { useState } from "react";
-import { PlanHeader } from "@/app/layout/PlanHeader.js";
+import { PlanLayout } from "@/app/layout/PlanLayout.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Card } from "@/components/ui/card.js";
@@ -61,10 +61,9 @@ export default function PlanBillsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <PlanLayout onNew={() => setAdding(true)}>
       <BillFormSheet bill={null} open={adding} onOpenChange={setAdding} />
-      <PlanHeader onNew={() => setAdding(true)} />
       {body}
-    </div>
+    </PlanLayout>
   );
 }

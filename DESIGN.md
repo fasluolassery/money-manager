@@ -180,11 +180,11 @@ Technical decisions, `D-28` onward; product decisions `D-01`–`D-27` are in SPE
 
 ### 1.19 Environments and monitoring
 
-- **ID:** D-46. **Decided:** 2026-11-10.
-- **Chosen:** local and production only, two Atlas projects, Railway's subdomain, Railway's email alerts (Section 11).
-- **Why:** a staging copy, a custom domain and a monitoring service each cost money or upkeep a personal app doesn't need yet.
-- **Rejected:** *a staging environment; a custom domain; third-party error tracking or uptime monitoring.*
-- **Binds:** Sections 11.1 and 11.7.
+- **ID:** D-46. **Decided:** 2026-11-10; staging added 2026-12-31.
+- **Chosen:** local, **staging** and production. Staging runs on **Render's free plan** in Singapore, kept awake by a free external pinger (UptimeRobot) on `/api/health`, with its own free Atlas cluster in a third Atlas project. Production stays on Railway Hobby with Railway's subdomain and email alerts (Section 11).
+- **Why:** a staging copy lets a change be tried on a real host and a real phone before production, and on Render's free plan it costs nothing. Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake; a check every 5 minutes keeps it awake, and one always-on service uses at most 744 of the 750 free hours a month. *Replaced (2026-11-10):* "local and production only", which rejected a staging environment for its cost.
+- **Rejected:** *Railway's free plan for staging* (it sleeps after 5 to 10 minutes and Railway picks the region); *Koyeb's free plan* (a card hold, and only Frankfurt or Washington); *Fly.io* (without a card, machines stop after 5 minutes); *a custom domain; third-party error tracking; uptime monitoring for production.*
+- **Binds:** Sections 11.1, 11.2, 11.6 and 11.7; staging setup is issue `staging-render` (#231). Staging is not production: D-28's no-sleep rule and Section 11.9 apply to production only.
 
 ### 1.20 Security posture
 
@@ -536,7 +536,8 @@ Every collection also has `_id`, `createdAt`, `updatedAt` and `version` (Section
 | `transactions`, `categories`, `bills`, `goals`, `lendingRecords` | `{ userId: 1, idempotencyKey: 1 }` unique, only where `idempotencyKey` is set | a retried create can't make a duplicate (Section 6.4) |
 | `goals`          | `{ userId: 1, completedAt: 1 }`          | active and completed lists                                 |
 | `bills`          | `{ userId: 1, nextDueDate: 1 }`          | upcoming and overdue bills                                 |
-| `billCycles`     | `{ billId: 1, dueDate: 1 }` unique       | history; **makes paying the same cycle twice impossible**  |
+| `billCycles`     | `{ billId: 1, dueDate: 1 }` unique       | **makes paying the same cycle twice impossible**           |
+| `billCycles`     | `{ userId: 1, billId: 1, dueDate: -1 }`  | a bill's history, newest first, and its latest cycle       |
 | `lendingRecords` | `{ userId: 1, settledAt: 1 }`            | open and settled lists                                     |
 | `lendingRecords` | `{ userId: 1, person: 1 }`               | person autocomplete                                        |
 
@@ -1116,7 +1117,8 @@ A change reaches production only after passing every gate below, in order.
 | Secret scan   | gitleaks over the pull request's commits     | anything that looks like a secret            |
 | Lint + format | `biome ci`                                   | any lint error or unformatted file           |
 | Type check    | `tsc --noEmit`                               | any type error                               |
-| Unit tests    | Vitest                                       | any failing test                             |
+| Build         | build `web` and `api`                        | the build fails                              |
+| Unit tests    | Vitest, after the build because some tests check the built app | any failing test; no build to check |
 | Coverage      | Vitest coverage on `*.domain.ts` files       | domain line or branch coverage below **90%** |
 | API tests     | Vitest + Supertest against an in-memory MongoDB replica set | any failing test          |
 | Security audit | `pnpm audit --prod --audit-level=high`      | a high or critical vulnerability in a production dependency |
@@ -1124,10 +1126,9 @@ A change reaches production only after passing every gate below, in order.
 | Boundaries    | `pnpm check:boundaries` (dependency-cruiser) | an import that crosses a forbidden boundary, or a circular import (Section 10.4) |
 | Discipline    | `pnpm check:discipline`                      | a clock call in a domain file, or raw money arithmetic outside `money.ts` (Section 10.4) |
 | Duplication   | `pnpm check:duplication` (jscpd)             | a duplicated block of 10+ lines or 50+ tokens outside tests and generated files (Section 15.2) |
-| Build         | build `web` and `api`                        | the build fails                              |
 | Bundle budget | `size-limit` on the built web app            | initial JavaScript above **200 KB gzipped** (Section 12) |
 | API document  | `pnpm gen:openapi`, then compare             | `docs/openapi.json` differs from the code (Section 6.8) |
-| Docs and traceability | `node tools/docs/check.mjs --ci`     | a broken section reference; a duplicate or unknown requirement or decision ID; a Must requirement with no issue; `TRACEABILITY.md` out of date; a finished milestone's Must requirement with no test |
+| Docs and traceability | `node tools/docs/check.mjs --ci`     | a broken section reference; a duplicate or unknown requirement or decision ID; a Must requirement with no issue; `TRACEABILITY.md` out of date; a finished milestone's Must requirement with no test, unless it is listed as checked by hand (Section 10.8) |
 | Issues match docs | `node tools/backlog/create-issues.mjs --verify` (read-only, with the workflow's GitHub token) | a live issue differs from `tools/backlog/issues.md` |
 | Pull request record | `pnpm pr:check` (pull requests only; re-runs when the description or labels change) | the title, branch, `Closes #` or `type:` label is wrong, or the record lacks an issue line, or a line has no evidence or reason (Section 10.7). Dependabot's pull requests are exempt |
 | End-to-end    | Playwright against the built app             | any failing end-to-end test                  |
@@ -1272,6 +1273,7 @@ An issue moves from **Backlog** to **Ready** only when:
 - **Property-based tests** (fast-check) for the shared money and date helpers and every domain module: random inputs check invariants such as "parsing a formatted amount gives back the same paise", "a bill's next due date is always later and never past its month's last day", "remaining = amount − repayments, never below zero".
 - **Time is injected:** domain tests pass "today"; API tests use a fixed clock, never the real date.
 - **Names describe behaviour and carry requirement IDs:** `it("[FR-8.4] rejects a repayment larger than the remaining amount")`, not `it("works")`. A test may carry several IDs. `tools/docs/check.mjs` reads them to build `TRACEABILITY.md`.
+- **Checked by hand:** a requirement no test can prove (Spec Rule 16) is listed in `tools/docs/checked-by-hand.json`, as its ID and the key of the backlog issue where it is checked. That issue must implement the requirement. A finished milestone may then have it without a test.
 - **Flaky tests are bugs:** a test that fails intermittently is fixed or deleted in the next pull request; it's never retried until it passes.
 - Tests live next to the code they test (`*.test.ts`); end-to-end tests live in `e2e/`.
 - **One root `vitest.config.ts`** runs `shared`, `api` and `web` as Vitest projects and finds tests only under each workspace's `src/` (never compiled copies in `dist/`). `pnpm test` runs them all; `pnpm test:coverage` applies the 90% line and branch thresholds to `*.domain.ts` files only (Section 10.2), including domain files no test imports.
@@ -1310,13 +1312,14 @@ Words come from the glossary in SPEC.md: it's a "lending record", never a "loan"
 | Environment | App runs on                     | Database                                  |
 | ----------- | ------------------------------- | ----------------------------------------- |
 | Local       | my machine (Vite + Express)     | a separate free Atlas cluster for development |
+| Staging     | Render, free plan, Singapore    | the staging free Atlas cluster            |
 | Production  | Railway, Hobby plan             | the production free Atlas cluster         |
 | Tests       | my machine and CI               | in-memory MongoDB (Section 10.2)          |
 | End-to-end  | my machine and CI, production build | in-memory MongoDB, with the test-only sign-in (Section 10.2) |
 
-There is no staging environment. Pull request CI and local testing cover that role.
+Staging is where a change on `main` is tried on a real host and phone before production. It deploys from `main` once CI passes, like production, and holds only test data.
 
-Atlas allows one free cluster per project, so development and production use **two Atlas projects**. Development data never touches production.
+Atlas allows one free cluster per project, so development, staging and production use **three Atlas projects**. Development and staging data never touch production.
 
 ### 11.2 Production setup
 
@@ -1327,6 +1330,13 @@ Atlas allows one free cluster per project, so development and production use **t
 - **Railway's settings live in its dashboard**, and the README's Deployment section lists every one. Railway's config file (`railway.json`) is deprecated and new services can't use it; its replacement needs an extra dependency, which one service with five settings doesn't justify (Section 10.10).
 
 **Atlas network access:** Railway's outgoing IP addresses are not fixed on the Hobby plan, so Atlas has to allow connections from any IP. The database is then protected by its username and a long random password only. If the setup changes later, revisit this first.
+
+**Staging** follows the same build, start and health check on Render's free plan (D-46):
+
+- One **Render** free web service in **Singapore**, from this repository's `main`, with auto-deploy after CI checks pass, on Render's free subdomain (e.g. `outgo-staging.onrender.com`).
+- `NODE_ENV=production`, so staging runs exactly as production does; its `MONGODB_URI` points at the staging Atlas cluster, so the `money-manager` database there is a separate copy.
+- A free **UptimeRobot** HTTP monitor calls `/api/health` every 5 minutes, so the service never sits idle long enough to sleep. That also makes UptimeRobot staging's uptime alert.
+- Render's settings live in its dashboard, like Railway's, and the README's Deployment section lists them.
 
 ### 11.3 Deploy flow
 
@@ -1380,7 +1390,8 @@ flowchart LR
 | Railway Hobby            | $5/month, including $5 of usage (checked 2026-11-24, Q-03) |
 | MongoDB Atlas (2 clusters) | free                                        |
 | Google sign-in           | free                                          |
-| Domain                   | none; using Railway's subdomain               |
+| Staging (Render free, UptimeRobot free, third Atlas cluster) | free |
+| Domain                   | none; using Railway's and Render's subdomains |
 
 Total: about $5 a month. One always-on Node process with about 0.25 GB of RAM and little CPU uses about $3 of usage, inside the included $5. At ₹85–90 to the dollar, plus an Indian card's foreign-transaction fee, that is about ₹440–470, within the ₹500/month budget (Spec Rule 10) but with little margin. Railway sends an email alert at $5 of usage and has a hard limit of $10, the lowest it allows. The actual monthly cost is checked after the first billing period (#15).
 
@@ -1388,7 +1399,8 @@ Total: about $5 a month. One always-on Node process with about 0.25 GB of RAM an
 
 - **Railway email notifications** are turned on for failed deploys and crashed services. No third-party monitoring service (Spec Rule 10).
 - Logs are read in Railway's log viewer (Section 9.4). Searching by request id finds every line of a failed request.
-- Since there's no uptime alerting, a quiet outage is noticed when I next open the app. That is accepted for a personal app.
+- Since there's no uptime alerting for production, a quiet outage is noticed when I next open the app. That is accepted for a personal app.
+- **Staging:** UptimeRobot's 5-minute check on `/api/health` keeps it awake and emails when it is down; Render's own logs show the rest.
 
 ### 11.8 Development sample data
 
@@ -1412,9 +1424,16 @@ When Railway Hobby is not affordable for a stretch (SPEC Q-08), **do not** switc
 | Metric                                           | Budget            | Checked                                        |
 | ------------------------------------------------ | ----------------- | ---------------------------------------------- |
 | Initial JavaScript (gzipped)                     | ≤ 200 KB          | every pull request, by `size-limit` in CI      |
-| First screen visible (Largest Contentful Paint) on a mid-range Android phone, 4G | ≤ 2.5 s | Lighthouse mobile run at each milestone sign-off |
+| First screen visible (Largest Contentful Paint) on a mid-range Android phone, 4G | ≤ 2.5 s | measured in Chrome as described below, at each milestone sign-off |
 | API response time, 95th percentile               | ≤ 300 ms          | from request durations in the logs, at each milestone sign-off |
 | Add expense, from tapping Add to the "Expense saved" toast | < 5 s   | timed by hand on my phone (Spec Rule 4)         |
+
+**Measuring the first screen:**
+
+- **What:** the production build, on a first visit (nothing cached, no service worker), for every main screen the milestone added. Signed-in screens have sample data.
+- **How:** Chrome through Playwright, with its Pixel 7 profile and these limits set through the DevTools protocol: 1.6 Mbit/s down, 750 Kbit/s up, 150 ms latency, and a processor 4× slower.
+- **Result:** the last Largest Contentful Paint entry 6 seconds after opening the page. Four runs on an otherwise idle computer; the median counts.
+- **Why not Lighthouse's own figure:** its DevTools mode adds about 560 ms to every request instead of 150, to imitate a slow 4G connection, and its simulated mode estimates the time instead of measuring it. On the same build they gave 4.1 and 4.5 seconds for Home where this method gave 2.3 (December 2026). So the 2.5 second limit is for ordinary 4G; on a slow connection the first visit takes longer.
 
 **Keeping inside the budget:**
 
@@ -1440,12 +1459,12 @@ CI enforces what tools can check (Section 10). This checklist covers the rest, r
 | API contract | `docs/openapi.json` matches the code; responses carry no internal fields (Section 6.6); only catalogue error codes are returned (Section 9.6). |
 | Errors and logs | No library error text reaches a response or the screen; logs contain no bodies, cookies, names or emails (Section 9.4). |
 | UI | Only design tokens are used; every screen handles loading, empty, error and offline (UI.md 5.1); copy matches UI.md 9; amounts use `Amount`; the accessibility baseline holds (UI.md 8) on a phone and a laptop. |
-| Performance | Bundle within budget; Lighthouse mobile LCP and API p95 within Section 12. |
+| Performance | Bundle within budget; LCP and API p95 within Section 12, measured as it says. |
 | Tests | Spec Rule 16's required tests exist; domain coverage ≥ 90%; no flaky or skipped tests; end-to-end tests pass on both viewports. |
 | Deployment | Health check and rollback work (Section 11.3); environment variables match Section 11.4; cost within budget (Section 11.6). |
 | Dependencies | `pnpm audit` is clean; every dependency added since the last sign-off is justified and permissively licensed (Section 10.10); nothing unused remains. |
 | Documentation | SPEC, DESIGN and UI.md describe what was built; the Risks section in SPEC.md is reviewed. |
-| Traceability | `TRACEABILITY.md` is current; every Must requirement of a finished milestone has at least one test carrying its ID (Section 10.8). |
+| Traceability | `TRACEABILITY.md` is current; every Must requirement of a finished milestone has at least one test carrying its ID, or is listed as checked by hand (Section 10.8). |
 | Code quality | Files and functions within the size guidance; none of the smells in Section 15.7; no speculative code (15.3); utilities in their one home (15.2); composition rules (15.4); timeouts and normalization in place (15.6). |
 
 ## 14. Module map

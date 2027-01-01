@@ -532,6 +532,8 @@ After milestone 3, I use the app daily for two weeks before starting milestone 4
 
 **Evidence:** every Must requirement has at least one test whose name contains its ID, for example `it("[FR-7.4] moves a bill due on the 31st to 28 February")`. `TRACEABILITY.md` lists them, and CI checks it (DESIGN 10.2, 10.8).
 
+**Checked by hand:** a few requirements describe something no test can prove, such as a monthly bill (FR-10.2). Each is listed in `tools/docs/checked-by-hand.json` with the issue where it is checked, and `TRACEABILITY.md` shows it. Anything a test can prove gets a test.
+
 **Tools:** a standard TypeScript test runner (e.g. Vitest), an HTTP testing library for the API (e.g. Supertest), and a browser automation tool for end-to-end tests (e.g. Playwright).
 
 ## Rule 17: Out of scope (first version)
@@ -558,8 +560,8 @@ These are deliberately **not** built in the first version. Any of them can be ad
 - Optimistic updates in the UI (DESIGN 8.4)
 - Vibration and sound feedback (UI.md 7)
 - A formal WCAG target or audit; a practical baseline instead (UI.md 8)
-- Error tracking and uptime monitoring services (DESIGN 9.4, 11.7)
-- A staging environment and a custom domain (DESIGN 11.1, 11.6)
+- Error tracking and uptime monitoring services for production (DESIGN 9.4, 11.7); staging's keep-awake check is the one exception (D-46)
+- A custom domain (DESIGN 11.6)
 
 ## Decisions (product)
 

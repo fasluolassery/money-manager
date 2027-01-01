@@ -61,8 +61,11 @@ test("[FR-3.4] closing a form returns focus to what opened it", async ({ page })
     const opener = page.getByRole("main").getByRole("button", { name });
     await opener.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
+    const dialog = page.locator("[role=dialog], [role=alertdialog]");
+    await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
+    // Focus returns while the sheet still slides away; it must also stay there once the sheet is gone.
+    await expect(dialog).toHaveCount(0);
     await expect(opener).toBeFocused();
   }
 });

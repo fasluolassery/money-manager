@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -42,6 +42,13 @@ describe("SignInPage", () => {
       expect(screen.getByRole("button", { name: "Continue with Google" })).toBeDefined();
     });
     expect(screen.getByText("Know exactly where your money goes.")).toBeDefined();
+  });
+
+  it("[FR-2.3] has one main landmark, holding the heading and the button", () => {
+    renderSignIn();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("heading", { level: 1 })).toBeDefined();
+    expect(main.getByRole("button", { name: "Continue with Google" })).toBeDefined();
   });
 
   it("[FR-2.3] starts Google sign-in with the from path as callbackURL", async () => {

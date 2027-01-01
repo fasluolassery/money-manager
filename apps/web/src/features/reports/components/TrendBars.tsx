@@ -20,7 +20,11 @@ export function TrendBars({ months }: { months: ReportsTrendResponse["months"] }
   return (
     <div>
       <ChartContainer className="h-48">
-        <BarChart data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+        <BarChart
+          data={data}
+          margin={{ top: 8, right: 0, bottom: 0, left: 0 }}
+          accessibilityLayer={false}
+        >
           <XAxis dataKey="name" tickLine={false} axisLine={false} stroke="var(--text-muted)" />
           <YAxis
             width={56}

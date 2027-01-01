@@ -1,6 +1,6 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
 import { useState } from "react";
-import { PlanHeader } from "@/app/layout/PlanHeader.js";
+import { PlanLayout } from "@/app/layout/PlanLayout.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
@@ -75,10 +75,9 @@ export default function PlanGoalsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      <PlanHeader onNew={() => setAdding(true)} />
+    <PlanLayout onNew={() => setAdding(true)}>
       {body}
       <GoalFormSheet goal={null} open={adding} onOpenChange={setAdding} />
-    </div>
+    </PlanLayout>
   );
 }

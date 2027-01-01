@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, it, vi } from "vitest";
 import { AppShell } from "./AppShell.js";
-import { PlanHeader } from "./PlanHeader.js";
+import { PlanLayout } from "./PlanLayout.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
 vi.mock("./AddTransactionDrawer.js", () => ({
@@ -32,10 +32,9 @@ it("[FR-3.8] [FR-12.1] a page fading out isn't rebuilt when the Plan tabs come o
               {
                 path: "goals",
                 element: (
-                  <>
-                    <PlanHeader onNew={() => undefined} />
+                  <PlanLayout onNew={() => undefined}>
                     <Page name="Goals list" />
-                  </>
+                  </PlanLayout>
                 ),
               },
               { path: "goals/:id", element: <Page name="One goal" /> },
@@ -61,4 +60,25 @@ it("[FR-3.8] [FR-12.1] a page fading out isn't rebuilt when the Plan tabs come o
   await waitFor(() => expect(screen.getByText("One goal")).toBeDefined());
 
   expect(mounted.mock.calls.flat()).toEqual(["One goal", "Goals list", "One goal"]);
+});
+
+it("[FR-12.6] the open Plan tab controls a panel named after it, holding its list", () => {
+  const router = createMemoryRouter(
+    [
+      {
+        path: "/plan/goals",
+        element: (
+          <PlanLayout onNew={() => undefined}>
+            <Page name="Goals list" />
+          </PlanLayout>
+        ),
+      },
+    ],
+    { initialEntries: ["/plan/goals"] },
+  );
+  render(<RouterProvider router={router} />);
+
+  const panel = screen.getByRole("tabpanel", { name: "Goals" });
+  expect(panel.textContent).toBe("Goals list");
+  expect(screen.getByRole("tab", { selected: true }).getAttribute("aria-controls")).toBe(panel.id);
 });

@@ -43,7 +43,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="bg-background flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 text-center">
+    <main className="bg-background flex min-h-dvh flex-col items-center justify-center gap-6 px-4 py-10 text-center">
       <img src="/icon.svg" alt="" width={64} height={64} className="size-16" />
       <div className="flex flex-col gap-2">
         <h1 className="text-display text-text">{APP_NAME}</h1>
@@ -62,6 +62,6 @@ export default function SignInPage() {
       >
         Continue with Google
       </Button>
-    </div>
+    </main>
   );
 }
