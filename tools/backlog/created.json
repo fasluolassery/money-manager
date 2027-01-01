@@ -116,5 +116,7 @@
   "staging-polish": 243,
   "reports-dropped-categories": 245,
   "toast-over-form": 247,
-  "toast-test-timing": 249
+  "toast-test-timing": 249,
+  "focus-ring-everywhere": 251,
+  "day-total-money": 252
 }

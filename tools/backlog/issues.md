@@ -3618,6 +3618,61 @@ The end-to-end test of messages over a form failed once on `main` and passed eve
 - Any change to the app.
 
 @@@ issue
+key: focus-ring-everywhere
+title: Show the focus ring on every control
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: toast-test-timing
+flags: ui
+implements: FR-3.4, FR-12.7
+decisions: none
+
+## Context
+
+Found in the milestone 1 accessibility check. In the dark theme the phone's Add button shows nothing when the Tab key reaches it: the theme sets its shadow to `none`, which also cancels the ring. The phone's tab bar, the Back links, "See all" on Home and a few other links show the browser's own outline. And the edge of a dialog on a laptop is black, because its border has no colour.
+
+## Scope
+
+- Every control shows the focus ring of UI.md 5.2, by default.
+- The dark theme's missing shadows no longer cancel the ring.
+- A dialog's edge uses the border colour.
+
+## Acceptance criteria
+
+- [ ] On every page, in both themes, each stop of the Tab key shows the 2px focus ring.
+- [ ] A new control gets the ring without any class of its own.
+- [ ] A dialog's edge has the border colour.
+
+## Out of scope
+
+- The look of the ring.
+
+@@@ issue
+key: day-total-money
+title: Add up the day totals with the shared money code
+milestone: m2
+labels: type: chore | area: web | size: S
+deps: tx-screens
+implements: FR-12.4
+decisions: none
+
+## Context
+
+The milestone 1 audit found one sum of money outside `money.ts`: the day totals of the transaction list (`group-by-day.ts`) use `+` and a cast. DESIGN 5.1 allows money arithmetic only in `money.ts`.
+
+## Scope
+
+- Use the shared `sumPaise`.
+
+## Acceptance criteria
+
+- [ ] `group-by-day.ts` adds no amounts itself, and its tests pass unchanged.
+
+## Out of scope
+
+- Any change to what the list shows.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1
