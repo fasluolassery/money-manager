@@ -4,6 +4,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
+import "@/features/transactions/components/AddTransactionForm.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   BILLS,
@@ -112,7 +114,7 @@ describe("TransactionsPage: edit and delete", () => {
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: /Swiggy/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit transaction" });
-    const amount = within(dialog).getByLabelText("Amount");
+    const amount = await within(dialog).findByLabelText("Amount");
     expect((amount as HTMLInputElement).value).toBe("350");
 
     await userEvent.clear(amount);
@@ -134,7 +136,7 @@ describe("TransactionsPage: edit and delete", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Swiggy/ }));
     const dialog = await screen.findByRole("dialog", { name: "Edit transaction" });
 
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Delete" }));
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith("Moved to Trash", expect.anything()),

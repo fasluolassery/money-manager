@@ -45,3 +45,5 @@ export function useTransactionFilters() {
   const active = Object.keys(filters).length > 0;
   return { filters, change, clear, active };
 }
+
+export type FilterState = ReturnType<typeof useTransactionFilters>;

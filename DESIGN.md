@@ -960,7 +960,10 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 - Each top-level route is lazy-loaded with React Router, so the first screen doesn't download Reports (Recharts) or Plan code.
 - Motion's features and `canvas-confetti` are loaded on demand (UI.md 6.1).
 - **Small shared files are merged** (`experimentalMinChunkSize` in `vite.config.ts`), because each file costs a round trip.
-- **The first screen's data is asked for while its code downloads** (`app/start-data.ts`): the session, then the profile and, on Home, its figures.
+- **The first screen's data is asked for while its code downloads** (`app/start-data.ts`): the session, then the profile and, on Home, its figures, or on Transactions, the unfiltered list.
+- **Forms and calendars load when they're opened,** not with the page that can open them.
+- **The first screenful of transactions is drawn before the rest,** because a phone takes half a second to draw a whole page of rows.
+- **The first page opened doesn't fade in** (UI.md 6.3 is about moving between pages): hidden, it would wait for Motion's features to arrive.
 - These keep the initial download inside the performance budget (Section 12).
 
 ### 8.11 Frontend data rules

@@ -1,12 +1,13 @@
 import {
   addDays,
+  type CalendarDate,
   DEFAULT_TIMEZONE,
   type TransactionResponse,
   todayIn,
   toLocalDate,
 } from "@money-manager/shared";
 import { Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
@@ -18,7 +19,11 @@ import { TransactionDayList } from "@/features/transactions/components/Transacti
 import { TransactionFiltersBar } from "@/features/transactions/components/TransactionFiltersBar.js";
 import { TransactionSheet } from "@/features/transactions/components/TransactionSheet.js";
 import { TransactionTable } from "@/features/transactions/components/TransactionTable.js";
-import { groupByDay } from "@/features/transactions/group-by-day.js";
+import {
+  firstScreen,
+  groupByDay,
+  type TransactionDay,
+} from "@/features/transactions/group-by-day.js";
 import { useTransactionFilters } from "@/features/transactions/use-transaction-filters.js";
 import { useMe } from "@/features/users/api.js";
 import { useOpenAddTransaction } from "@/lib/add-transaction.js";
@@ -58,6 +63,42 @@ function EmptyList({ filtered, onClear }: { filtered: boolean; onClear: () => vo
   );
 }
 
+interface LoadedTransactionsProps {
+  days: TransactionDay[];
+  pages: ReturnType<typeof useTransactionPages>;
+  today: CalendarDate;
+  onOpen: (transaction: TransactionResponse) => void;
+}
+
+/**
+ * The list and its next page. The first screen is drawn on its own and the rest right after: a
+ * phone takes half a second to draw a whole page of rows (DESIGN 8.10). Until then the list is
+ * short, so reaching its end doesn't load more.
+ */
+function LoadedTransactions({ days, pages, today, onOpen }: LoadedTransactionsProps) {
+  const drawn = useDeferredValue(days, firstScreen(days));
+  const TransactionDays = useWideLayout() ? TransactionTable : TransactionDayList;
+  const canLoadMore = pages.hasNextPage && !pages.isFetchingNextPage && drawn === days;
+  const sentinel = useLoadMore(() => void pages.fetchNextPage(), canLoadMore);
+  return (
+    <>
+      <TransactionDays days={drawn} today={today} yesterday={addDays(today, -1)} onOpen={onOpen} />
+      <div ref={sentinel} className="flex justify-center">
+        {pages.hasNextPage && (
+          <Button
+            type="button"
+            variant="ghost"
+            busy={pages.isFetchingNextPage}
+            onClick={() => void pages.fetchNextPage()}
+          >
+            Load more
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+
 /**
  * Every transaction, grouped by date with each day's spending, loading more as it scrolls
  * (FR-12.4, UI.md 3.3), as a table in the wide layout (UI.md 3.8), with search and filters kept in the URL (FR-5.10). A row opens the edit
@@ -74,9 +115,6 @@ export default function TransactionsPage() {
     () => groupByDay(pages.data?.pages.flatMap((page) => page.items) ?? []),
     [pages.data],
   );
-  const TransactionDays = useWideLayout() ? TransactionTable : TransactionDayList;
-  const canLoadMore = pages.hasNextPage && !pages.isFetchingNextPage;
-  const sentinel = useLoadMore(() => void pages.fetchNextPage(), canLoadMore);
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
 
   let body: React.ReactNode;
@@ -92,28 +130,7 @@ export default function TransactionsPage() {
   } else if (days.length === 0) {
     body = <EmptyList filtered={filterState.active} onClear={filterState.clear} />;
   } else {
-    body = (
-      <>
-        <TransactionDays
-          days={days}
-          today={today}
-          yesterday={addDays(today, -1)}
-          onOpen={setOpen}
-        />
-        <div ref={sentinel} className="flex justify-center">
-          {pages.hasNextPage && (
-            <Button
-              type="button"
-              variant="ghost"
-              busy={pages.isFetchingNextPage}
-              onClick={() => void pages.fetchNextPage()}
-            >
-              Load more
-            </Button>
-          )}
-        </div>
-      </>
-    );
+    body = <LoadedTransactions days={days} pages={pages} today={today} onOpen={setOpen} />;
   }
 
   return (

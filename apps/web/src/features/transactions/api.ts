@@ -9,6 +9,7 @@ import type {
   UpdateTransactionBody,
 } from "@money-manager/shared";
 import {
+  infiniteQueryOptions,
   keepPreviousData,
   type QueryClient,
   useInfiniteQuery,
@@ -103,18 +104,21 @@ function filteredPagePath(filters: TransactionFilters, cursor: string | null) {
   return query.size === 0 ? "/transactions" : `/transactions?${query}`;
 }
 
-/**
- * Transactions, newest first, a page at a time as the list scrolls, filtered by dates, category
- * and a search (FR-5.1, FR-5.10, DESIGN 6.3).
- */
-export function useTransactionPages(filters: TransactionFilters = {}) {
-  return useInfiniteQuery({
+export const transactionPagesQuery = (filters: TransactionFilters = {}) =>
+  infiniteQueryOptions({
     queryKey: queryKeys.transactions.pages(filters),
     queryFn: ({ pageParam }) =>
       apiRequest<TransactionListResponse>(filteredPagePath(filters, pageParam)),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
   });
+
+/**
+ * Transactions, newest first, a page at a time as the list scrolls, filtered by dates, category
+ * and a search (FR-5.1, FR-5.10, DESIGN 6.3).
+ */
+export function useTransactionPages(filters: TransactionFilters = {}) {
+  return useInfiniteQuery(transactionPagesQuery(filters));
 }
 
 /** The Trash, newest deletion first, a page at a time (FR-9.25). */

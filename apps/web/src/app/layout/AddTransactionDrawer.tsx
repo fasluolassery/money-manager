@@ -1,15 +1,5 @@
-import { lazy, Suspense } from "react";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
-import { Skeleton } from "@/components/ui/skeleton.js";
-
-// Lazy, so the form and its date picker stay out of the initial bundle (DESIGN 8.10, 12).
-const loadForm = () => import("@/features/transactions/components/AddTransactionForm.js");
-const AddTransactionForm = lazy(async () => ({ default: (await loadForm()).AddTransactionForm }));
-
-/** Starts loading the form before the first tap on Add, so the sheet opens with it ready. */
-export function preloadAddTransactionForm(): void {
-  void loadForm();
-}
+import { TransactionFormOnDemand } from "@/features/transactions/components/TransactionFormOnDemand.js";
 
 interface AddTransactionDrawerProps {
   open: boolean;
@@ -23,11 +13,7 @@ interface AddTransactionDrawerProps {
 export function AddTransactionDrawer({ open, onOpenChange }: AddTransactionDrawerProps) {
   return (
     <ResponsiveDrawer open={open} onOpenChange={onOpenChange} title="Add transaction">
-      {open && (
-        <Suspense fallback={<Skeleton className="h-64 w-full" aria-label="Loading" />}>
-          <AddTransactionForm onSaved={() => onOpenChange(false)} />
-        </Suspense>
-      )}
+      {open && <TransactionFormOnDemand onSaved={() => onOpenChange(false)} />}
     </ResponsiveDrawer>
   );
 }

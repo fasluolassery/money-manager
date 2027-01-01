@@ -5,6 +5,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
+import "@/features/transactions/components/TransactionFilterPanel.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   type Call,
@@ -82,7 +84,8 @@ describe("TransactionsPage: search and filters", () => {
     expect(screen.getByRole("button", { name: "Filters (2)" }).getAttribute("aria-expanded")).toBe(
       "true",
     );
-    expect(screen.getByRole("button", { name: "Food" }).getAttribute("aria-pressed")).toBe("true");
+    const food = await screen.findByRole("button", { name: "Food" });
+    expect(food.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("[FR-5.10] typing a search filters the list once typing pauses, and keeps it in the URL", async () => {
@@ -100,7 +103,7 @@ describe("TransactionsPage: search and filters", () => {
     await screen.findByRole("button", { name: /Swiggy/ });
 
     await userEvent.click(screen.getByRole("button", { name: "Filters" }));
-    await userEvent.click(screen.getByRole("button", { name: "Food" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Food" }));
     await waitFor(() => expect(lastList()).toBe(`/api/v1/transactions?categoryId=${FOOD}`));
     await userEvent.type(screen.getByLabelText("Search"), "swi");
     await waitFor(() => expect(urlSearch()).toBe(`?categoryId=${FOOD}&q=swi`));

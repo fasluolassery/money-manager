@@ -4,6 +4,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
+import "@/features/transactions/components/AddTransactionForm.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   BILLS,
@@ -79,6 +81,7 @@ describe("TransactionsPage: the wide layout's table", () => {
     await userEvent.keyboard("{Enter}");
 
     const dialog = await screen.findByRole("dialog", { name: "Edit transaction" });
-    expect((within(dialog).getByLabelText("Amount") as HTMLInputElement).value).toBe("100");
+    const amount = await within(dialog).findByLabelText("Amount");
+    expect((amount as HTMLInputElement).value).toBe("100");
   });
 });

@@ -14,8 +14,8 @@ import { Sidebar } from "./Sidebar.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: vi.fn() }));
 // The real drawer preloads the form with a dynamic import that can finish after a test ends.
-vi.mock("./AddTransactionDrawer.js", () => ({
-  AddTransactionDrawer: () => null,
+vi.mock("./AddTransactionDrawer.js", () => ({ AddTransactionDrawer: () => null }));
+vi.mock("@/features/transactions/components/TransactionFormOnDemand.js", () => ({
   preloadAddTransactionForm: () => undefined,
 }));
 
@@ -271,5 +271,20 @@ describe("OfflineBanner", () => {
       window.dispatchEvent(new Event("online"));
     });
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("AppShell: the first page opened", () => {
+  it("[FR-3.4] shows before the animation code arrives", () => {
+    vi.mocked(useMediaQuery).mockReturnValue(false);
+    const router = createMemoryRouter([
+      { element: <AppShell />, children: [{ path: "*", element: <div>Content</div> }] },
+    ]);
+    render(
+      <LazyMotion features={() => new Promise(() => undefined)}>
+        <RouterProvider router={router} />
+      </LazyMotion>,
+    );
+    expect(screen.getByText("Content").parentElement?.style.opacity).not.toBe("0");
   });
 });
