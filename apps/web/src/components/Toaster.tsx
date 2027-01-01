@@ -1,4 +1,5 @@
 import { Toaster as Sonner } from "sonner";
+import { useDarkTheme } from "@/lib/use-dark-theme.js";
 
 /**
  * Sonner toast container configured per UI.md 7.2:
@@ -8,8 +9,10 @@ import { Toaster as Sonner } from "sonner";
  * - Errors stay until dismissed — callers pass duration: Infinity for error toasts
  */
 export function Toaster() {
+  const dark = useDarkTheme();
   return (
     <Sonner
+      theme={dark ? "dark" : "light"}
       position="bottom-right"
       expand={false}
       visibleToasts={1}

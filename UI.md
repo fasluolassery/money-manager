@@ -235,7 +235,7 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 └────────────────────────────────────┘
 ```
 
-Trash is reached from the button in the header. **Filters** opens a card under the row with the categories and a date range; **Clear** appears beside it while any filter is on.
+Trash is reached from the button in the header. **Filters** opens a card under the row with the categories and a date range; **Clear** appears beside it while any filter is on. Picking a start after the end, or an end before the start, keeps the new date and clears the other.
 
 ### 3.4 Reports (phone)
 
@@ -688,6 +688,7 @@ The active section uses `primary` for its icon and label, on a `primary-soft` ba
 | App icon | Section 4.7 |
 | Browser tab title | the page first, then the app: `Reports · Outgo`, `Electricity · Outgo` for a detail screen; Home is just `Outgo` |
 | Browser and status bar colour | matches the app background: `#FAF9FC` in light, `#17171C` in dark (Section 4.1). It follows the theme chosen in Settings, not only the device's setting |
+| What the browser and libraries draw | scrollbars, radio buttons and toasts follow the same chosen theme |
 | Splash screen (installed app) | the app icon on the light background colour, generated from the manifest; nothing extra |
 | Version | shown at the bottom of Settings as "Version 0.3.0", from the release version (DESIGN 10.7) |
 
@@ -738,7 +739,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 - **`TextField`** and **`TextArea`**: label above, error message below in `alert`, a character counter near the limit, using the limits in Spec Rule 9.
 - **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. A date that may lie ahead, such as a bill's next due date, has no Yesterday chip. Future dates are disabled where the spec forbids them (Spec Rule 4). The calendar marks today in the user's timezone, not the device's (Spec Rule 9).
-- **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field.
+- **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field, when it is empty or while I type, never just because a filled field got the focus.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
 - **`IconPicker`**: for a category's or goal's icon and colour (Section 5.4).
 
@@ -918,6 +919,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 ### 7.3 Inline feedback
 
 - Field errors appear under the field as soon as I leave it, or when I tap Save (not while typing).
+- When the server refuses a field, its error appears under it and the field gets the focus back, ready to correct.
 - Busy buttons show a spinner and ignore extra taps (Section 5.2), so nothing is submitted twice.
 - After a change, the affected numbers update in place with the count-up from Section 6.3.
 

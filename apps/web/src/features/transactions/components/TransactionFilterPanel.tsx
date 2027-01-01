@@ -9,7 +9,7 @@ const asDate = (day: CalendarDate | undefined) =>
   day === undefined ? undefined : toLocalDate(day);
 const asDay = (date: Date | undefined) => (date === undefined ? undefined : fromLocalDate(date));
 
-/** Category and a date range; picking a start after the end clears the end (FR-5.10). */
+/** Category and a date range; an end before the start can't be: the newer pick stays (FR-5.10). */
 export function TransactionFilterPanel({ state, today }: { state: FilterState; today: Date }) {
   const { data: categories = [] } = useCategories();
   const { filters, change } = state;
@@ -17,6 +17,11 @@ export function TransactionFilterPanel({ state, today }: { state: FilterState; t
     const from = asDay(date);
     const endBefore = from !== undefined && filters.to !== undefined && filters.to < from;
     change(endBefore ? { from, to: undefined } : { from });
+  };
+  const pickTo = (date: Date | undefined) => {
+    const to = asDay(date);
+    const startAfter = to !== undefined && filters.from !== undefined && filters.from > to;
+    change(startAfter ? { from: undefined, to } : { to });
   };
   return (
     <Card className="flex flex-col gap-5 p-4 md:p-5">
@@ -40,7 +45,7 @@ export function TransactionFilterPanel({ state, today }: { state: FilterState; t
         <DateField
           label="To"
           value={asDate(filters.to)}
-          onChange={(date) => change({ to: asDay(date) })}
+          onChange={pickTo}
           today={today}
           disableFuture
         />

@@ -3,6 +3,7 @@
 
 /* ─── Semantic colour tokens (UI.md 4.1) ───────────────────────────────── */
 :root {
+  color-scheme: light;
   --background: #faf9fc;
   --surface: #ffffff;
   --surface-muted: #f3f1f8;
@@ -46,6 +47,8 @@
 
 /* Dark theme: soft dark-grey surfaces, no shadows (UI.md 4.1, 4.5) */
 .dark {
+  /* Scrollbars, radio buttons and other parts the browser draws itself. */
+  color-scheme: dark;
   --background: #17171c;
   --surface: #1f1f26;
   --surface-muted: #27272f;

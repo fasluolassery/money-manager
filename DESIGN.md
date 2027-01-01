@@ -778,7 +778,7 @@ sequenceDiagram
     S->>P: Set session cookie, redirect to the app
 ```
 
-Better Auth handles every step of the OAuth exchange. The app only adds the first-sign-in setup.
+Better Auth handles every step of the OAuth exchange. The app only adds the first-sign-in setup. A sign-in that fails on the way comes back to `/sign-in` with an `error` code; the page shows the catalogue message (UI.md 9.3), never the code, and removes it from the address.
 
 ### 7.2 First sign-in setup (Spec Rule 13)
 

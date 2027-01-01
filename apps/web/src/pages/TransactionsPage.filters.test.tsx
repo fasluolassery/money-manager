@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { TRANSACTION_SEARCH_MAX } from "@money-manager/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,6 +113,16 @@ describe("TransactionsPage: search and filters", () => {
     await waitFor(() => expect(lastList()).toBe("/api/v1/transactions"));
     expect(urlSearch()).toBe("");
     expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe("");
+  });
+
+  it("[FR-5.10] picking an end before the start keeps the end and clears the start", async () => {
+    renderPage("?from=2026-11-24");
+    const end = await screen.findByRole("group", { name: "To" });
+
+    await userEvent.click(within(end).getByRole("button", { name: "Yesterday" }));
+
+    await waitFor(() => expect(urlSearch()).toBe("?to=2026-11-23"));
+    expect(lastList()).toBe("/api/v1/transactions?to=2026-11-23");
   });
 
   it("[FR-5.10] says so when nothing matches, and offers to clear", async () => {

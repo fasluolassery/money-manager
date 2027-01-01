@@ -33,6 +33,8 @@ export function buildAuthOptions({ config, logger, db, mongoClient, onUserCreate
   return {
     baseURL: config.APP_URL,
     secret: config.BETTER_AUTH_SECRET,
+    // A refused or expired sign-in goes back to our own page, never Better Auth's (DESIGN 9.6).
+    onAPIError: { errorURL: "/sign-in" },
     trustedOrigins: [new URL(config.APP_URL).origin],
     // Passing the client makes Better Auth's own writes use transactions (Q-06).
     database: mongodbAdapter(db, { client: mongoClient }),

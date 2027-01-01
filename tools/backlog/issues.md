@@ -3498,6 +3498,44 @@ On staging, signing in with Google led back to the sign-in page, with no error. 
 - A message on the sign-in page when Google refuses a sign-in.
 
 @@@ issue
+key: staging-polish
+title: Fix the problems found testing staging
+milestone: m1
+labels: type: bug | area: web | size: M
+deps: sign-in-service-worker
+flags: ui
+implements: FR-2.3, FR-5.10, FR-8.2, FR-8.4, FR-9.8, FR-12.7
+decisions: none
+
+## Context
+
+A full test of staging by hand found no wrong figures and no lost data, but seven small problems in the web app.
+
+## Scope
+
+- **Sign-in:** a sign-in Google refuses, or one that expired, leads back to the sign-in page without a word.
+- **Forms:** when the server refuses a field, the field has lost focus and has to be clicked again.
+- **Dark theme:** scrollbars, radio buttons and toasts stay light.
+- **Calendar:** a chosen day outside the month shown is a purple block without its number.
+- **Transaction filters:** an end date before the start date is ignored without a word.
+- **Lending form:** editing a record opens the list of names over the amount.
+- **Contributions and repayments:** a focused row has the browser's own outline, not the focus ring.
+
+## Acceptance criteria
+
+- [ ] After a refused sign-in, the sign-in page says "Couldn't sign you in. Try again." and never shows the reason code.
+- [ ] After the server refuses a field, that field has the focus.
+- [ ] In the dark theme, scrollbars, radio buttons and toasts are dark.
+- [ ] The chosen day's number is readable in every month the calendar shows.
+- [ ] Picking an end date before the start date keeps the end date and clears the start date.
+- [ ] Opening a lending record to edit it doesn't open the list of names.
+- [ ] A focused contribution or repayment row shows the 2px focus ring.
+
+## Out of scope
+
+- Which categories the month comparison lists.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1

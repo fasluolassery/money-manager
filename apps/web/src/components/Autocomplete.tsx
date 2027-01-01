@@ -128,7 +128,8 @@ function FreeTextInput({
         onOpen();
       }}
       onFocus={() => {
-        if (!disabled) onOpen();
+        // A filled field already has its answer; the list would only cover the next one.
+        if (!disabled && value === "") onOpen();
       }}
       onKeyDown={(e) => {
         if (e.key === "Escape") onEscape();

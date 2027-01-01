@@ -1,5 +1,5 @@
 import { APP_NAME } from "@money-manager/shared";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button.js";
@@ -9,13 +9,26 @@ import { usePageTitle } from "@/lib/use-page-title.js";
 
 const EmptyIllustration = lazy(() => import("@/assets/illustrations/EmptyIllustration.js"));
 
+async function showSignInFailed() {
+  const { SIGN_IN_FAILED_MESSAGE } = await import("@/lib/auth-client.js");
+  toast.error(SIGN_IN_FAILED_MESSAGE, { id: "sign-in-failed", duration: Infinity });
+}
+
 /** Google sign-in (UI.md 3.9, DESIGN 7.1). */
 export default function SignInPage() {
   usePageTitle("Sign in");
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const returnTo = safeReturnTo(searchParams.get("from"));
   const { data: session, isPending } = useAuthSession();
   const [busy, setBusy] = useState(false);
+  // Better Auth sends a refused sign-in back here with its own `error` code, which is never shown.
+  const refused = searchParams.has("error");
+
+  useEffect(() => {
+    if (!refused) return;
+    void showSignInFailed();
+    setSearchParams({ from: returnTo }, { replace: true });
+  }, [refused, returnTo, setSearchParams]);
 
   if (!isPending && session !== null && session !== undefined) {
     return <Navigate to={returnTo} replace />;
@@ -24,20 +37,19 @@ export default function SignInPage() {
   async function continueWithGoogle() {
     setBusy(true);
     try {
-      const { authClient, SIGN_IN_FAILED_MESSAGE } = await import("@/lib/auth-client.js");
+      const { authClient } = await import("@/lib/auth-client.js");
       const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: returnTo,
         errorCallbackURL: `/sign-in?from=${encodeURIComponent(returnTo)}`,
       });
       if (error) {
-        toast.error(SIGN_IN_FAILED_MESSAGE);
+        await showSignInFailed();
         setBusy(false);
       }
       // On success Better Auth redirects to Google; keep busy until navigation.
     } catch {
-      const { SIGN_IN_FAILED_MESSAGE } = await import("@/lib/auth-client.js");
-      toast.error(SIGN_IN_FAILED_MESSAGE);
+      await showSignInFailed();
       setBusy(false);
     }
   }

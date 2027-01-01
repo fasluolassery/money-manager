@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import SignInPage from "./SignInPage.js";
 
 const signInSocial = vi.fn();
+const toast = vi.hoisted(() => ({ error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 
 vi.mock("@/lib/auth-client.js", () => ({
   authClient: {
@@ -19,6 +21,7 @@ vi.mock("@/lib/auth-client.js", () => ({
 afterEach(() => {
   vi.restoreAllMocks();
   signInSocial.mockReset();
+  toast.error.mockReset();
 });
 
 function renderSignIn(path = "/sign-in") {
@@ -32,7 +35,8 @@ function renderSignIn(path = "/sign-in") {
   function wrap({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   }
-  return render(<RouterProvider router={router} />, { wrapper: wrap });
+  render(<RouterProvider router={router} />, { wrapper: wrap });
+  return router;
 }
 
 describe("SignInPage", () => {
@@ -67,5 +71,13 @@ describe("SignInPage", () => {
         }),
       );
     });
+  });
+
+  it("[FR-2.3] says so once when Google refused the sign-in, never with the code", async () => {
+    const router = renderSignIn("/sign-in?from=%2Freports&error=access_denied");
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+    expect(toast.error.mock.calls[0]?.[0]).toBe("Couldn't sign you in. Try again.");
+    await waitFor(() => expect(router.state.location.search).toBe("?from=%2Freports"));
   });
 });

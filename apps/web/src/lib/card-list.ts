@@ -7,3 +7,7 @@ export const CARD_LINK_CLASS =
 
 /** Settings and a record's details: one column that stays readable, centred on a laptop (UI.md 4.8). */
 export const SINGLE_COLUMN_CLASS = "mx-auto w-full max-w-2xl";
+
+/** A dated amount in a record's details that opens its edit form: a contribution or a repayment. */
+export const DETAIL_ROW_CLASS =
+  "flex min-h-11 w-full items-center justify-between rounded-[var(--radius-sm)] py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";

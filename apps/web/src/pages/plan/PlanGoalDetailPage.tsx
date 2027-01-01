@@ -25,7 +25,7 @@ import { ContributionSheet } from "@/features/goals/components/ContributionSheet
 import { GoalFormSheet } from "@/features/goals/components/GoalFormSheet.js";
 import { overdueLabel, remainingLine } from "@/features/goals/goal-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
+import { DETAIL_ROW_CLASS, SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -148,7 +148,7 @@ export default function PlanGoalDetailPage() {
               <li key={c.id}>
                 <button
                   type="button"
-                  className="flex min-h-11 w-full items-center justify-between py-2 text-left"
+                  className={DETAIL_ROW_CLASS}
                   onClick={() => setContribution(c)}
                   aria-label={`Edit contribution of ${formatRupees(c.amount)} on ${formatListDate(c.date)}`}
                 >
