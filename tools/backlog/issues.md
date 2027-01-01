@@ -3472,6 +3472,32 @@ The milestone 1 audit compared the database indexes with DESIGN 5.4. They match,
 - Changing any index.
 
 @@@ issue
+key: sign-in-service-worker
+title: Let Google's sign-in reach the server once the app is installed
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: pwa, auth-web
+implements: FR-2.3, FR-3.1
+decisions: none
+
+## Context
+
+On staging, signing in with Google led back to the sign-in page, with no error. The service worker answers every page visit with the app's own page, also Google's return to `/api/auth/callback/google`, so the server never hears of it. Only a first visit, before the service worker is in charge, can sign in.
+
+## Scope
+
+- The service worker leaves every address under `/api/` to the server.
+
+## Acceptance criteria
+
+- [ ] With the service worker in charge of the page, opening an address under `/api/` reaches the server.
+- [ ] Other addresses still open the app from the device.
+
+## Out of scope
+
+- A message on the sign-in page when Google refuses a sign-in.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1
