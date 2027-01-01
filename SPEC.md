@@ -162,7 +162,7 @@ The first version includes:
    - **Charts:**
      - **FR-5.14** Pie chart of spending by category for the chosen month.
      - **FR-5.15** Bar chart of total spending per month for the last 6 months.
-   - **FR-5.16** **Month comparison:** spending per category, chosen month against the month before, over the **same date range**. If today is 10 November, it compares 1–10 November with 1–10 October. Past months are compared in full. If the earlier month is shorter, its range stops at its last day.
+   - **FR-5.16** **Month comparison:** spending per category, chosen month against the month before, over the **same date range**. If today is 10 November, it compares 1–10 November with 1–10 October. Past months are compared in full. If the earlier month is shorter, its range stops at its last day. A category with spending only in the earlier range is listed too, at ₹0.
 4. **Savings goals:** see Rule 6.
 5. **Recurring bills and subscriptions:** see Rule 7.
 6. **Lending and borrowing:** see Rule 8.
