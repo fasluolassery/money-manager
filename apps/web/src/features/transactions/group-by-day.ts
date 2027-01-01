@@ -2,6 +2,7 @@ import {
   type CalendarDate,
   formatListDate,
   type Paise,
+  sumPaise,
   type TransactionResponse,
 } from "@money-manager/shared";
 
@@ -44,7 +45,7 @@ export function groupByDay(transactions: TransactionResponse[]): TransactionDay[
       days.push(day);
     }
     day.transactions.push(transaction);
-    if (transaction.type === "expense") day.spent = (day.spent + transaction.amount) as Paise;
+    if (transaction.type === "expense") day.spent = sumPaise([day.spent, transaction.amount]);
   }
   return days;
 }
