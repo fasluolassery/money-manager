@@ -268,7 +268,7 @@ Trash is reached from the button in the header. **Filters** opens a card under t
 └────────────────────────────────────┘
 ```
 
-Comparison arrows are neutral grey: more spending is not shown as bad (Section 1.4).
+Comparison arrows are neutral grey: more spending is not shown as bad (Section 1.4). Categories with spending only in the same days last month come last in the list, at ₹0 and 0%; the pie chart leaves them out.
 
 The month picker's ‹ and › stop at the earliest month with data and at the current month (Spec Rule 5); at either end that arrow is disabled. Charts and numbers follow Section 4.10.
 

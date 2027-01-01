@@ -8,6 +8,7 @@ import ReportsPage from "./ReportsPage.js";
 
 const FOOD = "6730f1a2b3c4d5e6f7a8b901";
 const RENT = "6730f1a2b3c4d5e6f7a8b902";
+const TRANSPORT = "6730f1a2b3c4d5e6f7a8b903";
 const summary = (month: string) => ({
   month,
   firstMonth: "2026-10",
@@ -42,6 +43,15 @@ const COMPARISON = {
       spent: 500_000,
       previousSpent: 500_000,
       change: 0,
+    },
+    {
+      categoryId: TRANSPORT,
+      name: "Transport",
+      icon: "bus",
+      colour: "blue",
+      spent: 0,
+      previousSpent: 10_000,
+      change: -10_000,
     },
   ],
 };
@@ -116,6 +126,19 @@ describe("ReportsPage", () => {
     expect(within(list).getByText("42%")).toBeTruthy();
     expect(await within(list).findByText("₹900")).toBeTruthy();
     expect(within(list).getByText("Same as last month")).toBeTruthy();
+  });
+
+  it("[FR-5.16] lists a category with spending only last month, last and at ₹0", async () => {
+    renderReports("/reports?month=2026-11");
+
+    const list = await screen.findByRole("region", { name: "By category" });
+    await within(list).findByText("Transport");
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Food42%₹6,700Up ₹900",
+      "Rent32%₹5,000Same as last month",
+      "Transport0%₹0Down ₹100",
+    ]);
   });
 
   it("[FR-5.14] [FR-5.15] gives the trend chart a text version", async () => {

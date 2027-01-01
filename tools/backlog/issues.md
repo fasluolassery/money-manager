@@ -3536,6 +3536,33 @@ A full test of staging by hand found no wrong figures and no lost data, but seve
 - Which categories the month comparison lists.
 
 @@@ issue
+key: reports-dropped-categories
+title: List categories I stopped spending on in the month comparison
+milestone: m3
+labels: type: bug | area: web | size: S
+deps: staging-polish
+flags: ui
+implements: FR-5.16
+decisions: none
+
+## Context
+
+Reports lists only the categories with spending in the chosen month. A category I spent on last month but not this month disappears, so the biggest drops are the ones the comparison doesn't show. The server already sends them.
+
+## Scope
+
+- List those categories after the others, at ₹0 and 0%, with how much less I spent.
+
+## Acceptance criteria
+
+- [ ] A category with spending only in the same days last month is listed last, at ₹0 and 0%, with the drop.
+- [ ] The totals, the shares and the pie chart stay the same.
+
+## Out of scope
+
+- A month with no spending at all, which keeps its own message.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1

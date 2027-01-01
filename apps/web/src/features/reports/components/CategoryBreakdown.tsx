@@ -33,6 +33,16 @@ function Change({ row }: { row: Comparison | undefined }) {
   );
 }
 
+/** The month's categories, then those with spending only in the same days of the month before. */
+function withDropped(
+  spent: ReportsSummaryResponse["categories"],
+  compared: readonly Comparison[],
+): ReportsSummaryResponse["categories"] {
+  const listed = new Set(spent.map((category) => category.categoryId));
+  const dropped = compared.filter((row) => row.spent === 0 && !listed.has(row.categoryId));
+  return [...spent, ...dropped.map((row) => ({ ...row, share: 0 }))];
+}
+
 interface CategoryBreakdownProps {
   summary: ReportsSummaryResponse;
   comparison: ReportsComparisonResponse | undefined;
@@ -40,18 +50,19 @@ interface CategoryBreakdownProps {
 
 /**
  * Every category with its icon, amount and share (FR-5.11, FR-9.24), and the change against the
- * same days of the month before (FR-5.16). The share and the change go on a second line, so the
+ * same days of the month before (FR-5.16); a category I stopped spending on shows ₹0. The share and the change go on a second line, so the
  * name fits on a small phone (UI.md 3.4). This list is also the pie chart's text version.
  */
 export function CategoryBreakdown({ summary, comparison }: CategoryBreakdownProps) {
-  const byId = new Map(comparison?.categories.map((row) => [row.categoryId as string, row]));
+  const compared = comparison?.categories ?? [];
+  const byId = new Map(compared.map((row) => [row.categoryId as string, row]));
   return (
     <SectionCard
       title="By category"
       action={<span className="text-caption text-text-muted">vs same days last month</span>}
     >
       <ul className="flex flex-col divide-y divide-border">
-        {summary.categories.map((category) => (
+        {withDropped(summary.categories, compared).map((category) => (
           <li key={category.categoryId} className="flex min-h-12 items-center gap-3 py-2">
             <IconTile icon={category.icon} colour={category.colour} />
             <span className="flex min-w-0 flex-1 flex-col">
