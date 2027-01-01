@@ -111,5 +111,6 @@
   "transactions-first-load": 228,
   "cycle-index-docs": 229,
   "staging-render": 231,
-  "staging-decision": 232
+  "staging-decision": 232,
+  "sign-in-service-worker": 241
 }

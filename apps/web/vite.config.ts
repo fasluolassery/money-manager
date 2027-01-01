@@ -42,6 +42,8 @@ export default defineConfig({
       workbox: {
         // Precache only the app's own assets; never cache /api responses (DESIGN 8.7)
         navigateFallback: "index.html",
+        // Google's sign-in comes back to /api as a page visit; only the server can answer it.
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             // Match any URL whose path includes /api/ (full URL tested, not pathname)
