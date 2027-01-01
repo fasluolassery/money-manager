@@ -402,7 +402,7 @@ Spec Rule 9 says an edit made on one device must never silently overwrite a newe
 - **Every request that changes an existing document** must send the `version` it last saw: every `PATCH` and `DELETE`, and every `POST` action on an existing record (paying, skipping, undoing, pausing or resuming a bill; restoring from the Trash; adding a repayment or contribution, which changes the parent document).
 - The repository updates with a filter on `{ _id, userId, version }` and increments `version` in the same write. If nothing matched but the record exists, someone else changed it first: the API returns `409 STALE_RECORD`.
 - Changes to embedded items (goal contributions, lending repayments) use the parent document's `version`.
-- The frontend shows "This was changed on another device" with **Reload**, which refetches the record (UI.md 7.1).
+- The frontend shows "This was changed on another device" with **Reload**, which refetches the record and closes the open form, whose values are out of date (UI.md 3.15).
 - Creating records needs no version. Bill payments are protected by the unique `billCycles` index instead (Section 5.4).
 
 ## 5. Database collections and indexes

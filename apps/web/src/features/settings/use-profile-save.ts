@@ -18,7 +18,7 @@ export function useProfileSave(showFieldErrors: (errors: FieldError[]) => void) 
         toast.success("Settings saved");
         onSaved?.();
       },
-      onError: (error) => showProfileSaveError(error, queryClient, showFieldErrors),
+      onError: (error) => showProfileSaveError(error, queryClient, showFieldErrors, onSaved),
     });
   }
 

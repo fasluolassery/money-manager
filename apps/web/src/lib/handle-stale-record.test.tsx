@@ -19,18 +19,21 @@ describe("handleStaleRecord", () => {
     toastError.mockReset();
   });
 
-  it("[FR-9.10] shows the stale toast with Reload, which invalidates the query", async () => {
+  it("[FR-9.10] shows the stale toast with Reload, which invalidates the query and closes the form", async () => {
     const queryClient = new QueryClient();
     const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue(undefined);
     const key = queryKeys.me();
+    const closeForm = vi.fn();
 
     const handled = handleStaleRecord(
       new ApiError("STALE_RECORD", ERROR_MESSAGES.STALE_RECORD),
       queryClient,
       key,
+      closeForm,
     );
 
     expect(handled).toBe(true);
+    expect(closeForm).not.toHaveBeenCalled();
     expect(toastError).toHaveBeenCalledWith(
       ERROR_MESSAGES.STALE_RECORD,
       expect.objectContaining({
@@ -44,6 +47,7 @@ describe("handleStaleRecord", () => {
     };
     action.action.onClick();
     expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
+    expect(closeForm).toHaveBeenCalledOnce();
   });
 
   it("[FR-9.10] ignores non-stale errors so callers can show a generic toast", () => {

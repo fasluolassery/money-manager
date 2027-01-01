@@ -41,7 +41,7 @@ export function useCategoryForm(category: CategoryResponse | null, onSaved: () =
   });
 
   function showError(error: unknown) {
-    if (handleStaleRecord(error, queryClient, queryKeys.categories.all())) return;
+    if (handleStaleRecord(error, queryClient, queryKeys.categories.all(), onSaved)) return;
     if (error instanceof ApiError && error.code === "CONFLICT") {
       form.setError("name", { message: error.message });
       return;

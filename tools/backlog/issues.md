@@ -3563,6 +3563,35 @@ Reports lists only the categories with spending in the chosen month. A category 
 - A month with no spending at all, which keeps its own message.
 
 @@@ issue
+key: toast-over-form
+title: Make messages usable while a form is open
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: staging-polish
+flags: ui
+implements: FR-9.10
+decisions: none
+
+## Context
+
+Found on staging: when a save is refused because the record changed on another device, pressing **Reload** closes the form but reloads nothing. An open form blocks every press outside it, so the buttons on any message (Reload, Retry, Undo and the cross) only close the form, and what I typed is lost.
+
+## Scope
+
+- Messages can be used while a form is open, without closing it.
+- **Reload** on a stale edit also closes the form, because its values are out of date.
+
+## Acceptance criteria
+
+- [ ] With a form open, closing a message leaves the form open with what I typed.
+- [ ] With a form open, **Reload** works on the first press: the form closes and the latest version shows.
+- [ ] Pressing outside the form anywhere else still closes it.
+
+## Out of scope
+
+- Merging two edits of the same record.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1

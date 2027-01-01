@@ -7,6 +7,7 @@ import { useDarkTheme } from "@/lib/use-dark-theme.js";
  * - One toast at a time (visibleToasts=1)
  * - 4s default; 6s when the toast has an action — callers set duration via toast()
  * - Errors stay until dismissed — callers pass duration: Infinity for error toasts
+ * - Clickable while a form is open, which otherwise blocks the page behind it
  */
 export function Toaster() {
   const dark = useDarkTheme();
@@ -22,7 +23,7 @@ export function Toaster() {
         duration: 4000,
         classNames: {
           toast:
-            "text-body font-sans bg-surface border border-border text-text shadow-card rounded-[var(--radius-md)]",
+            "pointer-events-auto text-body font-sans bg-surface border border-border text-text shadow-card rounded-[var(--radius-md)]",
           actionButton: "text-primary font-medium",
           cancelButton: "text-text-muted",
         },

@@ -511,7 +511,7 @@ When a save or delete is rejected because the record changed on another device (
 └────────────────────────────────────┘
 ```
 
-Shown as an error toast that stays until dismissed. The form keeps what I typed until I reload, so I can copy anything I need.
+Shown as an error toast that stays until dismissed. The form keeps what I typed until I reload, so I can copy anything I need. **Reload** closes the form and shows the latest version behind it.
 
 ## 4. Design tokens
 
@@ -915,6 +915,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 - Short, past-tense messages naming the thing: "Electricity paid", not "Operation successful" (Section 9).
 - 4 seconds, or 6 seconds when it has an action; hovering or touching it pauses the timer.
 - Errors use the same toast with **Retry** where it applies (DESIGN 9.5), and stay until dismissed.
+- A toast works while a form is open: its buttons can be used, and using them never closes the form. Only **Reload** on a stale edit does (Section 3.15).
 
 ### 7.3 Inline feedback
 

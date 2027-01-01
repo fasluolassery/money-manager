@@ -96,7 +96,10 @@ function useSaveEdit(callbacks: { onSaved: () => void; onFieldErrors: (e: FieldE
           toast.success(UPDATED[transaction.type]);
         },
         onError: (error) => {
-          if (handleStaleRecord(error, queryClient, queryKeys.transactions.all())) return;
+          if (
+            handleStaleRecord(error, queryClient, queryKeys.transactions.all(), callbacks.onSaved)
+          )
+            return;
           const fields = saveErrorFields(error);
           if (fields.length > 0) return callbacks.onFieldErrors(fields);
           toast.error(saveErrorMessage(error));

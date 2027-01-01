@@ -32,7 +32,7 @@ export function useRepaymentSave(
       announceLendingSave(saved, record, message);
     },
     onError: (error: unknown) => {
-      if (handleStaleRecord(error, queryClient, queryKeys.lending.all())) return;
+      if (handleStaleRecord(error, queryClient, queryKeys.lending.all(), onDone)) return;
       if (error instanceof ApiError && error.code === "RULE_VIOLATION")
         return onLimit(error.message);
       toast.error(saveErrorMessage(error));
