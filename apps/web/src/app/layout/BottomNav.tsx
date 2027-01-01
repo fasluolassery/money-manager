@@ -21,6 +21,7 @@ export function BottomNav() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex min-w-0 flex-1 flex-col items-center gap-0.5 px-1 py-2 text-caption",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
               active ? "font-medium text-primary" : "text-text-muted",
             )}
           >

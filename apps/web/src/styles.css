@@ -62,10 +62,11 @@
   --alert: #f87171;
   --alert-soft: #3a1f22;
 
-  --shadow-card-raw: none;
-  --shadow-tab-bar-raw: none;
-  --shadow-fab-raw: none;
-  --shadow-modal-raw: none;
+  /* Not `none`, which would also cancel a focus ring drawn on the same element. */
+  --shadow-card-raw: 0 0 transparent;
+  --shadow-tab-bar-raw: 0 0 transparent;
+  --shadow-fab-raw: 0 0 transparent;
+  --shadow-modal-raw: 0 0 transparent;
 
   /* Slate lightened for dark-theme charts (UI.md 4.10) */
   --chart-8: #94a3b8;
@@ -154,6 +155,17 @@
 
 /* ─── Page colours (UI.md 4.1): every screen sits on these unless it sets its own ─── */
 @layer base {
+  /* The focus ring of anything that doesn't draw its own (UI.md 5.2). */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  /* An opened sheet or dialog takes the focus itself, but isn't a control. */
+  [role="dialog"]:focus-visible,
+  [role="alertdialog"]:focus-visible {
+    outline: none;
+  }
+
   body {
     background-color: var(--background);
     color: var(--text);

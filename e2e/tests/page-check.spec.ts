@@ -25,6 +25,24 @@ async function visit(page: Page, path: string) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
+/** "ring" when the focused control, if any, shows our focus ring; otherwise the control's name. */
+function focusRing(page: Page) {
+  return page.evaluate(() => {
+    const control = document.activeElement;
+    if (control === null || control === document.body) return "ring";
+    const probe = document.createElement("i");
+    probe.style.color = "var(--primary)";
+    document.body.append(probe);
+    const primary = getComputedStyle(probe).color;
+    probe.remove();
+    const own = getComputedStyle(control);
+    const drawn = [own.boxShadow, getComputedStyle(control, "::after").boxShadow];
+    if (own.outlineStyle === "solid") drawn.push(own.outlineColor);
+    const shown = drawn.some((style) => style.includes(primary));
+    return shown ? "ring" : control.textContent || control.getAttribute("aria-label");
+  });
+}
+
 test("[FR-3.4] a form taller than a small phone scrolls to every field", async ({ page }) => {
   await page.setViewportSize(SMALL_PHONE);
   await signIn(page);
@@ -247,4 +265,31 @@ test("[FR-6.12] deleting a goal goes to the list without asking for the goal aga
   await expect(page).toHaveURL(/\/plan\/goals$/);
   await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
   expect(missing).toEqual([]);
+});
+
+test("[FR-3.4] [FR-12.7] every stop of the Tab key shows the focus ring, in both themes", async ({
+  page,
+}) => {
+  await signIn(page);
+  for (const theme of ["light", "dark"]) {
+    await visit(page, "/");
+    await page.evaluate((value) => localStorage.setItem("theme", value), theme);
+    for (const path of PAGES) {
+      await visit(page, path);
+      await page.keyboard.press("Tab");
+      for (let stop = 0; stop < 12; stop++) {
+        await expect.poll(() => focusRing(page), { message: `${theme} ${path}` }).toBe("ring");
+        await page.keyboard.press("Tab");
+      }
+    }
+  }
+});
+
+test("[FR-3.4] a dialog's edge has the border colour", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signIn(page);
+  await visit(page, "/transactions");
+  await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Add transaction" });
+  await expect(dialog).toHaveCSS("border-top-color", "rgb(231, 228, 238)");
 });
