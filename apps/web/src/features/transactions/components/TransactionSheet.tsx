@@ -4,7 +4,7 @@ import { Amount } from "@/components/Amount.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useDeleteTransaction } from "../use-delete-transaction.js";
-import { AddTransactionForm } from "./AddTransactionForm.js";
+import { TransactionFormOnDemand } from "./TransactionFormOnDemand.js";
 
 const SOURCE_NOTES = {
   bill: "This is a bill payment. To change or undo it, open the bill on Plan.",
@@ -59,7 +59,7 @@ export function TransactionSheet({ transaction, onClose }: TransactionSheetProps
     >
       {transaction !== null &&
         (manual ? (
-          <AddTransactionForm
+          <TransactionFormOnDemand
             key={`${transaction.id}-${transaction.version}`}
             transaction={transaction}
             onSaved={onClose}

@@ -2,11 +2,12 @@ import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
+import { preloadAddTransactionForm } from "@/features/transactions/components/TransactionFormOnDemand.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
 import { detailSlideIn, tabCrossFade } from "@/lib/motion.js";
 import { useHideOnScroll } from "@/lib/use-hide-on-scroll.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
-import { AddTransactionDrawer, preloadAddTransactionForm } from "./AddTransactionDrawer.js";
+import { AddTransactionDrawer } from "./AddTransactionDrawer.js";
 import { BottomNav } from "./BottomNav.js";
 import { FloatingAddButton } from "./FloatingAddButton.js";
 import { Sidebar } from "./Sidebar.js";
@@ -23,9 +24,14 @@ function FrozenOutlet() {
   return frozen;
 }
 
+/** React Router's key for the address the app was opened at. */
+const FIRST_LOCATION_KEY = "default";
+
 function AnimatedOutlet() {
   const location = useLocation();
   const matches = useMatches();
+  // Nothing to fade from, and a hidden page would wait for the animation code (DESIGN 8.10).
+  const isFirstPage = location.key === FIRST_LOCATION_KEY;
   const isDetail = matches.some((m) => Object.keys(m.params).length > 0);
   const variants = isDetail ? detailSlideIn : tabCrossFade;
 
@@ -34,7 +40,7 @@ function AnimatedOutlet() {
       <m.div
         key={location.pathname}
         variants={variants}
-        initial="hidden"
+        initial={isFirstPage ? false : "hidden"}
         animate="visible"
         exit="exit"
         className="h-full"

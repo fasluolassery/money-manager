@@ -1,28 +1,18 @@
-import {
-  type CalendarDate,
-  fromLocalDate,
-  TRANSACTION_SEARCH_MAX,
-  type TransactionFilters,
-  toLocalDate,
-} from "@money-manager/shared";
+import { TRANSACTION_SEARCH_MAX, type TransactionFilters } from "@money-manager/shared";
 import { SlidersHorizontal } from "lucide-react";
-import { useEffect, useState } from "react";
-import { CategoryPicker } from "@/components/CategoryPicker.js";
-import { DateField } from "@/components/DateField.js";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { TextField } from "@/components/TextField.js";
 import { Button } from "@/components/ui/button.js";
-import { Card } from "@/components/ui/card.js";
-import { useCategories } from "@/features/categories/api.js";
+import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDebouncedValue } from "@/lib/use-debounced-value.js";
-import type { useTransactionFilters } from "../use-transaction-filters.js";
+import type { FilterState } from "../use-transaction-filters.js";
+
+// Lazy, so the calendar doesn't hold up the list (DESIGN 8.10, 12).
+const TransactionFilterPanel = lazy(async () => ({
+  default: (await import("./TransactionFilterPanel.js")).TransactionFilterPanel,
+}));
 
 const SEARCH_DELAY_MS = 300;
-
-type FilterState = ReturnType<typeof useTransactionFilters>;
-
-const asDate = (day: CalendarDate | undefined) =>
-  day === undefined ? undefined : toLocalDate(day);
-const asDay = (date: Date | undefined) => (date === undefined ? undefined : fromLocalDate(date));
 
 /** Note or payee search, sent once typing pauses; Clear empties it too (FR-5.10). */
 function SearchField({ state }: { state: FilterState }) {
@@ -49,46 +39,6 @@ function SearchField({ state }: { state: FilterState }) {
       // Cut here, not with `maxLength`, which also keeps space for a character counter.
       onChange={(event) => setTyped(event.target.value.slice(0, TRANSACTION_SEARCH_MAX))}
     />
-  );
-}
-
-/** Category and a date range; picking a start after the end clears the end (FR-5.10). */
-function FilterPanel({ state, today }: { state: FilterState; today: Date }) {
-  const { data: categories = [] } = useCategories();
-  const { filters, change } = state;
-  const pickFrom = (date: Date | undefined) => {
-    const from = asDay(date);
-    const endBefore = from !== undefined && filters.to !== undefined && filters.to < from;
-    change(endBefore ? { from, to: undefined } : { from });
-  };
-  return (
-    <Card className="flex flex-col gap-5 p-4 md:p-5">
-      <CategoryPicker
-        compact
-        label="Category"
-        categories={categories}
-        value={filters.categoryId ?? null}
-        onChange={(categoryId) =>
-          change({ categoryId: categoryId === filters.categoryId ? undefined : categoryId })
-        }
-      />
-      <div className="grid gap-4 md:grid-cols-2">
-        <DateField
-          label="From"
-          value={asDate(filters.from)}
-          onChange={pickFrom}
-          today={today}
-          disableFuture
-        />
-        <DateField
-          label="To"
-          value={asDate(filters.to)}
-          onChange={(date) => change({ to: asDay(date) })}
-          today={today}
-          disableFuture
-        />
-      </div>
-    </Card>
   );
 }
 
@@ -127,7 +77,11 @@ export function TransactionFiltersBar({ state, today }: TransactionFiltersBarPro
           </Button>
         )}
       </div>
-      {open && <FilterPanel state={state} today={today} />}
+      {open && (
+        <Suspense fallback={<Skeleton className="h-64 w-full" aria-label="Loading" />}>
+          <TransactionFilterPanel state={state} today={today} />
+        </Suspense>
+      )}
     </div>
   );
 }

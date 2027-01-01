@@ -48,3 +48,16 @@ export function groupByDay(transactions: TransactionResponse[]): TransactionDay[
   }
   return days;
 }
+
+/** About as many rows as the tallest phone shows at once. */
+const FIRST_SCREEN_ROWS = 12;
+
+/** The newest whole days that fill the first screen, drawn before the rest (DESIGN 8.10). */
+export function firstScreen(days: TransactionDay[]): TransactionDay[] {
+  let rows = 0;
+  const end = days.findIndex((day) => {
+    rows += day.transactions.length;
+    return rows >= FIRST_SCREEN_ROWS;
+  });
+  return end === -1 ? days : days.slice(0, end + 1);
+}
