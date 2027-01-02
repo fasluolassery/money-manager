@@ -18,7 +18,7 @@
     "better-auth": "^1.7.27",
     "compression": "^1.8.2",
     "express": "^5.0.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.0.0",
     "mongodb": "^7.10.1",
     "pino": "^10.0.0",
