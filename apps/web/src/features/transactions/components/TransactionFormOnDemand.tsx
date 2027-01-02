@@ -33,7 +33,9 @@ function useOnDemand<Props>(form: OnDemand<Props>) {
   return Form;
 }
 
-const editForm = onDemand(async () => (await import("./AddTransactionForm.js")).AddTransactionForm);
+const editForm = onDemand(
+  async () => (await import("./EditTransactionForm.js")).EditTransactionForm,
+);
 const addFlow = onDemand(async () => (await import("./AddFlow.js")).AddFlow);
 
 /** Starts loading the forms before the first tap, so they open ready. */

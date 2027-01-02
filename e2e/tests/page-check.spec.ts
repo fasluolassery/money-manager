@@ -197,11 +197,11 @@ test("[FR-12.7] the focus ring's gap has the page's colour in the dark theme", a
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await signIn(page);
   await visit(page, "/transactions");
-  const filters = page.getByRole("button", { name: "Filters" });
+  const trash = page.getByRole("link", { name: "Trash" });
   await page.keyboard.press("Tab");
-  await filters.focus();
+  await trash.focus();
   // The box shadow of a focused control lists the gap, then the ring around it.
-  await expect(filters).toHaveCSS("box-shadow", /rgb\(23, 23, 28\) 0px 0px 0px 2px/);
+  await expect(trash).toHaveCSS("box-shadow", /rgb\(23, 23, 28\) 0px 0px 0px 2px/);
 });
 
 test("[FR-3.4] a missing page or record says so and offers a way back", async ({ page }) => {

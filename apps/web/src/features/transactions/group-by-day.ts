@@ -19,6 +19,8 @@ export interface TransactionDaysProps {
   today: CalendarDate;
   yesterday: CalendarDate;
   onOpen: (transaction: TransactionResponse) => void;
+  /** A swiped row; `putBack` brings it back when deleting fails. */
+  onDelete: (transaction: TransactionResponse, putBack: () => void) => void;
 }
 
 /** "Today", "Yesterday" or "24 Nov 2026" (Spec Rule 14). */

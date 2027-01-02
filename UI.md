@@ -85,17 +85,17 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 ### 2.2 Edit or delete a transaction
 
-1. Tap a row in the transaction list. The edit page opens, prefilled.
-2. Change fields and tap **Save**, or tap **Delete**.
-3. Deleting closes the page and shows "Moved to Trash · Undo".
+1. Tap a row in History. Its page opens: the amount, then a line each for category, date, paid to (paid by, for income) and note, then **Delete**.
+2. Tap a line to change it. **Change amount** opens the app's keypad on phones, and **Done** closes it. After any change the button says **Save changes**; when something is missing it is off and says what. Switching between Expense and Income clears the category and shows the ones to pick from.
+3. **Delete** closes the page and shows "Moved to Trash · Undo".
 
 **Shortcuts:**
 
-- **Touch:** swipe a row left to reveal **Delete**; a full swipe deletes immediately. Both show the same Undo toast.
+- **Touch:** swipe a row left; **Delete** shows behind it. Letting go past 40% of the row's width deletes it with the same Undo toast, and before that the row goes back.
 - **Mouse:** hovering a row shows a **⋯** menu with Edit and Delete.
-- Every shortcut is also reachable without gestures (through the edit page), for keyboard and screen reader users.
+- Every shortcut is also reachable without gestures (through the transaction's page), for keyboard and screen reader users.
 
-**Bill and lending transactions** can't be swiped. Tapping one opens a read-only page with a link to its bill or lending record (Spec Rule 9).
+**Bill and lending transactions** can't be swiped. Tapping one opens a read-only page with a link to Plan's Bills or to its lending record (Spec Rule 9).
 
 ### 2.3 First run
 
@@ -218,26 +218,42 @@ Both steps scroll when the screen is short, such as a phone held sideways, so Ne
 ```text
 ┌────────────────────────────────────┐
 │ (‹) History                     🗑  │  Trash
-│ [🔍 Search note or payee   ] [⚲ Filters]│  search and filters share a row
-│                                    │
-│ Today                      ₹1,250  │  daily spending total
 │ ┌────────────────────────────────┐ │
+│ │ Today             ₹1,250 spent │ │  one card per day, with its total
 │ │ 🍔 Swiggy               ₹350   │ │  ← swipe left: Delete
 │ │ 🛍️ Amazon               ₹900   │ │
 │ └────────────────────────────────┘ │
-│ Yesterday                  ₹1,920  │
 │ ┌────────────────────────────────┐ │
+│ │ Yesterday         ₹1,920 spent │ │
 │ │ 🚌 Uber                 ₹120   │ │
 │ │ 🧾 Electricity  [Bill]  ₹1,800 │ │  badge, not swipeable
 │ └────────────────────────────────┘ │
 │ …                    loads more ⟳  │
-│                               (＋) │
 ├────────────────────────────────────┤
-│ (          Add expense           ) │
+│ ( 🔍 Search or filter (2) )   (＋) │  how many filters are on
 └────────────────────────────────────┘
+
+┌──────────────────┐ ┌──────────────────┐
+│ (‹) Search and   │ │ (‹) Edit         │
+│     filter       │ │ [Expense|Income] │
+│ ┌──────────────┐ │ │ ┌──────────────┐ │
+│ │ Search       │ │ │ │    Amount    │ │
+│ └──────────────┘ │ │ │    ₹350      │ │
+│ ┌──────────────┐ │ │ └──────────────┘ │
+│ │ Category     │ │ │ ┌──────────────┐ │
+│ │ (🍔 Food) …  │ │ │ │ Category  ⌄  │ │
+│ └──────────────┘ │ │ │ Date      ›  │ │
+│ ┌──────────────┐ │ │ │ Paid to      │ │
+│ │ From       › │ │ │ │ Note         │ │
+│ │ To         › │ │ │ └──────────────┘ │
+│ └──────────────┘ │ │      Delete      │
+├──────────────────┤ ├──────────────────┤
+│ (Clear) ( Show  )│ │ ( Change amount )│
+│         expenses │ │  or Save changes │
+└──────────────────┘ └──────────────────┘
 ```
 
-Trash is reached from the button in the header. **Filters** opens a card under the row with the categories and a date range; **Clear** appears beside it while any filter is on. Picking a start after the end, or an end before the start, keeps the new date and clears the other.
+Trash is reached from the button in the header. **Search or filter** opens a page with the search, one category and a date range. **Clear** empties them, and nothing changes in the list until **Show expenses**. Picking a start after the end, or an end before the start, keeps the new date and clears the other. On laptops the same button is beside the title, and both pages are windows.
 
 ### 3.4 Reports (phone)
 
@@ -380,7 +396,7 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar, and cards in two columns. On laptops a **Month, Week, Day** switch in the period card takes the place of swiping. The sidebar is the laptop's dark part (Section 1.3): slim rows with thin icons, a `panel-raised` highlight on the open section, **Add expense** under the daily sections, and Settings at the bottom. Pages inside a section (a bill, goal or lending record, the Trash, Categories) keep their Back button. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. History becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar, and cards in two columns. On laptops a **Month, Week, Day** switch in the period card takes the place of swiping. The sidebar is the laptop's dark part (Section 1.3): slim rows with thin icons, a `panel-raised` highlight on the open section, **Add expense** under the daily sections, and Settings at the bottom. Pages inside a section (a bill, goal or lending record, the Trash, Categories) keep their Back button. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. History becomes a table with columns for date, category, paid to, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -585,7 +601,7 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 | Style      | Size / line height | Weight   | Used for                                  |
 | ---------- | ------------------ | -------- | ----------------------------------------- |
 | `amount-hero` | 72 / 80         | Semibold | the amount being typed on the Add page; smaller when it's too long for its space |
-| `amount-xl`| 48 / 56            | Semibold | the amount in the edit form               |
+| `amount-xl`| 48 / 56            | Semibold | a form's big amount                       |
 | `display`  | 40 / 44            | Semibold | the hero number on Home; smaller when the amount is too long for its card |
 | `title`    | 24 / 32; 28 / 36 on laptops | Semibold | screen titles, the main amount on a record's page |
 | `heading`  | 18 / 26            | Semibold | card and section headings, totals          |
@@ -745,8 +761,8 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
 - **`PeriodCard`**: Home's spending for the month, the week or today, with **`Bars`** (Section 3.1). Bars are `primary` on `surface-muted`, against the largest one; screen readers get each bar's name and amount.
 - **`SplitBar`**: one bar split by category, above the list with the same amounts, so screen readers skip it.
-- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). On the Add page it is `amount-hero`, centred and without a box; in the edit form it is `amount-xl`.
-- **`AmountKeypad`**: the app's own number keys, in the dark part of the Add page, so the phone's keyboard stays away (`inputmode="none"`) and nothing jumps. Keys are 60px tall. A key that would give a third decimal or more than ₹1,00,00,000 does nothing. The amount is still a real field: a keyboard types into it, and screen readers hear the new amount after each key.
+- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). On the Add page and a transaction's page it is `amount-hero`, centred and without a box.
+- **`AmountKeypad`**: the app's own number keys, in the dark part of the Add page and of a transaction's page, so the phone's keyboard stays away (`inputmode="none"`) and nothing jumps. Keys are 60px tall. A key that would give a third decimal or more than ₹1,00,00,000 does nothing. The amount is still a real field: a keyboard types into it, and screen readers hear the new amount after each key.
 - **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4). On the Add page the categories are larger buttons, 2 per row, with the whole name beside the icon, because a tap there saves (Section 3.2).
 - **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category, unless it's the title, · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
 - **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`; `lg` (28px on 48px, `radius-md`) next to a detail page's heading and in forms. Hidden from screen readers, because the name is always next to it.
@@ -757,6 +773,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 - **`TextField`** and **`TextArea`**: label above, error message below in `alert`, a character counter near the limit, using the limits in Spec Rule 9.
 - **`DateField`**: quick chips **Today** and **Yesterday**, plus **Pick a date**, which opens a calendar. A date that may lie ahead, such as a bill's next due date, has no Yesterday chip. Future dates are disabled where the spec forbids them (Spec Rule 4). The calendar marks today in the user's timezone, not the device's (Spec Rule 9).
+- **Lines of a card**: on a transaction's page and in Search and filter, a field is one line: its label on the left, what it holds on the right. Text is typed in place; **`DateRow`** opens the calendar, and a pick closes it.
 - **`Autocomplete`**: for payee and person; built on shadcn/ui's Command; suggestions appear under the field, when it is empty or while I type, never just because a filled field got the focus.
 - **`SegmentedControl`**: choosing one value from two or three: Expense / Income, I lent / I borrowed, Open / Settled, Monthly / 3 months. Switching between the Plan screen's panels uses Tabs instead (Section 5.5).
 - **`IconPicker`**: for a category's or goal's icon and colour (Section 5.4).
@@ -786,7 +803,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 | `secondary`   | `surface-muted` background             | other actions                             |
 | `ghost`       | no background                          | low-priority actions, icon buttons        |
 | `destructive` | `alert` background                     | the final confirming button in `ConfirmDialog`, and Delete account |
-| `danger-ghost` | no background, `alert` text           | buttons that start a delete: Delete in an edit form, Delete on a Trash row |
+| `danger-ghost` | no background, `alert` text           | buttons that start a delete: Delete in an edit form or on a transaction's page, Delete on a Trash row |
 
 A screen or form has **at most one** `primary` button.
 

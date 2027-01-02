@@ -8,15 +8,18 @@ interface PayeeFieldProps {
   onChange: (value: string) => void;
   error?: string | undefined;
   disabled?: boolean;
+  row?: boolean;
 }
 
 /** The payee field, with payees used before suggested under it as you type (FR-4.13). */
-export function PayeeField({ label, value, onChange, error, disabled = false }: PayeeFieldProps) {
+export function PayeeField(props: PayeeFieldProps) {
+  const { label, value, onChange, error, disabled = false, row } = props;
   const payees = usePayeeSuggestions(value);
   return (
     <Autocomplete
       label={label}
-      placeholder=""
+      placeholder={row ? "Add a name" : ""}
+      row={row}
       options={payees.map((payee) => ({ value: payee, label: payee }))}
       value={value}
       onChange={onChange}

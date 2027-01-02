@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
-import "@/features/transactions/components/TransactionFilterPanel.js";
+import "@/features/transactions/components/SearchForm.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   type Call,
@@ -72,59 +72,76 @@ function renderPage(search = "") {
 
 const lastList = () =>
   calls.filter((c) => c.method === "GET" && c.url.startsWith("/api/v1/transactions")).at(-1)?.url;
-const urlSearch = () => screen.getByRole("status", { name: "URL search" }).textContent;
+const urlSearch = () =>
+  screen.getByRole("status", { name: "URL search", hidden: true }).textContent;
+
+async function openSearch(name = "Search or filter") {
+  await userEvent.click(await screen.findByRole("button", { name }));
+  const page = await screen.findByRole("dialog", { name: "Search and filter" });
+  await within(page).findByLabelText("Search");
+  return within(page);
+}
 
 describe("TransactionsPage: search and filters", () => {
-  it("[FR-5.10] a link with filters opens the list filtered, with the filters shown", async () => {
+  it("[FR-5.10] Search or filter opens a page, and Show expenses applies it", async () => {
+    renderPage();
+    const page = await openSearch();
+    await userEvent.type(page.getByLabelText("Search"), "50% off");
+    await userEvent.click(await page.findByRole("button", { name: "Food" }));
+    expect(urlSearch()).toBe("");
+
+    await userEvent.click(page.getByRole("button", { name: "Show expenses" }));
+
+    await waitFor(() =>
+      expect(lastList()).toBe(`/api/v1/transactions?categoryId=${FOOD}&q=50%25+off`),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("[FR-5.10] a link with filters says how many are on, and the page shows them", async () => {
     renderPage(`?q=swi&categoryId=${FOOD}&from=2026-11-01`);
 
     await screen.findByRole("button", { name: /Swiggy/ });
     expect(lastList()).toBe(`/api/v1/transactions?from=2026-11-01&categoryId=${FOOD}&q=swi`);
-    expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe("swi");
-    expect(screen.getByRole("button", { name: "Filters (2)" }).getAttribute("aria-expanded")).toBe(
-      "true",
-    );
-    const food = await screen.findByRole("button", { name: "Food" });
+    const page = await openSearch("Search or filter (3)");
+    expect((page.getByLabelText("Search") as HTMLInputElement).value).toBe("swi");
+    const food = await page.findByRole("button", { name: "Food" });
     expect(food.getAttribute("aria-pressed")).toBe("true");
+    expect(page.getByRole("button", { name: "From 1 Nov 2026" })).toBeTruthy();
+    expect(page.getByRole("button", { name: "To Any date" })).toBeTruthy();
   });
 
-  it("[FR-5.10] typing a search filters the list once typing pauses, and keeps it in the URL", async () => {
-    renderPage();
-    await screen.findByRole("button", { name: /Swiggy/ });
+  it("[FR-5.10] Clear empties them, and a category can be tapped off", async () => {
+    renderPage(`?q=swi&categoryId=${FOOD}&from=2026-11-01`);
+    const page = await openSearch("Search or filter (3)");
+    const food = await page.findByRole("button", { name: "Food" });
+    await userEvent.click(food);
+    expect(food.getAttribute("aria-pressed")).toBe("false");
 
-    await userEvent.type(screen.getByLabelText("Search"), "50% off");
-
-    await waitFor(() => expect(lastList()).toBe("/api/v1/transactions?q=50%25+off"));
-    expect(urlSearch()).toBe("?q=50%25+off");
-  });
-
-  it("[FR-5.10] a category and dates filter the list; Clear removes every filter", async () => {
-    renderPage();
-    await screen.findByRole("button", { name: /Swiggy/ });
-
-    await userEvent.click(screen.getByRole("button", { name: "Filters" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Food" }));
-    await waitFor(() => expect(lastList()).toBe(`/api/v1/transactions?categoryId=${FOOD}`));
-    await userEvent.type(screen.getByLabelText("Search"), "swi");
-    await waitFor(() => expect(urlSearch()).toBe(`?categoryId=${FOOD}&q=swi`));
-
-    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    await userEvent.click(page.getByRole("button", { name: "Clear" }));
+    expect((page.getByLabelText("Search") as HTMLInputElement).value).toBe("");
+    expect(page.getByRole("button", { name: "From Any date" })).toBeTruthy();
+    await userEvent.click(page.getByRole("button", { name: "Show expenses" }));
 
     await waitFor(() => expect(lastList()).toBe("/api/v1/transactions"));
     expect(urlSearch()).toBe("");
-    expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe("");
   });
 
   it("[FR-5.10] picking an end before the start keeps the end and clears the start", async () => {
     renderPage("?from=2026-11-24");
-    const end = await screen.findByRole("group", { name: "To" });
+    const page = await openSearch("Search or filter (1)");
 
-    await userEvent.click(within(end).getByRole("button", { name: "Yesterday" }));
+    await userEvent.click(page.getByRole("button", { name: "To Any date" }));
+    await userEvent.click(await screen.findByRole("button", { name: /November 23rd, 2026/ }));
+    expect(page.getByRole("button", { name: "From Any date" })).toBeTruthy();
+    await userEvent.click(page.getByRole("button", { name: "Show expenses" }));
 
     await waitFor(() => expect(urlSearch()).toBe("?to=2026-11-23"));
     expect(lastList()).toBe("/api/v1/transactions?to=2026-11-23");
   });
+});
 
+describe("TransactionsPage: filters in the address", () => {
   it("[FR-5.10] says so when nothing matches, and offers to clear", async () => {
     items = [];
     renderPage("?q=zzz");
@@ -145,7 +162,8 @@ describe("TransactionsPage: search and filters", () => {
 describe("TransactionsPage search limit", () => {
   it("[FR-5.10] cuts a long search at its limit, without a character counter", async () => {
     renderPage();
-    const search = (await screen.findByLabelText("Search")) as HTMLInputElement;
+    const page = await openSearch();
+    const search = page.getByLabelText("Search") as HTMLInputElement;
 
     await userEvent.click(search);
     await userEvent.paste("x".repeat(TRANSACTION_SEARCH_MAX + 5));

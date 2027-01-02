@@ -30,13 +30,16 @@ export function useDeleteTransaction() {
     });
   }
 
-  return (transaction: Pick<TransactionResponse, "id" | "version">) =>
+  return (transaction: Pick<TransactionResponse, "id" | "version">, onFailed?: () => void) =>
     moveToTrash.mutate(transaction, {
       onSuccess: (trashed) =>
         toast.success("Moved to Trash", {
           duration: ACTION_TOAST_MS,
           action: { label: "Undo", onClick: () => undo(trashed) },
         }),
-      onError: showError,
+      onError: (error) => {
+        onFailed?.();
+        showError(error);
+      },
     });
 }

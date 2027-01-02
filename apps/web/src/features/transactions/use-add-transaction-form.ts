@@ -239,6 +239,7 @@ export function useAddTransactionForm({
     saveWithCategory,
     changeType,
     hasAmount,
+    isChanged: form.formState.isDirty,
     missing: missingToSave(hasAmount, categoryId !== null),
     isSaving: create.isSaving || edit.isSaving,
   };

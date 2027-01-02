@@ -38,8 +38,14 @@ interface FieldsProps {
   disabled: boolean;
 }
 
+interface PayeeAndNoteProps extends FieldsProps {
+  payeeLabel: string;
+  /** As lines of a card. */
+  rows?: boolean;
+}
+
 /** Who was paid, with suggestions (FR-4.13), and a note. */
-export function PayeeAndNote({ form, disabled, payeeLabel }: FieldsProps & { payeeLabel: string }) {
+export function PayeeAndNote({ form, disabled, payeeLabel, rows }: PayeeAndNoteProps) {
   const { control, formState } = form;
   const { errors } = formState;
   return (
@@ -50,6 +56,7 @@ export function PayeeAndNote({ form, disabled, payeeLabel }: FieldsProps & { pay
         render={({ field }) => (
           <PayeeField
             label={payeeLabel}
+            row={rows}
             value={field.value}
             onChange={field.onChange}
             error={errors.payee?.message}
@@ -63,6 +70,8 @@ export function PayeeAndNote({ form, disabled, payeeLabel }: FieldsProps & { pay
         render={({ field }) => (
           <TextArea
             label="Note"
+            row={rows}
+            placeholder={rows ? "Add a note" : undefined}
             maxLength={TEXT_LIMITS.note}
             value={field.value}
             onChange={field.onChange}

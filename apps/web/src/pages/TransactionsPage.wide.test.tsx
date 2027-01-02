@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
-import "@/features/transactions/components/AddTransactionForm.js";
+import "@/features/transactions/components/EditTransactionForm.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   BILLS,
@@ -58,7 +58,7 @@ describe("TransactionsPage: the wide layout's table", () => {
       within(table)
         .getAllByRole("columnheader")
         .map((th) => th.textContent),
-    ).toEqual(["Date", "Category", "Payee", "Note", "Amount"]);
+    ).toEqual(["Date", "Category", "Paid to", "Note", "Amount"]);
     const today = within(table).getByRole("rowheader", { name: /^Today\s*₹450 spent$/ });
     expect(today.getAttribute("rowspan")).toBe("2");
     const swiggy = within(table).getByText("Swiggy").closest("tr") as HTMLElement;

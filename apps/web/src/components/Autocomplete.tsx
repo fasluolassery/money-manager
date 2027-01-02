@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import * as React from "react";
+import { FieldChrome, ROW_INPUT_CLASS, useFieldIds } from "@/components/field-chrome.js";
 import {
   Command,
   CommandEmpty,
@@ -8,7 +9,6 @@ import {
   CommandList,
 } from "@/components/ui/command.js";
 import { Input } from "@/components/ui/input.js";
-import { Label } from "@/components/ui/label.js";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover.js";
 import { cn } from "@/lib/utils.js";
 
@@ -31,6 +31,8 @@ export interface AutocompleteProps {
   maxLength?: number;
   /** Keep the list closed while nothing matches, instead of showing `emptyText`. */
   hideWhenEmpty?: boolean;
+  /** One line of a card, instead of a box under its label. */
+  row?: boolean;
 }
 
 function filterOptions(options: AutocompleteOption[], value: string) {
@@ -80,6 +82,7 @@ function SuggestionList({
 
 function FreeTextInput({
   ref,
+  className,
   fieldId,
   listId,
   errorId,
@@ -95,6 +98,7 @@ function FreeTextInput({
 }: {
   /** The popover is placed against this element; without it the list has no position. */
   ref?: React.Ref<HTMLInputElement>;
+  className?: string;
   fieldId: string;
   listId: string;
   errorId: string;
@@ -111,6 +115,7 @@ function FreeTextInput({
   return (
     <Input
       ref={ref}
+      className={className}
       id={fieldId}
       role="combobox"
       aria-expanded={open}
@@ -150,21 +155,20 @@ export function Autocomplete({
   id,
   maxLength,
   hideWhenEmpty = false,
+  row = false,
 }: AutocompleteProps) {
-  const generatedId = React.useId();
-  const fieldId = id ?? generatedId;
-  const errorId = `${fieldId}-error`;
+  const { fieldId, errorId } = useFieldIds(id);
   const listId = `${fieldId}-list`;
   const [open, setOpen] = React.useState(false);
   const matches = filterOptions(options, value);
   const showList = open && !(hideWhenEmpty && matches.length === 0);
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={fieldId}>{label}</Label>
+    <FieldChrome label={label} row={row} fieldId={fieldId} error={error}>
       <Popover open={showList} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <FreeTextInput
+            className={cn(row && ROW_INPUT_CLASS)}
             fieldId={fieldId}
             listId={listId}
             errorId={errorId}
@@ -198,11 +202,6 @@ export function Autocomplete({
           />
         </PopoverContent>
       </Popover>
-      {error ? (
-        <p id={errorId} role="alert" className="text-caption text-alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
+    </FieldChrome>
   );
 }
