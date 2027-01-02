@@ -15,7 +15,7 @@
     "@better-auth/mongo-adapter": "^1.7.27",
     "@money-manager/shared": "workspace:*",
     "awilix": "^12.1.1",
-    "better-auth": "^1.7.27",
+    "better-auth": "^1.7.32",
     "compression": "^1.8.2",
     "express": "^5.0.0",
     "express-rate-limit": "^8.7.5",
