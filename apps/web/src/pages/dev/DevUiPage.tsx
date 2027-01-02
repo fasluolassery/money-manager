@@ -127,16 +127,6 @@ function ButtonsSection() {
           +
         </Button>
       </div>
-      <div className="mt-4 flex items-center gap-4">
-        <span className="text-caption text-text-muted">FAB (shown in-flow):</span>
-        <button
-          type="button"
-          className="h-14 w-14 rounded-full shadow-fab bg-action text-action-foreground hover:bg-action/90 flex items-center justify-center text-heading"
-          aria-label="Add"
-        >
-          +
-        </button>
-      </div>
     </section>
   );
 }
@@ -366,9 +356,6 @@ function TokenSections() {
           <div className="shadow-float rounded-lg bg-surface p-6 border border-border">
             <p className="text-label text-text">shadow-float</p>
             <p className="text-caption text-text-muted">Cards and list rows</p>
-          </div>
-          <div className="shadow-fab rounded-full bg-primary w-14 h-14 flex items-center justify-center">
-            <span className="text-primary-foreground text-heading">+</span>
           </div>
           <div className="shadow-modal rounded-lg bg-surface p-6">
             <p className="text-label text-text">shadow-modal</p>

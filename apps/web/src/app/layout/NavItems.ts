@@ -11,7 +11,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Home", icon: House, href: "/", matchPrefix: "/" },
   {
-    label: "Transactions",
+    label: "History",
     icon: ArrowLeftRight,
     href: "/transactions",
     matchPrefix: "/transactions",

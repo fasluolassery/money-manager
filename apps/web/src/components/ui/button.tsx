@@ -13,7 +13,6 @@ const buttonVariants = cva(
   ],
   {
     variants: {
-      // size is listed first so variant classes (including fab) can win via tailwind-merge
       size: {
         default: "h-11 px-5 py-2",
         // Looks small; the tap area is still 44px (UI.md 4.3).
@@ -27,9 +26,6 @@ const buttonVariants = cva(
         ghost: "text-text hover:bg-surface-muted",
         destructive: "bg-alert text-primary-foreground hover:bg-alert/90",
         "danger-ghost": "text-alert hover:bg-alert-soft",
-        // `fixed` positioning is NOT here — the page that renders the FAB controls its placement.
-        // Use size="icon" with this variant (no padding) so h-14 w-14 from fab wins.
-        fab: "h-14 w-14 shadow-fab bg-action text-action-foreground hover:bg-action/90",
       },
     },
     defaultVariants: { variant: "primary", size: "default" },

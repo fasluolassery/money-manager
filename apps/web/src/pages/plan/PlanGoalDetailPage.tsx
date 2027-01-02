@@ -7,27 +7,30 @@ import {
   todayIn,
 } from "@money-manager/shared";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 import { Amount } from "@/components/Amount.js";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
-import { DetailHeader } from "@/components/DetailHeader.js";
+import { EditButton } from "@/components/EditButton.js";
 import { IconTile } from "@/components/icon-tile/index.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
-import { RecordError } from "@/components/RecordError.js";
+import { RecordPlaceholder } from "@/components/RecordPlaceholder.js";
 import { SectionCard } from "@/components/SectionCard.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
-import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDeleteGoal, useGoal } from "@/features/goals/api.js";
 import { ContributionSheet } from "@/features/goals/components/ContributionSheet.js";
 import { GoalFormSheet } from "@/features/goals/components/GoalFormSheet.js";
 import { overdueLabel, remainingLine } from "@/features/goals/goal-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
-import { DETAIL_ROW_CLASS, SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
+import { DETAIL_ROW_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
+import { useGoBack } from "@/lib/use-go-back.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
+
+const BACK = { to: "/plan/goals", label: "Back to Goals" };
 
 type Contribution = GoalResponse["contributions"][number];
 
@@ -41,7 +44,7 @@ function DeleteGoalDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const remove = useDeleteGoal();
-  const navigate = useNavigate();
+  const leave = useGoBack(BACK.to);
   const count = goal.contributions.length;
   const contributions = count === 1 ? "Its 1 contribution" : `Its ${count} contributions`;
   return (
@@ -53,7 +56,7 @@ function DeleteGoalDialog({
       confirmLabel="Delete goal"
       onConfirm={() =>
         remove.mutate(goal, {
-          onSuccess: () => void navigate("/plan/goals"),
+          onSuccess: leave,
           onError: (error) => toast.error(saveErrorMessage(error)),
         })
       }
@@ -121,23 +124,20 @@ export default function PlanGoalDetailPage() {
   const [contribution, setContribution] = useState<Contribution | null | undefined>(undefined);
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
 
-  if (error) {
+  if (error || goal === undefined) {
     return (
-      <RecordError
+      <RecordPlaceholder
         error={error}
         onRetry={() => void refetch()}
+        showSkeleton={showSkeleton}
         record="goal"
-        back={{ to: "/plan/goals", label: "Back to Goals" }}
+        back={BACK}
       />
     );
   }
-  if (goal === undefined) {
-    return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
-  }
 
   return (
-    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <DetailHeader backTo="/plan/goals" onEdit={() => setEditing(true)} />
+    <PageFrame back="always" narrow corner={<EditButton onClick={() => setEditing(true)} />}>
       <GoalSummary goal={goal} today={today} onAdd={() => setContribution(null)} />
       <SectionCard title="Contributions">
         {goal.contributions.length === 0 ? (
@@ -170,6 +170,6 @@ export default function PlanGoalDetailPage() {
         onClose={() => setContribution(undefined)}
       />
       <DeleteGoalDialog goal={goal} open={deleting} onOpenChange={setDeleting} />
-    </div>
+    </PageFrame>
   );
 }

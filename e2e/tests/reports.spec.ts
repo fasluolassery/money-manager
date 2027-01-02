@@ -9,7 +9,7 @@ test("[FR-5.11] [FR-5.14] [FR-5.15] [FR-5.16] Reports fits a small phone and the
 
   await test.step("spend something in a category with a long name", async () => {
     await page.goto("/reports");
-    await page.getByRole("button", { name: "Add transaction" }).click();
+    await page.getByRole("button", { name: "Add expense" }).click();
     const add = page.getByRole("dialog", { name: "Add transaction" });
     await add.getByLabel("Amount").fill("15000");
     await add.getByRole("button", { name: "Entertainment" }).click();

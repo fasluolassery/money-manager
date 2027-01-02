@@ -4,9 +4,11 @@ import {
   type HomeResponse,
   todayIn,
 } from "@money-manager/shared";
+import { SectionButtons } from "@/app/layout/SectionButtons.js";
+import { AddButton } from "@/components/AddButton.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
-import { PageHeader } from "@/components/PageHeader.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useHome } from "@/features/home/api.js";
 import { BackupReminderCard } from "@/features/home/components/BackupReminderCard.js";
@@ -63,12 +65,10 @@ function HomeCards({ home, today }: { home: HomeResponse; today: CalendarDate })
   );
 }
 
-/** Home (UI.md 3.1, FR-12.3). Before the first transaction it's a friendly empty state (UI.md 2.3). */
-export default function HomePage() {
-  usePageTitle();
+/** Home's figures. Before the first transaction it's a friendly empty state (UI.md 2.3). */
+function HomeContent({ timezone }: { timezone: string }) {
   const openAdd = useOpenAddTransaction();
   const { data: home, isPending, error, refetch } = useHome();
-  const { data: me } = useMe();
   const showSkeleton = useDelayedLoading(isPending);
 
   if (home === undefined) {
@@ -81,26 +81,30 @@ export default function HomePage() {
       />
     );
   }
-
-  const heading = me && <PageHeader title={greeting(me.name)} />;
   if (home.recent.length === 0) {
     return (
-      <>
-        {heading}
-        <EmptyState
-          message="Let's track your first expense"
-          actionLabel="Add your first expense"
-          onAction={openAdd}
-        />
-      </>
+      <EmptyState
+        message="Let's track your first expense"
+        actionLabel="Add your first expense"
+        onAction={openAdd}
+      />
     );
   }
+  return <HomeCards home={home} today={todayIn(timezone, new Date())} />;
+}
 
-  const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
+/** Home (UI.md 3.1, FR-12.3). Its buttons to the other sections stay while its figures load. */
+export default function HomePage() {
+  usePageTitle();
+  const { data: me } = useMe();
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      {heading}
-      <HomeCards home={home} today={today} />
-    </div>
+    <PageFrame
+      title={me && greeting(me.name)}
+      back="never"
+      corner={<SectionButtons />}
+      actions={<AddButton size="wide" />}
+    >
+      <HomeContent timezone={me?.timezone ?? DEFAULT_TIMEZONE} />
+    </PageFrame>
   );
 }

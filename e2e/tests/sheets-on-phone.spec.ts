@@ -39,7 +39,7 @@ async function openAdd(page: Page, path = "/") {
   const response = await page.request.post("/api/test/sign-in");
   expect(response.status()).toBe(204);
   await page.goto(path);
-  await page.getByRole("button", { name: "Add transaction" }).click();
+  await page.getByRole("button", { name: "Add expense" }).click();
   const sheet = page.getByRole("dialog", { name: "Add transaction" });
   await expect(sheet.getByLabel("Amount")).toBeFocused();
   return sheet;
@@ -93,7 +93,7 @@ const FORMS = [
     title: "Edit category",
     main: "Delete category",
   },
-  { path: "/", open: "Add transaction", title: "Add transaction", main: "Save" },
+  { path: "/", open: "Add expense", title: "Add transaction", main: "Save" },
 ];
 
 test("[FR-3.2] every form fills a phone's screen, with its actions at the bottom", async ({
@@ -146,9 +146,9 @@ test("[FR-4.9] Save says what is missing until it can save", async ({ page }) =>
 test("[FR-12.7] going back closes what is open on top, and only that", async ({ page }) => {
   await page.request.post("/api/test/sign-in");
   await page.goto("/");
-  await page.getByRole("link", { name: "Transactions" }).first().click();
+  await page.getByRole("link", { name: "History" }).first().click();
   await expect(page).toHaveURL(/\/transactions$/);
-  await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+  await page.getByRole("button", { name: "Add expense" }).click();
   const sheet = page.getByRole("dialog", { name: "Add transaction" });
   await sheet.getByLabel("Amount").fill("25");
   await sheet.getByRole("button", { name: /^More/ }).click();
@@ -188,7 +188,7 @@ test("[FR-12.7] Android's back button closes the form on the first page opened",
   await page.evaluate(() => window.pressAndroidBack());
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("button", { name: "Add transaction" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Add expense" })).toBeFocused();
 });
 
 test("[FR-4.9] the Add form opens at its full size, without a placeholder first", async ({
@@ -198,7 +198,7 @@ test("[FR-4.9] the Add form opens at its full size, without a placeholder first"
   const formLoaded = page.waitForResponse(/\/assets\/AddTransactionForm-.*\.js$/);
   await page.goto("/");
   await (await formLoaded).finished();
-  const add = page.getByRole("button", { name: /^Add( transaction)?$/ });
+  const add = page.getByRole("button", { name: "Add expense" });
   await expect(add).toBeVisible();
   await page.evaluate(() => {
     new MutationObserver(() => {

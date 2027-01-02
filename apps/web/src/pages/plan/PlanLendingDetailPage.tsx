@@ -8,16 +8,16 @@ import {
 } from "@money-manager/shared";
 import { LENDING_LOOK } from "@money-manager/shared/icons";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
-import { DetailHeader } from "@/components/DetailHeader.js";
+import { EditButton } from "@/components/EditButton.js";
 import { IconTile } from "@/components/icon-tile/index.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { ProgressBar } from "@/components/ProgressBar.js";
-import { RecordError } from "@/components/RecordError.js";
+import { RecordPlaceholder } from "@/components/RecordPlaceholder.js";
 import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
-import { Skeleton } from "@/components/ui/skeleton.js";
 import { useDeleteLending, useLendingRecord } from "@/features/lending/api.js";
 import { LendingStatus } from "@/features/lending/components/LendingCard.js";
 import { LendingFormSheet } from "@/features/lending/components/LendingFormSheet.js";
@@ -25,9 +25,11 @@ import { RepaymentList } from "@/features/lending/components/RepaymentList.js";
 import { RepaymentSheet } from "@/features/lending/components/RepaymentSheet.js";
 import { recordLine, repaidProgress } from "@/features/lending/lending-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
+import { useGoBack } from "@/lib/use-go-back.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
+
+const BACK = { to: "/plan/lending", label: "Back to Lending" };
 
 type Repayment = LendingResponse["repayments"][number];
 
@@ -41,7 +43,7 @@ function DeleteRecordDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const remove = useDeleteLending();
-  const navigate = useNavigate();
+  const leave = useGoBack(BACK.to);
   const what =
     record.repayments.length === 0
       ? "Its transaction is"
@@ -55,7 +57,7 @@ function DeleteRecordDialog({
       confirmLabel="Delete record"
       onConfirm={() =>
         remove.mutate(record, {
-          onSuccess: () => void navigate("/plan/lending"),
+          onSuccess: leave,
           onError: (error) => toast.error(saveErrorMessage(error)),
         })
       }
@@ -127,23 +129,20 @@ export default function PlanLendingDetailPage() {
   const [repayment, setRepayment] = useState<Repayment | null | undefined>(undefined);
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
 
-  if (error) {
+  if (error || record === undefined) {
     return (
-      <RecordError
+      <RecordPlaceholder
         error={error}
         onRetry={() => void refetch()}
+        showSkeleton={showSkeleton}
         record="lending record"
-        back={{ to: "/plan/lending", label: "Back to Lending" }}
+        back={BACK}
       />
     );
   }
-  if (record === undefined) {
-    return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
-  }
 
   return (
-    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <DetailHeader backTo="/plan/lending" onEdit={() => setEditing(true)} />
+    <PageFrame back="always" narrow corner={<EditButton onClick={() => setEditing(true)} />}>
       <RecordSummary record={record} today={today} onRepay={() => setRepayment(null)} />
       <RepaymentList record={record} onEdit={setRepayment} />
       <Button variant="danger-ghost" className="self-end" onClick={() => setDeleting(true)}>
@@ -156,6 +155,6 @@ export default function PlanLendingDetailPage() {
         onClose={() => setRepayment(undefined)}
       />
       <DeleteRecordDialog record={record} open={deleting} onOpenChange={setDeleting} />
-    </div>
+    </PageFrame>
   );
 }

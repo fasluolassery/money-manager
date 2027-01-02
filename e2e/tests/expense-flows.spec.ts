@@ -22,19 +22,16 @@ async function chooseTheme(page: Page, choice: string) {
   await expect(page.getByRole("button", { name: /^Theme/ })).toContainText(choice);
 }
 
-/** Label sizes from UI.md 4.2, and the Add button's place on the screen (UI.md 4.3). */
+/** Add is in the dark part at the bottom, which covers none of the page's end (UI.md 1.3). */
 async function expectPhoneShell(page: Page) {
-  const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByText("Transactions")).toHaveCSS("font-size", "12px");
-
-  const add = page.getByRole("button", { name: "Add transaction" });
-  const spaceBelowPage = await page
-    .getByRole("main")
-    .evaluate((main) => Number.parseFloat(getComputedStyle(main).paddingBottom));
-  const spaceAddCovers = await add.evaluate(
-    (button) => window.innerHeight - button.getBoundingClientRect().top,
-  );
-  expect(spaceBelowPage).toBeGreaterThanOrEqual(spaceAddCovers);
+  const actions = page.getByRole("region", { name: "Actions" });
+  await expect(actions.getByRole("button", { name: "Add expense" })).toBeInViewport({ ratio: 1 });
+  const covered = (await actions.boundingBox())?.y ?? 0;
+  const pageEnd = await page.getByRole("main").evaluate((main) => {
+    main.scrollTo(0, main.scrollHeight);
+    return main.firstElementChild?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY;
+  });
+  expect(pageEnd).toBeLessThanOrEqual(covered);
 }
 
 /** Search and Filters share a row, 8px apart (UI.md 3.3). */
@@ -48,14 +45,9 @@ async function expectSearchBesideFilters(page: Page) {
 
 async function expectLaptopShell(page: Page) {
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByText("Transactions")).toHaveCSS("font-size", "14px");
-
-  const add = page.getByRole("banner").getByRole("button", { name: "Add" });
-  await expect(add).toHaveCSS("font-size", "14px");
-  const gapToEdge = await add.evaluate(
-    (button) => window.innerWidth - button.getBoundingClientRect().right,
-  );
-  expect(gapToEdge).toBe(24);
+  await expect(nav.getByText("History")).toHaveCSS("font-size", "14px");
+  await expect(nav.getByRole("button", { name: "Add expense" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add expense" })).toHaveCount(1);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -77,7 +69,7 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
   });
 
   await test.step("add (UI.md 2.1)", async () => {
-    await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+    await page.getByRole("button", { name: "Add expense" }).click();
     const add = page.getByRole("dialog", { name: "Add transaction" });
     await add.getByLabel("Amount").fill("350");
     await add.getByRole("button", { name: "Food" }).click();

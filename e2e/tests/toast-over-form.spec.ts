@@ -14,7 +14,7 @@ test("[FR-9.10] the message about a change on another device works while the for
   expect(response.status()).toBe(204);
   const payee = `Cafe ${crypto.randomUUID().slice(0, 8)}`;
   await page.goto("/transactions");
-  await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+  await page.getByRole("button", { name: "Add expense" }).click();
   const add = page.getByRole("dialog", { name: "Add transaction" });
   await add.getByLabel("Amount").fill("10");
   await add.getByRole("button", { name: "Food" }).click();

@@ -1,11 +1,10 @@
 import type { CategoryResponse } from "@money-manager/shared";
 import { ChevronRight, Lock, Plus } from "lucide-react";
 import { useState } from "react";
-import { BackLink } from "@/components/BackLink.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { GROUP_ROW_CLASS, GROUP_ROW_PRESSABLE_CLASS, GroupCard } from "@/components/GroupCard.js";
 import { IconTile } from "@/components/icon-tile/index.js";
-import { PageHeader } from "@/components/PageHeader.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -13,7 +12,6 @@ import { CategoryFormSheet } from "@/features/categories/components/CategoryForm
 import { DeleteCategoryDialog } from "@/features/categories/components/DeleteCategoryDialog.js";
 import { useDeleteCategoryFlow } from "@/features/categories/use-delete-category.js";
 import { ApiError } from "@/lib/api-client.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -62,13 +60,21 @@ function CategoryGroups({ categories }: { categories: CategoryResponse[] }) {
     setFormOpen(true);
   };
   return (
-    <>
-      <PageHeader title="Categories">
-        <Button type="button" variant="secondary" onClick={() => openForm(null)}>
+    <PageFrame
+      title="Categories"
+      back="always"
+      narrow
+      actions={
+        <Button
+          variant="secondary"
+          className="max-md:h-12 max-md:flex-1"
+          onClick={() => openForm(null)}
+        >
           <Plus aria-hidden className="icon-content" />
           Add category
         </Button>
-      </PageHeader>
+      }
+    >
       {GROUPS.map(({ title, type }) => (
         <GroupCard key={type} title={title}>
           <ul className="divide-y divide-border">
@@ -91,7 +97,7 @@ function CategoryGroups({ categories }: { categories: CategoryResponse[] }) {
         onDelete={deletion.start}
       />
       <DeleteCategoryDialog flow={deletion} categories={categories} />
-    </>
+    </PageFrame>
   );
 }
 
@@ -100,12 +106,10 @@ export default function SettingsCategoriesPage() {
   usePageTitle("Categories");
   const { data, isPending, error, refetch } = useCategories();
   const showSkeleton = useDelayedLoading(isPending);
+  if (data !== undefined) return <CategoryGroups categories={data} />;
   return (
-    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <BackLink to="/settings" label="Settings" />
-      {data !== undefined ? (
-        <CategoryGroups categories={data} />
-      ) : isPending ? (
+    <PageFrame title="Categories" back="always" narrow>
+      {isPending ? (
         showSkeleton && <Skeleton className="h-64 w-full" aria-label="Loading" />
       ) : (
         <ErrorState
@@ -113,6 +117,6 @@ export default function SettingsCategoriesPage() {
           onRetry={() => void refetch()}
         />
       )}
-    </div>
+    </PageFrame>
   );
 }

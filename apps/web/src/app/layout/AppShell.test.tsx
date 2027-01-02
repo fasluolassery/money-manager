@@ -1,15 +1,16 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { ArrowLeftRight } from "lucide-react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { domAnimation, LazyMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { AddButton } from "@/components/AddButton.js";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { AppShell } from "./AppShell.js";
-import { BottomNav } from "./BottomNav.js";
 import { NAV_ITEMS } from "./NavItems.js";
+import { SectionButtons } from "./SectionButtons.js";
 import { Sidebar } from "./Sidebar.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: vi.fn() }));
@@ -34,13 +35,13 @@ function withRouter(element: ReactNode, path = "/") {
   );
 }
 
-function renderAppShell(isDesktop: boolean, path = "/") {
+function renderAppShell(isDesktop: boolean, path = "/", page: ReactNode = <div>Content</div>) {
   vi.mocked(useMediaQuery).mockReturnValue(isDesktop);
   const r = createMemoryRouter(
     [
       {
         element: <AppShell />,
-        children: [{ path: "*", element: <div>Content</div> }],
+        children: [{ path: "*", element: page }],
       },
     ],
     { initialEntries: [path] },
@@ -53,43 +54,20 @@ function renderAppShell(isDesktop: boolean, path = "/") {
   return r;
 }
 
-// ─── BottomNav ────────────────────────────────────────────────────────────────
+// ─── Sections on Home ────────────────────────────────────────────────────────
 
-describe("BottomNav", () => {
-  it("[FR-12.1] renders all five navigation sections", () => {
-    vi.mocked(useMediaQuery).mockReturnValue(false);
-    render(withRouter(<BottomNav />));
-    expect(screen.getByText("Home")).toBeDefined();
-    expect(screen.getByText("Transactions")).toBeDefined();
-    expect(screen.getByText("Reports")).toBeDefined();
-    expect(screen.getByText("Plan")).toBeDefined();
-    expect(screen.getByText("Settings")).toBeDefined();
-  });
-
-  it("[FR-12.1] shows two arrows for Transactions, not a receipt with a dollar sign", () => {
-    const transactions = NAV_ITEMS.find((item) => item.label === "Transactions");
-    expect(transactions?.icon).toBe(ArrowLeftRight);
-  });
-
-  it("[FR-12.1] marks the active section with aria-current=page", () => {
-    vi.mocked(useMediaQuery).mockReturnValue(false);
-    render(withRouter(<BottomNav />, "/reports"));
-    const link = screen.getByText("Reports").closest("a");
-    expect(link?.getAttribute("aria-current")).toBe("page");
-  });
-
-  it("[FR-12.1] does not mark an inactive section as current", () => {
-    vi.mocked(useMediaQuery).mockReturnValue(false);
-    render(withRouter(<BottomNav />, "/reports"));
-    const link = screen.getByText("Home").closest("a");
-    expect(link?.getAttribute("aria-current")).toBeNull();
-  });
-
-  it("[FR-12.1] marks Plan active for any /plan/* path", () => {
-    vi.mocked(useMediaQuery).mockReturnValue(false);
-    render(withRouter(<BottomNav />, "/plan/goals"));
-    const link = screen.getByText("Plan").closest("a");
-    expect(link?.getAttribute("aria-current")).toBe("page");
+describe("SectionButtons", () => {
+  it("[FR-12.1] Home has round buttons to History, Reports, Plan and Settings on a phone", () => {
+    render(withRouter(<SectionButtons />));
+    const links = screen
+      .getAllByRole("link")
+      .map((link) => [link.title, link.getAttribute("href")]);
+    expect(links).toEqual([
+      ["History", "/transactions"],
+      ["Reports", "/reports"],
+      ["Plan", "/plan/bills"],
+      ["Settings", "/settings"],
+    ]);
   });
 });
 
@@ -100,7 +78,7 @@ describe("Sidebar", () => {
     vi.mocked(useMediaQuery).mockReturnValue(true);
     render(withRouter(<Sidebar />));
     expect(screen.getByText("Home")).toBeDefined();
-    expect(screen.getByText("Transactions")).toBeDefined();
+    expect(screen.getByText("History")).toBeDefined();
     expect(screen.getByText("Reports")).toBeDefined();
     expect(screen.getByText("Plan")).toBeDefined();
     expect(screen.getByText("Settings")).toBeDefined();
@@ -109,7 +87,7 @@ describe("Sidebar", () => {
   it("[FR-12.1] marks the active section with aria-current=page", () => {
     vi.mocked(useMediaQuery).mockReturnValue(true);
     render(withRouter(<Sidebar />, "/transactions"));
-    const link = screen.getByText("Transactions").closest("a");
+    const link = screen.getByText("History").closest("a");
     expect(link?.getAttribute("aria-current")).toBe("page");
   });
 });
@@ -117,76 +95,65 @@ describe("Sidebar", () => {
 // ─── AppShell layouts (FR-3.2, FR-3.3, FR-4.6, FR-12.2) ─────────────────────
 
 describe("AppShell phone layout", () => {
-  it("[FR-3.2] [FR-4.6] [FR-12.2] phone layout: FAB is visible for fast one-hand add", () => {
+  const actions = () => screen.queryAllByRole("region", { name: "Actions" });
+
+  it("[FR-3.2] [FR-12.1] has no tab bar", () => {
     renderAppShell(false);
-    expect(screen.getByRole("button", { name: /add transaction/i })).toBeDefined();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("[FR-3.2] phone layout: bottom nav is visible", () => {
-    renderAppShell(false);
-    expect(screen.getByRole("navigation", { name: /main navigation/i })).toBeDefined();
+  it("[FR-3.2] [FR-4.6] [FR-12.2] a page's Add is in the bottom part, outside what scrolls", () => {
+    renderAppShell(false, "/", <PageFrame title="Home" actions={<AddButton size="wide" />} />);
+    const add = screen.getByRole("button", { name: "Add expense" });
+    expect(actions()).toHaveLength(1);
+    expect(actions()[0]?.contains(add)).toBe(true);
+    expect(screen.getByRole("main").contains(add)).toBe(false);
   });
-});
 
-describe("AppShell phone Add button while scrolling", () => {
-  /** Scrolls the page to `top`; jsdom has no layout, so the page's size is set by hand. */
-  function scrollTo(top: number) {
-    const main = screen.getByRole("main");
-    Object.defineProperties(main, {
-      scrollHeight: { value: 2000, configurable: true },
-      clientHeight: { value: 800, configurable: true },
+  it("[FR-12.2] a page with nothing to press has no bottom part", () => {
+    renderAppShell(false, "/settings", <PageFrame title="Settings" />);
+    expect(actions()).toHaveLength(0);
+  });
+
+  it("[FR-12.2] a page that is leaving takes its bottom part with it", async () => {
+    vi.mocked(useMediaQuery).mockReturnValue(false);
+    const page = (title: string) => (
+      <PageFrame title={title} actions={<button type="button">{title}</button>} />
+    );
+    const router = createMemoryRouter([
+      {
+        element: <AppShell />,
+        children: [
+          { path: "/", element: page("First") },
+          { path: "/next", element: page("Next") },
+        ],
+      },
+    ]);
+    render(
+      <LazyMotion features={domAnimation}>
+        <RouterProvider router={router} />
+      </LazyMotion>,
+    );
+    const most = { panels: 0 };
+    const watcher = new MutationObserver(() => {
+      most.panels = Math.max(most.panels, actions().length);
     });
-    main.scrollTop = top;
-    fireEvent.scroll(main);
-  }
-  const addButton = () => screen.getByRole("button", { name: "Add transaction" });
-  const isHidden = () => addButton().closest(".pointer-events-none") !== null;
-
-  it("[FR-12.2] hides while I scroll down and comes back when I scroll up", () => {
-    renderAppShell(false);
-    expect(isHidden()).toBe(false);
-    scrollTo(300);
-    expect(isHidden()).toBe(true);
-    scrollTo(280);
-    expect(isHidden()).toBe(false);
-  });
-
-  it("[FR-12.2] stays hidden when the page bounces at its end", () => {
-    renderAppShell(false);
-    scrollTo(1200);
-    scrollTo(1240);
-    scrollTo(1200);
-    expect(isHidden()).toBe(true);
-  });
-
-  it("[FR-12.2] comes back when it gets the keyboard focus", () => {
-    renderAppShell(false);
-    scrollTo(300);
-    act(() => addButton().focus());
-    expect(isHidden()).toBe(false);
-  });
-
-  it("[FR-12.2] is there again on another screen", async () => {
-    const router = renderAppShell(false);
-    scrollTo(300);
-    await act(() => router.navigate("/reports"));
-    expect(isHidden()).toBe(false);
-  });
-
-  it("[FR-12.2] is still there when I return to the screen I had scrolled", async () => {
-    const router = renderAppShell(false);
-    scrollTo(300);
-    await act(() => router.navigate("/reports"));
-    await act(() => router.navigate("/"));
-    expect(isHidden()).toBe(false);
+    watcher.observe(document.body, { childList: true, subtree: true });
+    await act(() => router.navigate("/next"));
+    await screen.findByRole("button", { name: "Next" });
+    watcher.disconnect();
+    expect(most.panels).toBe(1);
+    expect(screen.queryByRole("button", { name: "First" })).toBeNull();
   });
 });
 
 describe("AppShell desktop layout", () => {
-  it("[FR-3.3] [FR-4.6] [FR-12.2] desktop layout: sidebar and Add button in top bar are visible", () => {
-    renderAppShell(true);
-    expect(screen.getByRole("navigation", { name: /main navigation/i })).toBeDefined();
-    expect(screen.getByRole("button", { name: /add/i })).toBeDefined();
+  it("[FR-3.3] [FR-4.6] [FR-12.1] [FR-12.2] the laptop sidebar holds the sections and Add", () => {
+    renderAppShell(true, "/", <PageFrame title="Home" actions={<AddButton size="wide" />} />);
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getAllByRole("link")).toHaveLength(5);
+    expect(within(nav).getByRole("button", { name: "Add expense" })).toBeDefined();
+    expect(screen.getAllByRole("button", { name: "Add expense" })).toHaveLength(1);
   });
 
   it("[FR-12.1] desktop layout: the app's name appears once", () => {

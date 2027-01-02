@@ -6,14 +6,14 @@ import {
   todayIn,
 } from "@money-manager/shared";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { Amount } from "@/components/Amount.js";
-import { DetailHeader } from "@/components/DetailHeader.js";
+import { EditButton } from "@/components/EditButton.js";
 import { IconTile } from "@/components/icon-tile/index.js";
-import { RecordError } from "@/components/RecordError.js";
+import { PageFrame } from "@/components/PageFrame.js";
+import { RecordPlaceholder } from "@/components/RecordPlaceholder.js";
 import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
-import { Skeleton } from "@/components/ui/skeleton.js";
 import { useBill } from "@/features/bills/api.js";
 import { billLook } from "@/features/bills/bill-look.js";
 import { BillStatusBadge } from "@/features/bills/components/BillCard.js";
@@ -25,8 +25,8 @@ import { ResumeBillSheet } from "@/features/bills/components/ResumeBillSheet.js"
 import { useBillActions } from "@/features/bills/use-bill-actions.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useMe } from "@/features/users/api.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
+import { useGoBack } from "@/lib/use-go-back.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
 const FREQUENCY_WORDS = { monthly: "Monthly", quarterly: "Every 3 months" } as const;
@@ -76,9 +76,42 @@ function BillSummary({ bill, today, onPay, onSkip, busy }: BillSummaryProps) {
   );
 }
 
+interface BillFooterProps {
+  bill: BillDetailResponse;
+  actions: ReturnType<typeof useBillActions>;
+  onDelete: () => void;
+}
+
+/** Pause or Resume, and Delete bill, under the bill's history. */
+function BillFooter({ bill, actions, onDelete }: BillFooterProps) {
+  const [resuming, setResuming] = useState(false);
+  const paused = bill.status === "paused";
+  return (
+    <div className="flex flex-wrap justify-between gap-2">
+      <Button
+        variant="secondary"
+        disabled={actions.busy}
+        onClick={() => (paused ? setResuming(true) : actions.pause(bill))}
+      >
+        {paused ? "Resume bill" : "Pause bill"}
+      </Button>
+      <Button variant="danger-ghost" onClick={onDelete}>
+        Delete bill
+      </Button>
+      <ResumeBillSheet
+        bill={bill}
+        open={resuming}
+        onOpenChange={setResuming}
+        busy={actions.busy}
+        onResume={(date) => actions.resume(bill, date, () => setResuming(false))}
+      />
+    </div>
+  );
+}
+
 const BACK = { to: "/plan/bills", label: "Back to Bills" };
 
-type Sheet = "edit" | "pay" | "resume" | null;
+type Sheet = "edit" | "pay" | null;
 
 /**
  * A bill's detail (UI.md 3.6): Pay, Skip, its history with Undo latest, Edit, Pause or Resume,
@@ -86,7 +119,7 @@ type Sheet = "edit" | "pay" | "resume" | null;
  */
 export default function PlanBillDetailPage() {
   const { id = "" } = useParams();
-  const navigate = useNavigate();
+  const leave = useGoBack(BACK.to);
   const { data: bill, isPending, error, refetch } = useBill(id);
   const { data: me } = useMe();
   usePageTitle(bill?.name ?? "Bill");
@@ -97,17 +130,20 @@ export default function PlanBillDetailPage() {
   const today = todayIn(me?.timezone ?? DEFAULT_TIMEZONE, new Date());
   const closeUnless = (name: Sheet) => (open: boolean) => setSheet(open ? name : null);
 
-  if (error) {
-    return <RecordError error={error} onRetry={() => void refetch()} record="bill" back={BACK} />;
+  if (error || bill === undefined) {
+    return (
+      <RecordPlaceholder
+        error={error}
+        onRetry={() => void refetch()}
+        showSkeleton={showSkeleton}
+        record="bill"
+        back={BACK}
+      />
+    );
   }
-  if (bill === undefined) {
-    return showSkeleton ? <Skeleton className="h-48 w-full" aria-label="Loading" /> : null;
-  }
-  const paused = bill.status === "paused";
 
   return (
-    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <DetailHeader backTo={BACK.to} onEdit={() => setSheet("edit")} />
+    <PageFrame back="always" narrow corner={<EditButton onClick={() => setSheet("edit")} />}>
       <BillSummary
         bill={bill}
         today={today}
@@ -116,38 +152,20 @@ export default function PlanBillDetailPage() {
         onSkip={() => actions.skip(bill)}
       />
       <BillHistory bill={bill} busy={actions.busy} onUndoLatest={() => setConfirm("undo")} />
-      <div className="flex flex-wrap justify-between gap-2">
-        <Button
-          variant="secondary"
-          disabled={actions.busy}
-          onClick={() => (paused ? setSheet("resume") : actions.pause(bill))}
-        >
-          {paused ? "Resume bill" : "Pause bill"}
-        </Button>
-        <Button variant="danger-ghost" onClick={() => setConfirm("delete")}>
-          Delete bill
-        </Button>
-      </div>
+      <BillFooter bill={bill} actions={actions} onDelete={() => setConfirm("delete")} />
       <BillFormSheet bill={bill} open={sheet === "edit"} onOpenChange={closeUnless("edit")} />
       <PayBillSheet
         bill={sheet === "pay" ? bill : null}
         today={today}
         onOpenChange={closeUnless("pay")}
       />
-      <ResumeBillSheet
-        bill={bill}
-        open={sheet === "resume"}
-        onOpenChange={closeUnless("resume")}
-        busy={actions.busy}
-        onResume={(date) => actions.resume(bill, date, () => setSheet(null))}
-      />
       <BillDialogs
         bill={bill}
         confirm={confirm}
         onClose={() => setConfirm(null)}
         onUndo={() => actions.undoLatest(bill)}
-        onDelete={() => actions.remove(bill, () => void navigate("/plan/bills"))}
+        onDelete={() => actions.remove(bill, leave)}
       />
-    </div>
+    </PageFrame>
   );
 }

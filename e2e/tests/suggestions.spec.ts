@@ -21,7 +21,7 @@ test("[FR-4.13] [FR-3.4] suggests a payee used before and fills it with a tap", 
   const payee = `Shop ${testInfo.project.name} ${Date.now()}`;
   const form = page.getByRole("dialog", { name: "Add transaction" });
   const openForm = async () => {
-    await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+    await page.getByRole("button", { name: "Add expense" }).click();
     await form.getByRole("button", { name: /^More/ }).click();
   };
   await page.goto("/transactions");

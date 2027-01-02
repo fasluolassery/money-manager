@@ -4,15 +4,12 @@ import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { preloadAddTransactionForm } from "@/features/transactions/components/TransactionFormOnDemand.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
+import { BottomSlotContext } from "@/lib/bottom-slot.js";
 import { useBackClosesTopLayer } from "@/lib/close-on-back.js";
 import { detailSlideIn, tabCrossFade } from "@/lib/motion.js";
-import { useHideOnScroll } from "@/lib/use-hide-on-scroll.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { AddTransactionDrawer } from "./AddTransactionDrawer.js";
-import { BottomNav } from "./BottomNav.js";
-import { FloatingAddButton } from "./FloatingAddButton.js";
 import { Sidebar } from "./Sidebar.js";
-import { TopBar } from "./TopBar.js";
 
 /**
  * The page as it was when its wrapper mounted. A leaving page keeps showing itself while it fades
@@ -58,15 +55,15 @@ export function AppShell() {
   useEffect(preloadAddTransactionForm, []);
   return (
     <AddTransactionContext.Provider value={openAdd}>
-      <ShellLayout openAdd={openAdd} />
+      <ShellLayout />
       <AddTransactionDrawer open={drawerOpen} onOpenChange={setDrawerOpen} />
     </AddTransactionContext.Provider>
   );
 }
 
-function ShellLayout({ openAdd }: { openAdd: () => void }) {
+function ShellLayout() {
   const isDesktop = useMediaQuery("(min-width: 768px)");
-  const add = useHideOnScroll(useLocation().pathname);
+  const [bottomSlot, setBottomSlot] = useState<HTMLElement | null>(null);
   useBackClosesTopLayer();
 
   if (isDesktop) {
@@ -74,11 +71,10 @@ function ShellLayout({ openAdd }: { openAdd: () => void }) {
       <div className="flex h-dvh overflow-hidden">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
-          <TopBar onAdd={openAdd} />
           <OfflineBanner />
           {/* The scrollbar's space is always kept, so pages don't shift sideways when it appears. */}
           <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
-            <div className="mx-auto w-full max-w-[1120px] px-6 pt-2 pb-10">
+            <div className="mx-auto w-full max-w-[1120px] px-6 pt-6 pb-10">
               <AnimatedOutlet />
             </div>
           </main>
@@ -88,20 +84,17 @@ function ShellLayout({ openAdd }: { openAdd: () => void }) {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <OfflineBanner />
-      {/* The Add button's offset (5.25rem) and height (3.5rem), so the page's end scrolls clear of it.
-          From 560px, a phone held sideways, the page is short, so its content stops beside the button. */}
-      <main
-        onScroll={add.onScroll}
-        className="flex-1 overflow-y-auto min-[560px]:pr-16 pb-[calc(8.75rem_+_env(safe-area-inset-bottom,0px))]"
-      >
-        <div className="mx-auto w-full max-w-[1120px] px-4 py-4">
-          <AnimatedOutlet />
-        </div>
-      </main>
-      <BottomNav />
-      <FloatingAddButton onAdd={openAdd} hidden={add.hidden} onShow={add.show} />
-    </div>
+    <BottomSlotContext.Provider value={bottomSlot}>
+      <div className="flex h-dvh flex-col overflow-hidden">
+        <OfflineBanner />
+        {/* The bottom part covers the page's last 30px; the rest is the usual space at the end. */}
+        <main className="flex-1 overflow-y-auto pb-[calc(var(--radius-sheet)+1rem)]">
+          <div className="mx-auto w-full max-w-[1120px] px-4 pt-4">
+            <AnimatedOutlet />
+          </div>
+        </main>
+        <div ref={setBottomSlot} className="empty:pb-safe" />
+      </div>
+    </BottomSlotContext.Provider>
   );
 }

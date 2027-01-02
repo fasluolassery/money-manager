@@ -2,7 +2,7 @@ import { formatRupees, type MeResponse } from "@money-manager/shared";
 import { useState } from "react";
 import { ErrorState } from "@/components/ErrorState.js";
 import { GroupCard } from "@/components/GroupCard.js";
-import { PageHeader } from "@/components/PageHeader.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { DeleteAccountButton } from "@/features/settings/components/DeleteAccountButton.js";
 import { DownloadBackupRow } from "@/features/settings/components/DownloadBackupRow.js";
@@ -19,7 +19,6 @@ import { TimezoneSetting } from "@/features/settings/components/TimezoneSetting.
 import { useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
 import { APP_VERSION } from "@/lib/app-version.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 
@@ -79,8 +78,7 @@ export default function SettingsPage() {
   const me = useMe();
   const showSkeleton = useDelayedLoading(me.isPending);
   return (
-    <div className={`flex flex-col gap-6 ${SINGLE_COLUMN_CLASS}`}>
-      <PageHeader title="Settings" />
+    <PageFrame title="Settings" narrow>
       {me.isError ? (
         <ErrorState
           requestId={me.error instanceof ApiError ? me.error.requestId : undefined}
@@ -92,6 +90,6 @@ export default function SettingsPage() {
         <SettingsSections me={me.data} />
       )}
       <p className="text-center text-caption text-text-muted">Version {APP_VERSION}</p>
-    </div>
+    </PageFrame>
   );
 }
