@@ -85,7 +85,7 @@ export function TransactionTable({ days, today, yesterday, onOpen }: Transaction
           <tr>
             <TableHead className="w-38 pl-5">Date</TableHead>
             <TableHead className="w-48">Category</TableHead>
-            <TableHead>Payee</TableHead>
+            <TableHead>Paid to</TableHead>
             <TableHead>Note</TableHead>
             <TableHead className="w-44 pr-5 text-right">Amount</TableHead>
           </tr>

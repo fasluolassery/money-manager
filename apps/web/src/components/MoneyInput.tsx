@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils.js";
 export interface MoneyInputHandle {
   press: (key: AmountKey) => void;
   focus: () => void;
+  blur: () => void;
 }
 
 export interface MoneyInputProps {
@@ -27,11 +28,13 @@ export interface MoneyInputProps {
   error?: string;
   disabled?: boolean;
   id?: string;
-  /** `xl` is the edit form's big amount; `hero` is the Add page's, centred without a box (UI.md 3.2). */
+  /** `hero` is centred without a box, on the Add page and one expense (UI.md 3.2, 3.3). */
   size?: "default" | "xl" | "hero";
   /** The screen shows the app's own keypad, so the phone's keyboard stays away. */
   ownKeypad?: boolean;
   autoFocus?: boolean;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }
 
 const UNSIGNED_TEXT = /^\d*(\.\d{0,2})?$/;
@@ -174,11 +177,17 @@ export function MoneyInput({
   size = "default",
   ownKeypad = false,
   autoFocus,
+  onFocus,
+  onBlur,
   ...amount
 }: MoneyInputProps) {
   const { fieldId } = useFieldIds(id);
   const { inputRef, text, handleChange, press } = useMoneyText(amount);
-  React.useImperativeHandle(ref, () => ({ press, focus: () => inputRef.current?.focus() }));
+  React.useImperativeHandle(ref, () => ({
+    press,
+    focus: () => inputRef.current?.focus(),
+    blur: () => inputRef.current?.blur(),
+  }));
 
   return (
     <FieldChrome
@@ -197,6 +206,8 @@ export function MoneyInput({
           placeholder="0"
           className={cn("tabular-nums", INPUT_LOOK[size])}
           autoFocus={autoFocus}
+          onFocus={onFocus}
+          onBlur={onBlur}
           disabled={disabled}
           value={text}
           onChange={handleChange}

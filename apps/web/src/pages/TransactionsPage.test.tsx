@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // Loaded up front: the page loads it on demand, and compiling it mid-test can outlast a wait.
-import "@/features/transactions/components/AddTransactionForm.js";
+import "@/features/transactions/components/EditTransactionForm.js";
 import TransactionsPage from "./TransactionsPage.js";
 import {
   BILLS,
@@ -73,7 +73,7 @@ function renderPage() {
 }
 
 describe("TransactionsPage: the list", () => {
-  it("[FR-12.4] groups by date with each day's spending, and badges a bill payment", async () => {
+  it("[FR-12.4] each day is a card with its total, and badges a bill payment", async () => {
     renderPage();
 
     const today = await screen.findByRole("region", { name: "Today" });
@@ -119,7 +119,7 @@ describe("TransactionsPage: edit and delete", () => {
 
     await userEvent.clear(amount);
     await userEvent.type(amount, "400");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Expense updated"));
     const patch = calls.find((c) => c.method === "PATCH");
@@ -158,9 +158,11 @@ describe("TransactionsPage: edit and delete", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /Electricity/ }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Transaction" });
-    expect(within(dialog).getByText(/This is a bill payment/)).toBeTruthy();
-    expect(within(dialog).queryByRole("button", { name: "Save" })).toBeNull();
+    const dialog = await screen.findByRole("dialog", { name: "Bill payment" });
+    expect(within(dialog).getByText(/To change or undo it/)).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /Change|Delete|Save/ })).toBeNull();
+    const link = within(dialog).getByRole("link", { name: "Open Bills" });
+    expect(link.getAttribute("href")).toBe("/plan/bills");
   });
 });
 
@@ -180,8 +182,8 @@ describe("TransactionsPage: lending transactions", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /Rahul/ }));
 
-    const dialog = await screen.findByRole("dialog", { name: "Transaction" });
-    expect(within(dialog).getByText(/This comes from a lending record/)).toBeTruthy();
+    const dialog = await screen.findByRole("dialog", { name: "Lending" });
+    expect(within(dialog).getByText(/To change it, open the record/)).toBeTruthy();
     const link = within(dialog).getByRole("link", { name: "Open lending record" });
     expect(link.getAttribute("href")).toBe(`/plan/lending/${recordId}`);
   });

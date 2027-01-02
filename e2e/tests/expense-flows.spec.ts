@@ -35,15 +35,6 @@ async function expectPhoneShell(page: Page) {
   expect(pageEnd).toBeLessThanOrEqual(covered);
 }
 
-/** Search and Filters share a row, 8px apart (UI.md 3.3). */
-async function expectSearchBesideFilters(page: Page) {
-  const search = await page.getByLabel("Search").boundingBox();
-  const filters = await page.getByRole("button", { name: "Filters" }).boundingBox();
-  if (search === null || filters === null) throw new Error("Search or Filters is not on screen");
-  expect(filters.y).toBeCloseTo(search.y, 0);
-  expect(filters.x - (search.x + search.width)).toBeCloseTo(8, 0);
-}
-
 async function expectLaptopShell(page: Page) {
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByText("History")).toHaveCSS("font-size", "14px");
@@ -66,7 +57,7 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
   await test.step("the shell uses the type styles and keeps its edges clear (UI.md 4.2, 4.3)", async () => {
     if (testInfo.project.name === "phone") await expectPhoneShell(page);
     else await expectLaptopShell(page);
-    await expectSearchBesideFilters(page);
+    await expect(page.getByRole("button", { name: "Search or filter" })).toBeInViewport();
   });
 
   await test.step("add (UI.md 2.1)", async () => {
@@ -99,6 +90,18 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
     const edit = page.getByRole("dialog", { name: "Edit transaction" });
     await edit.getByLabel("Amount").fill("420");
     await edit.getByRole("button", { name: "Save" }).click();
+    await expect(row(page, payee)).toContainText("₹420");
+  });
+
+  await test.step("search, then clear (UI.md 3.3)", async () => {
+    await page.getByRole("button", { name: "Search or filter" }).click();
+    const search = page.getByRole("dialog", { name: "Search and filter" });
+    await search.getByLabel("Search").fill("no such thing");
+    await search.getByRole("button", { name: "Show expenses" }).click();
+    await expect(page.getByText("No matches. Try a different search.")).toBeVisible();
+    await page.getByRole("button", { name: "Search or filter (1)" }).click();
+    await search.getByRole("button", { name: "Clear" }).click();
+    await search.getByRole("button", { name: "Show expenses" }).click();
     await expect(row(page, payee)).toContainText("₹420");
   });
 

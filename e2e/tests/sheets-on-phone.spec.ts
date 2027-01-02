@@ -60,7 +60,8 @@ async function gapAbove(control: Locator, bottom: number) {
 test("[FR-4.9] the form stays above the keyboard, with Save always in sight", async ({ page }) => {
   await simulateKeyboard(page);
   const sheet = await openEdit(page);
-  const save = sheet.getByRole("button", { name: "Save" });
+  await sheet.getByLabel("Note").fill("Tea");
+  const save = sheet.getByRole("button", { name: "Save changes" });
   const keyboardTop = 839 - KEYBOARD;
 
   await moveKeyboard(page, [160, KEYBOARD]);
@@ -83,6 +84,47 @@ test("[FR-4.9] the form stays above the keyboard, with Save always in sight", as
   await expect(sheet).toBeHidden();
 });
 
+test("[FR-5.1] swiping a row with a finger deletes it, and Undo brings it back", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    hasTouch: true,
+    viewport: { width: 412, height: 839 },
+  });
+  const page = await context.newPage();
+  await openApp(page, "/transactions");
+  const payee = `Swipe ${crypto.randomUUID().slice(0, 8)}`;
+  await addExpense(page, { amount: "25", payee });
+  const row = page.getByRole("button", { name: new RegExp(payee) });
+  await expect(row).toBeVisible();
+  const finger = await context.newCDPSession(page);
+  const swipe = async (distance: number) => {
+    const box = await row.boundingBox();
+    if (box === null) throw new Error("The row is not on screen");
+    const y = box.y + box.height / 2;
+    const at = (x: number) => ({ touchPoints: [{ x, y }] });
+    await finger.send("Input.dispatchTouchEvent", { type: "touchStart", ...at(350) });
+    for (let moved = 20; moved <= distance; moved += 20) {
+      await finger.send("Input.dispatchTouchEvent", { type: "touchMove", ...at(350 - moved) });
+    }
+    await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+
+  await swipe(100);
+  await expect(row).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(async () => (await row.boundingBox())?.x).toBe(16);
+
+  await swipe(240);
+  await expect(row).toHaveCount(0);
+  const toast = page.locator("[data-sonner-toast]", { hasText: "Moved to Trash" });
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await expect(row).toBeVisible();
+  await context.close();
+});
+
 /** Every form, and how to reach it on a phone. */
 const FORMS: {
   path: string;
@@ -101,6 +143,12 @@ const FORMS: {
     open: "Edit Health",
     title: "Edit category",
     main: "Delete category",
+  },
+  {
+    path: "/transactions",
+    open: "Search or filter",
+    title: "Search and filter",
+    main: "Show expenses",
   },
   { path: "/", open: "Add expense", title: "Add transaction", main: "Next", out: "Close" },
 ];
@@ -145,8 +193,8 @@ test("[FR-5.1] Save says what is missing until it can save", async ({ page }) =>
   const sheet = await openEdit(page);
   await sheet.getByLabel("Amount").fill("");
   await expect(sheet.getByText("Enter an amount to save")).toBeVisible();
-  await sheet.getByLabel("Amount").fill("25");
-  await expect(sheet.getByRole("button", { name: "Save" })).toBeEnabled();
+  await sheet.getByLabel("Amount").fill("26");
+  await expect(sheet.getByRole("button", { name: "Save changes" })).toBeEnabled();
 });
 
 test("[FR-12.7] going back closes what is open on top, and only that", async ({ page }) => {

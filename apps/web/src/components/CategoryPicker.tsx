@@ -58,8 +58,8 @@ interface CategoryPickerProps {
   value: string | null;
   onChange: (categoryId: string) => void;
   error?: string;
-  /** More tiles per row on laptops, for a picker as wide as the page. */
-  compact?: boolean;
+  /** Keeps the label for screen readers only, where a line above already says it. */
+  hideLabel?: boolean;
 }
 
 /** A grid of `CategoryTile`s, 4 per row; the caller orders them (UI.md 5.3, Spec Rule 4). */
@@ -69,7 +69,7 @@ export function CategoryPicker({
   value,
   onChange,
   error,
-  compact,
+  hideLabel,
 }: CategoryPickerProps) {
   const errorId = React.useId();
   return (
@@ -77,8 +77,10 @@ export function CategoryPicker({
       aria-describedby={error ? errorId : undefined}
       className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0"
     >
-      <legend className="mb-1.5 text-label font-medium text-text">{label}</legend>
-      <div className={cn("grid grid-cols-4 gap-2", compact && "md:grid-cols-6 lg:grid-cols-8")}>
+      <legend className={cn("mb-1.5 text-label font-medium text-text", hideLabel && "sr-only")}>
+        {label}
+      </legend>
+      <div className="grid grid-cols-4 gap-2">
         {categories.map((category) => (
           <CategoryTile
             key={category.id}

@@ -1,12 +1,20 @@
 import type * as React from "react";
-import { FieldChrome, fieldAriaProps, useFieldIds } from "@/components/field-chrome.js";
+import {
+  FieldChrome,
+  fieldAriaProps,
+  ROW_INPUT_CLASS,
+  useFieldIds,
+} from "@/components/field-chrome.js";
 import { Input } from "@/components/ui/input.js";
 import { Textarea } from "@/components/ui/textarea.js";
+import { cn } from "@/lib/utils.js";
 
 type Shared = {
   label: string;
   /** Keeps the label for screen readers only, where the placeholder says what goes in. */
   hideLabel?: boolean;
+  /** One line of a card, instead of a box under its label. */
+  row?: boolean;
   error?: string;
   maxLength?: number;
   id?: string;
@@ -27,6 +35,7 @@ export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
   const {
     label,
     hideLabel,
+    row,
     error,
     maxLength,
     id,
@@ -43,6 +52,7 @@ export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
     <FieldChrome
       label={label}
       hideLabel={hideLabel}
+      row={row}
       fieldId={fieldId}
       error={error}
       maxLength={maxLength}
@@ -51,6 +61,8 @@ export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
     >
       {control === "textarea" ? (
         <Textarea
+          className={cn(row && cn(ROW_INPUT_CLASS, "field-sizing-content min-h-0 py-4"))}
+          rows={row ? 1 : undefined}
           id={fieldId}
           value={value}
           maxLength={maxLength}
@@ -59,6 +71,7 @@ export function LabeledText(props: LabeledInputProps | LabeledTextareaProps) {
         />
       ) : (
         <Input
+          className={cn(row && ROW_INPUT_CLASS)}
           id={fieldId}
           value={value}
           maxLength={maxLength}
