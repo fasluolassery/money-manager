@@ -10,7 +10,7 @@
 | With at least one issue | 150 |
 | With a module | 150 |
 | With at least one test | 147 |
-| Finished milestones | none yet |
+| Finished milestones | m1 |
 
 ## Requirements
 

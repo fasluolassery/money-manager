@@ -739,6 +739,7 @@ Known risks, what they would cause, and what we do about them. Reviewed at every
 | MongoDB Atlas changes or removes its free tier | Database stops or starts costing money | The JSON backup (Rule 10) keeps the data portable; a small paid tier or another MongoDB host is the fallback |
 | Atlas's free tier has no automatic backups | A mistake or outage could lose data | The Download backup button and its 30-day reminder (Rule 10) |
 | Railway raises prices above ₹500/month | Over budget | The server is a plain Node.js process, so it can move to another always-on host (DESIGN 1.1) |
+| Render or UptimeRobot changes its free plan | Staging, which holds my real expenses until production exists, sleeps when idle or stops | A backup downloaded about once a week (Rule 10); the server can move to another free host and keep its database (DESIGN 1.19, 11.1) |
 | Google changes sign-in rules or limits Testing-mode apps | Can't sign in | Better Auth supports other providers; email login is a known next step (Rule 17) |
 | Scope creep from the secondary goals | Expense tracking ships late | Milestone order (Rule 15): bills, lending and goals only after expense tracking works |
 | I stop logging expenses | The app fails its success criteria (Rule 1) | The 5-second rule (Rule 4), and two weeks of real use after milestone 3 |
