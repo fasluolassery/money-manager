@@ -716,7 +716,7 @@ Every screen and card that loads data handles all of these:
 | ------------ | --------------------------------------------------------------------- |
 | Hover        | laptop only: slightly darker or lighter surface                       |
 | Pressed      | scales to 97% (Section 6)                                             |
-| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge |
+| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge. **Text fields** have no gap: their border turns `primary` (`alert` when refused) and 1px thicker, because a field shows its focus on every tap |
 | Disabled     | 50% opacity, no hover or press effect, still readable by screen readers |
 | Selected     | `primary-soft` background, `primary` border, a check mark             |
 | Busy (action in progress) | the button shows a small spinner in place of its label and ignores further taps |
@@ -754,7 +754,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Feedback**
 
-- **`Toast`**: sonner. Above the tab bar on phones, bottom right on laptops. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
+- **`Toast`**: sonner. At the top on phones, top right on laptops, under the bar with the Add button. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
 - **`EmptyState`**, **`ErrorState`**, **`OfflineBanner`** (above the page, never over it), **`Skeleton`**.
 - **`BackLink`**, **`DetailHeader`** and **`RecordError`**: the way back, the Back and Edit row of a record's screen, and "This bill doesn't exist." with a way back.
 
@@ -911,6 +911,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 
 ### 7.2 Toasts
 
+- At the top of the screen, so a toast never covers Save, the keyboard or the tab bar (Section 5.3).
 - One toast at a time; a new one replaces the old one.
 - Short, past-tense messages naming the thing: "Electricity paid", not "Operation successful" (Section 9).
 - 4 seconds, or 6 seconds when it has an action; hovering or touching it pauses the timer.

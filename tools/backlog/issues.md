@@ -3708,6 +3708,36 @@ Found using staging on a phone. When the keyboard opens in steps, the sheet stay
 - Enabling Save before the form is complete.
 
 @@@ issue
+key: phone-polish
+title: Fix what using staging on a phone showed
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: sheets-on-phone
+flags: ui
+implements: FR-3.1, FR-4.14, FR-12.7
+decisions: none
+
+## Context
+
+Found using staging on a phone. A focused text field shows a grey border, a gap and a purple ring, on every tap. Messages at the bottom are near Save and the tab bar. An app that stays open in the background never finds out about a new version, and on a first visit the message's Reload does nothing.
+
+## Scope
+
+- A focused text field shows one line.
+- Messages show at the top on phones and top right on laptops.
+- The app looks for a new version each time I come back to it.
+
+## Acceptance criteria
+
+- [ ] A focused text field has one 2px line with no gap, `primary`, or `alert` when its value was refused.
+- [ ] Messages show at the top on a phone and top right on a laptop, and the Add button can be used while one shows.
+- [ ] Coming back to the open app finds a new version, and Reload opens it, also on a first visit.
+
+## Out of scope
+
+- The focus ring of buttons, links and tiles.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1
