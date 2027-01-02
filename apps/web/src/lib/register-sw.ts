@@ -1,14 +1,26 @@
 import { registerSW } from "virtual:pwa-register";
 
-type UpdateFn = (reloadPage?: boolean) => Promise<void>;
+/** Phones keep an app open for days, and the browser looks for a new version only as it opens. */
+function checkOnReturn(registration: ServiceWorkerRegistration) {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    // Offline, or the server is restarting: the next return tries again.
+    registration.update().catch(() => {});
+  });
+}
 
-export function initServiceWorker(onUpdate: (updateSW: UpdateFn) => void): void {
-  const updateSW = registerSW({
+/** Calls `onUpdate` when a new version is ready, with the function that switches to it. */
+export function initServiceWorker(onUpdate: (reload: () => void) => void): void {
+  const switchVersion = registerSW({
     onNeedRefresh() {
-      onUpdate(updateSW);
+      onUpdate(() => {
+        // On a first visit the old version doesn't run the page, so nothing else would reload it.
+        if (navigator.serviceWorker.controller === null) window.location.reload();
+        else void switchVersion();
+      });
     },
-    onOfflineReady() {
-      // App shell is cached; no action needed (D-05: online-only app)
+    onRegisteredSW(_url, registration) {
+      if (registration !== undefined) checkOnReturn(registration);
     },
   });
 }

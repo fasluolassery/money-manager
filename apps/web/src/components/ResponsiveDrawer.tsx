@@ -15,6 +15,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer.js";
+import { useCloseOnBack } from "@/lib/close-on-back.js";
+import { useAboveKeyboard } from "@/lib/use-above-keyboard.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
 import { useReturnFocus } from "@/lib/use-return-focus.js";
 
@@ -47,6 +49,8 @@ export function ResponsiveDrawer({
 }: ResponsiveDrawerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const returnFocus = useReturnFocus(open);
+  const aboveKeyboard = useAboveKeyboard(open && !isDesktop);
+  useCloseOnBack(open, () => onOpenChange(false));
 
   if (isDesktop) {
     return (
@@ -69,14 +73,20 @@ export function ResponsiveDrawer({
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent onCloseAutoFocus={returnFocus} onInteractOutside={keepOpenForToasts}>
+    // vaul's own keyboard handling loses track when the keyboard opens in steps, so it is off.
+    <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
+      <DrawerContent
+        className="pb-safe"
+        style={aboveKeyboard}
+        onCloseAutoFocus={returnFocus}
+        onInteractOutside={keepOpenForToasts}
+      >
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
         {/* A form taller than the screen scrolls under its title (UI.md 5.3). */}
-        <div className="min-h-0 overflow-y-auto px-4 pt-1 pb-2">{children}</div>
+        <div className="min-h-0 scroll-pb-24 overflow-y-auto px-4 pt-1 pb-2">{children}</div>
         {footer && <DrawerFooter>{footer}</DrawerFooter>}
       </DrawerContent>
     </Drawer>

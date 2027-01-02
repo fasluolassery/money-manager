@@ -5,12 +5,12 @@ import { initServiceWorker } from "@/lib/register-sw.js";
 /** Registers the service worker and shows a toast when a new version is ready (DESIGN 8.7, UI.md 9.3). */
 export function UpdatePrompt() {
   useEffect(() => {
-    initServiceWorker((updateSW) => {
+    initServiceWorker((reload) => {
       toast("A new version is ready.", {
         duration: Infinity,
         action: {
           label: "Reload",
-          onClick: () => updateSW(true),
+          onClick: reload,
         },
       });
     });

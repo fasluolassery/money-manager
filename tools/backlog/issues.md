@@ -3673,6 +3673,71 @@ The milestone 1 audit found one sum of money outside `money.ts`: the day totals 
 - Any change to what the list shows.
 
 @@@ issue
+key: sheets-on-phone
+title: Make sheets behave on a phone with the keyboard and the back button
+milestone: m1
+labels: type: bug | area: web | size: M
+deps: focus-ring-everywhere
+flags: ui
+implements: FR-4.9, FR-12.7
+decisions: none
+
+## Context
+
+Found using staging on a phone. When the keyboard opens in steps, the sheet stays floating above the bottom after it closes, with Save cut off. While the keyboard is open, Save is below the visible part. Going back changes the page behind the sheet, or leaves the app, and the sheet stays open. Sheets also lack the space DESIGN 8.9 asks for above the phone's gesture bar. The first time the Add form opens, a small placeholder shows and then jumps to the form's size.
+
+## Scope
+
+- The sheet follows the keyboard however it opens, grows or closes.
+- The main button of every form in a sheet stays in sight.
+- Going back closes what is open on top.
+- Save says what is missing while it is disabled.
+- The Add form opens at its full size.
+
+## Acceptance criteria
+
+- [ ] With the keyboard opening and closing in any number of steps, the sheet rests on the keyboard, and on the bottom of the screen once it is closed.
+- [ ] Save, and the field being typed in, stay in sight with the keyboard open.
+- [ ] Going back closes a calendar, then the sheet under it, and only then leaves the page; on the first page opened, Android's back button closes the sheet instead of the app.
+- [ ] While Save in the Add sheet is disabled, a line says what is missing.
+- [ ] Sheets keep clear of the phone's gesture bar.
+- [ ] Once its code is loaded, the Add form opens without a placeholder first.
+
+## Out of scope
+
+- Enabling Save before the form is complete.
+
+@@@ issue
+key: phone-polish
+title: Fix what using staging on a phone showed
+milestone: m1
+labels: type: bug | area: web | size: S
+deps: sheets-on-phone
+flags: ui
+implements: FR-3.1, FR-4.14, FR-12.7
+decisions: none
+
+## Context
+
+Found using staging on a phone. A focused text field shows a grey border, a gap and a purple ring, on every tap. Messages at the bottom are near Save and the tab bar. An app that stays open in the background never finds out about a new version, and on a first visit the message's Reload does nothing.
+
+## Scope
+
+- A focused text field shows one line.
+- Messages show at the top on phones and top right on laptops.
+- The app looks for a new version each time I come back to it.
+
+## Acceptance criteria
+
+- [ ] A focused text field has one 2px line with no gap, `primary`, or `alert` when its value was refused.
+- [ ] Messages show at the top on a phone and top right on a laptop, and the Add button can be used while one shows.
+- [ ] Coming back to the open app finds a new version, and Reload opens it, also on a first visit.
+
+## Out of scope
+
+- The focus ring of buttons, links and tiles.
+
+@@@ issue
 key: staging-render
 title: Set up staging on Render's free plan
 milestone: m1

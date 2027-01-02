@@ -75,7 +75,7 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 - At the top of the sheet, a segmented control switches **Expense | Income**. Expense is selected by default.
 - The category grid shows icon tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
-- **Save** is disabled until the amount is valid and a category is selected. Pressing Enter on the keypad saves too, once a category is selected.
+- **Save** is disabled until the amount is valid and a category is selected; a line above it says what is missing ("Enter an amount and pick a category", "Pick a category to save", "Enter an amount to save"). Pressing Enter on the keypad saves too, once a category is selected.
 - **More** expands payee, note and date (default today). Most saves never open it.
 - **Undo** in the toast moves the new transaction to the Trash.
 
@@ -716,7 +716,7 @@ Every screen and card that loads data handles all of these:
 | ------------ | --------------------------------------------------------------------- |
 | Hover        | laptop only: slightly darker or lighter surface                       |
 | Pressed      | scales to 97% (Section 6)                                             |
-| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge |
+| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge. **Text fields** have no gap: their border turns `primary` (`alert` when refused) and 1px thicker, because a field shows its focus on every tap |
 | Disabled     | 50% opacity, no hover or press effect, still readable by screen readers |
 | Selected     | `primary-soft` background, `primary` border, a check mark             |
 | Busy (action in progress) | the button shows a small spinner in place of its label and ignores further taps |
@@ -745,7 +745,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Containers**
 
-- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it.
+- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the sheet sits on top of the keyboard, the form's main button (`SheetSubmit`) stays in sight at the bottom while the fields scroll, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a sheet or a confirmation, and never leaves the page under it.
 - **`PageHeader`**: the top of every main page: the title on the left and the page's own actions on the right, always at the same height. An action never takes a row of its own while there's room beside the title or the tabs. On the Plan lists, **`PlanHeader`** adds the tabs under it.
 - **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.
 - **`GroupCard`**: a small title over a card of rows with dividers, for Settings and Categories. Rows reach the card's edges.
@@ -754,7 +754,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Feedback**
 
-- **`Toast`**: sonner. Above the tab bar on phones, bottom right on laptops. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
+- **`Toast`**: sonner. At the top on phones, top right on laptops, under the bar with the Add button. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
 - **`EmptyState`**, **`ErrorState`**, **`OfflineBanner`** (above the page, never over it), **`Skeleton`**.
 - **`BackLink`**, **`DetailHeader`** and **`RecordError`**: the way back, the Back and Edit row of a record's screen, and "This bill doesn't exist." with a way back.
 
@@ -911,6 +911,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 
 ### 7.2 Toasts
 
+- At the top of the screen, so a toast never covers Save, the keyboard or the tab bar (Section 5.3).
 - One toast at a time; a new one replaces the old one.
 - Short, past-tense messages naming the thing: "Electricity paid", not "Operation successful" (Section 9).
 - 4 seconds, or 6 seconds when it has an action; hovering or touching it pauses the timer.

@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog.js";
 import { buttonVariants } from "@/components/ui/button.js";
+import { useCloseOnBack } from "@/lib/close-on-back.js";
 import { useReturnFocus } from "@/lib/use-return-focus.js";
 import { cn } from "@/lib/utils.js";
 
@@ -45,6 +46,7 @@ export function ConfirmDialog({
   stayOpen = false,
 }: ConfirmDialogProps) {
   const returnFocus = useReturnFocus(open);
+  useCloseOnBack(open, () => onOpenChange(false));
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent onCloseAutoFocus={returnFocus}>

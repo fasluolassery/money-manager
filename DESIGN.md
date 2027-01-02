@@ -932,6 +932,8 @@ apps/web/src/
 
 - **Responsive:** below Tailwind's `md` breakpoint, a bottom tab bar and a floating Add button; from `md` up, a sidebar and an Add button in the top bar (Spec Rule 12).
 - **Add transaction** opens from any screen as a bottom sheet below the `md` breakpoint and a centred dialog from `md` up (UI.md 4.8, 5.3).
+- **Sheets and the keyboard:** `useAboveKeyboard` places a sheet from `visualViewport` each time it changes. vaul's own handling (`repositionInputs`) is off: it guesses whether the keyboard is open and leaves the sheet out of place when the keyboard moves in steps.
+- **Going back with something open:** `useCloseOnBack`, used by `ResponsiveDrawer`, `ConfirmDialog` and `Popover`, closes it. Android's back button arrives through `CloseWatcher` (Chrome), which works even on the first page of the installed app; other browsers are covered by one React Router blocker in the app shell.
 - **Theme:** light, dark or follow device, chosen in Settings and stored in the device's `localStorage` (it isn't sensitive). Light until one is chosen, whatever the device is set to. Implemented with shadcn/ui's CSS variables and a `dark` class on `<html>`, set before first paint by `theme-init.js` (Section 7.6).
 - **Accessibility:** shadcn/ui components are built on accessible primitives; every input has a label.
 
@@ -942,7 +944,7 @@ apps/web/src/
 - **Browser bar colour:** a `<meta name="theme-color">` tag that `theme-init.js` sets before first paint and the theme switch updates, so the bar matches the app background in the chosen theme.
 - **Tab titles:** each route sets `document.title` as UI.md 4.11 describes.
 - The service worker caches only the app's own files (HTML, JS, CSS, icons). It **never caches `/api` responses**, so the app never shows stale money data (Spec Rule 3). It also leaves page visits under `/api/` to the server: Google's sign-in comes back to one.
-- When a new version is deployed, the app shows the "update available" message from UI.md 9.3 with a **Reload** button.
+- When a new version is deployed, the app shows the "update available" message from UI.md 9.3 with a **Reload** button. It looks for one when it opens and each time I come back to it, because a phone keeps the app open for days.
 
 ### 8.8 Local development
 

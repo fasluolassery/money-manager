@@ -3,6 +3,7 @@ import { Controller } from "react-hook-form";
 import { IconField } from "@/components/IconField.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextField } from "@/components/TextField.js";
 import { Button } from "@/components/ui/button.js";
 import { useCategoryForm } from "../use-category-form.js";
@@ -59,9 +60,7 @@ function CategoryForm({ category, onSaved, onDelete }: CategoryFormProps) {
           )}
         />
       )}
-      <Button type="submit" size="lg" busy={isSaving}>
-        Save
-      </Button>
+      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
       {category !== null && (
         <Button type="button" variant="danger-ghost" onClick={onDelete}>
           Delete category

@@ -1,8 +1,23 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import * as React from "react";
+import { useCloseOnBack } from "@/lib/close-on-back.js";
 import { cn } from "@/lib/utils.js";
 
-const Popover = PopoverPrimitive.Root;
+/** Keeps its own open state unless given one, so that going back can close it (UI.md 5.3). */
+function Popover({
+  open: openProp,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const open = openProp ?? ownOpen;
+  const change = (next: boolean) => {
+    setOwnOpen(next);
+    onOpenChange?.(next);
+  };
+  useCloseOnBack(open, () => change(false));
+  return <PopoverPrimitive.Root open={open} onOpenChange={change} {...props} />;
+}
 const PopoverTrigger = PopoverPrimitive.Trigger;
 const PopoverAnchor = PopoverPrimitive.Anchor;
 

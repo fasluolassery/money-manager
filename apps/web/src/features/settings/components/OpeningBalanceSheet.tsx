@@ -10,7 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
-import { Button } from "@/components/ui/button.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { useProfileSave } from "../use-profile-save.js";
 
 type Values = { openingBalance: Paise | null; openingBalanceDate: Date | undefined };
@@ -76,9 +76,7 @@ function OpeningBalanceForm({ me, onSaved }: { me: MeResponse; onSaved: () => vo
           />
         )}
       />
-      <Button type="submit" size="lg" busy={isSaving}>
-        Save
-      </Button>
+      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
     </form>
   );
 }
