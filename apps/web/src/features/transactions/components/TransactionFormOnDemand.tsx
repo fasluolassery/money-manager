@@ -1,33 +1,67 @@
-import { type ComponentProps, lazy, Suspense, useState } from "react";
+import { type ComponentProps, type ComponentType, lazy, Suspense, useState } from "react";
+import { DialogPageBar } from "@/components/ui/dialog.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
+import { useMediaQuery } from "@/lib/use-media-query.js";
 
-type Form = typeof import("./AddTransactionForm.js").AddTransactionForm;
-
-let loadedForm: Form | undefined;
-
-// On demand, so the form and its date picker never hold up a page's first load (DESIGN 8.10, 12).
-async function loadForm(): Promise<{ default: Form }> {
-  const { AddTransactionForm } = await import("./AddTransactionForm.js");
-  loadedForm = AddTransactionForm;
-  return { default: AddTransactionForm };
+/**
+ * A form downloaded apart from the pages, so it and its date picker never hold up a page's first
+ * load (DESIGN 8.10, 12).
+ */
+interface OnDemand<Props> {
+  loaded?: ComponentType<Props>;
+  load: () => Promise<{ default: ComponentType<Props> }>;
+  Lazy: ComponentType<Props>;
 }
 
-const LazyForm = lazy(loadForm);
-
-/** Starts loading the form before the first tap on Add, so the sheet opens with it ready. */
-export function preloadAddTransactionForm(): void {
-  void loadForm();
+function onDemand<Props extends object>(
+  download: () => Promise<ComponentType<Props>>,
+): OnDemand<Props> {
+  const load = async () => {
+    form.loaded = await download();
+    return { default: form.loaded };
+  };
+  const form: OnDemand<Props> = { load, Lazy: lazy(load) as ComponentType<Props> };
+  return form;
 }
 
 /**
- * The Add and edit form, downloaded the first time a sheet shows it. Once loaded, it is drawn
- * directly: `lazy` would still show the placeholder first, and the sheet would jump in size.
+ * The form itself once it is loaded: `lazy` would still show the placeholder first, and the sheet
+ * would jump in size. Chosen once, so it isn't replaced, and its typing lost, when loading ends.
  */
-export function TransactionFormOnDemand(props: ComponentProps<Form>) {
-  // Chosen once, so the form isn't replaced, and its typing lost, when loading finishes.
-  const [Form] = useState(() => loadedForm ?? LazyForm);
+function useOnDemand<Props>(form: OnDemand<Props>) {
+  const [Form] = useState(() => form.loaded ?? form.Lazy);
+  return Form;
+}
+
+const editForm = onDemand(async () => (await import("./AddTransactionForm.js")).AddTransactionForm);
+const addFlow = onDemand(async () => (await import("./AddFlow.js")).AddFlow);
+
+/** Starts loading the forms before the first tap, so they open ready. */
+export function preloadTransactionForms(): void {
+  void addFlow.load();
+  void editForm.load();
+}
+
+const loadingForm = <Skeleton className="h-[33rem] w-full" aria-label="Loading" />;
+
+/** The form of the edit sheet. */
+export function TransactionFormOnDemand(props: ComponentProps<typeof editForm.Lazy>) {
+  const Form = useOnDemand(editForm);
   return (
-    <Suspense fallback={<Skeleton className="h-[33rem] w-full" aria-label="Loading" />}>
+    <Suspense fallback={loadingForm}>
+      <Form {...props} />
+    </Suspense>
+  );
+}
+
+/** The Add page, or its window on a laptop. While it loads, the page can still be closed. */
+export function AddFlowOnDemand(props: { onSaved: () => void }) {
+  const Form = useOnDemand(addFlow);
+  const isLaptop = useMediaQuery("(min-width: 768px)");
+  return (
+    <Suspense
+      fallback={isLaptop ? loadingForm : <DialogPageBar button="Close">{null}</DialogPageBar>}
+    >
       <Form {...props} />
     </Suspense>
   );

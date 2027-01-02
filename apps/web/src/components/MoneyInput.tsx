@@ -5,11 +5,19 @@ import {
   parseSignedRupees,
 } from "@money-manager/shared/money";
 import * as React from "react";
+import { type AmountKey, pressKey } from "@/components/amount-keys.js";
 import { FieldChrome, fieldAriaProps, useFieldIds } from "@/components/field-chrome.js";
 import { Input } from "@/components/ui/input.js";
 import { cn } from "@/lib/utils.js";
 
+/** What a screen with its own keypad does to the field. */
+export interface MoneyInputHandle {
+  press: (key: AmountKey) => void;
+  focus: () => void;
+}
+
 export interface MoneyInputProps {
+  ref?: React.Ref<MoneyInputHandle>;
   label: string;
   /** The amount in paise, or null while the field is empty. */
   value: Paise | null;
@@ -19,8 +27,10 @@ export interface MoneyInputProps {
   error?: string;
   disabled?: boolean;
   id?: string;
-  /** `xl` is the Add sheet's big amount (UI.md 3.2, `amount-xl`). */
-  size?: "default" | "xl";
+  /** `xl` is the edit form's big amount; `hero` is the Add page's, centred without a box (UI.md 3.2). */
+  size?: "default" | "xl" | "hero";
+  /** The screen shows the app's own keypad, so the phone's keyboard stays away. */
+  ownKeypad?: boolean;
   autoFocus?: boolean;
 }
 
@@ -51,24 +61,12 @@ function caretFor(text: string, count: number): number {
   return text.length;
 }
 
-/**
- * Money field (UI.md 5.3, DESIGN 8.5): ₹ prefix, number keypad on phones, Indian grouping
- * shown as you type. The form gets paise (`Paise | null`), never the text. Typing stops at
- * ₹1,00,00,000 and at 2 decimals, so every value it reports is valid.
- */
-export function MoneyInput({
-  label,
+/** The typed text, grouped as it is typed, and the paise it stands for. */
+function useMoneyText({
   value,
   onChange,
   allowNegative = false,
-  error,
-  disabled,
-  id,
-  size = "default",
-  autoFocus,
-}: MoneyInputProps) {
-  const xl = size === "xl";
-  const { fieldId } = useFieldIds(id);
+}: Pick<MoneyInputProps, "value" | "onChange" | "allowNegative">) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const caret = React.useRef<number | null>(null);
   const [text, setText] = React.useState(() => (value === null ? "" : formatRupeesInput(value)));
@@ -100,33 +98,111 @@ export function MoneyInput({
     onChange(amount);
   }
 
-  return (
-    <FieldChrome label={label} fieldId={fieldId} error={error}>
-      <div className="relative">
-        <span
-          aria-hidden
-          className={cn(
-            "text-text-muted pointer-events-none absolute inset-y-0 left-3 flex items-center",
-            xl ? "text-amount-xl" : "text-body",
-          )}
+  function press(key: AmountKey) {
+    const plain = pressKey(text.replaceAll(",", ""), key);
+    caret.current = plain.length;
+    setText(groupRupeesInput(plain));
+    onChange(parseTyped(plain));
+  }
+
+  return { inputRef, text, handleChange, press };
+}
+
+/** The ₹ sign in front of the field: inside its box, or right beside a centred hero amount. */
+function WithRupee({
+  size,
+  text,
+  children,
+}: {
+  size: NonNullable<MoneyInputProps["size"]>;
+  text: string;
+  children: React.ReactNode;
+}) {
+  if (size === "hero") {
+    const shown = text === "" ? "0" : text;
+    return (
+      <div className="@container w-full">
+        <div
+          className="flex justify-center text-amount-hero tabular-nums"
+          style={{ "--characters": shown.length + 1 } as React.CSSProperties}
         >
-          ₹
-        </span>
+          <span aria-hidden>₹</span>
+          {/* A hidden copy of the text makes the field as wide as what it shows, and its caret. */}
+          <span className="inline-grid *:col-start-1 *:row-start-1">
+            <span aria-hidden className="invisible whitespace-pre pr-1">
+              {shown}
+            </span>
+            {children}
+          </span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative">
+      <span
+        aria-hidden
+        className={cn(
+          "text-text-muted pointer-events-none absolute inset-y-0 left-3 flex items-center",
+          size === "xl" ? "text-amount-xl" : "text-body",
+        )}
+      >
+        ₹
+      </span>
+      {children}
+    </div>
+  );
+}
+
+const INPUT_LOOK = {
+  default: "pl-8",
+  xl: "h-16 pl-12 text-amount-xl",
+  hero: "h-auto w-0 min-w-full border-0 bg-transparent p-0 text-amount-hero caret-primary focus-visible:ring-0",
+};
+
+/**
+ * Money field (UI.md 5.3, DESIGN 8.5): ₹ prefix, number keypad on phones, Indian grouping
+ * shown as you type. The form gets paise (`Paise | null`), never the text. Typing stops at
+ * ₹1,00,00,000 and at 2 decimals, so every value it reports is valid.
+ */
+export function MoneyInput({
+  ref,
+  label,
+  error,
+  disabled,
+  id,
+  size = "default",
+  ownKeypad = false,
+  autoFocus,
+  ...amount
+}: MoneyInputProps) {
+  const { fieldId } = useFieldIds(id);
+  const { inputRef, text, handleChange, press } = useMoneyText(amount);
+  React.useImperativeHandle(ref, () => ({ press, focus: () => inputRef.current?.focus() }));
+
+  return (
+    <FieldChrome
+      label={label}
+      fieldId={fieldId}
+      error={error}
+      className={cn(size === "hero" && "items-center")}
+    >
+      <WithRupee size={size} text={text}>
         <Input
           ref={inputRef}
           id={fieldId}
           type="text"
-          inputMode="decimal"
+          inputMode={ownKeypad ? "none" : "decimal"}
           autoComplete="off"
           placeholder="0"
-          className={cn("tabular-nums", xl ? "h-16 pl-12 text-amount-xl" : "pl-8")}
+          className={cn("tabular-nums", INPUT_LOOK[size])}
           autoFocus={autoFocus}
           disabled={disabled}
           value={text}
           onChange={handleChange}
           {...fieldAriaProps(fieldId, error, undefined)}
         />
-      </div>
+      </WithRupee>
     </FieldChrome>
   );
 }

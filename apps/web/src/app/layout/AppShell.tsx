@@ -2,7 +2,7 @@ import { AnimatePresence, m } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
-import { preloadAddTransactionForm } from "@/features/transactions/components/TransactionFormOnDemand.js";
+import { preloadTransactionForms } from "@/features/transactions/components/TransactionFormOnDemand.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
 import { BottomSlotContext } from "@/lib/bottom-slot.js";
 import { useBackClosesTopLayer } from "@/lib/close-on-back.js";
@@ -52,7 +52,7 @@ function AnimatedOutlet() {
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const openAdd = useCallback(() => setDrawerOpen(true), []);
-  useEffect(preloadAddTransactionForm, []);
+  useEffect(preloadTransactionForms, []);
   return (
     <AddTransactionContext.Provider value={openAdd}>
       <ShellLayout />

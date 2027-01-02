@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { addExpense } from "./add-expense.js";
 
 /** The row of the transaction with this payee in the list. */
 const row = (page: Page, payee: string) => page.getByRole("button", { name: new RegExp(payee) });
@@ -69,13 +70,7 @@ test("[FR-5.1] [FR-3.4] [FR-12.1] [FR-12.2] [FR-12.7] adds an expense, edits it,
   });
 
   await test.step("add (UI.md 2.1)", async () => {
-    await page.getByRole("button", { name: "Add expense" }).click();
-    const add = page.getByRole("dialog", { name: "Add transaction" });
-    await add.getByLabel("Amount").fill("350");
-    await add.getByRole("button", { name: "Food" }).click();
-    await add.getByRole("button", { name: /^More/ }).click();
-    await add.getByLabel("Payee").fill(payee);
-    await add.getByRole("button", { name: "Save" }).click();
+    await addExpense(page, { amount: "350", payee });
     await expect(row(page, payee)).toContainText("₹350");
   });
 

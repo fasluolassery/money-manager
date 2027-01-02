@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { addExpense } from "./add-expense.js";
 
 test("[FR-5.11] [FR-5.14] [FR-5.15] [FR-5.16] Reports fits a small phone and the Tab key", async ({
   page,
@@ -9,12 +10,7 @@ test("[FR-5.11] [FR-5.14] [FR-5.15] [FR-5.16] Reports fits a small phone and the
 
   await test.step("spend something in a category with a long name", async () => {
     await page.goto("/reports");
-    await page.getByRole("button", { name: "Add expense" }).click();
-    const add = page.getByRole("dialog", { name: "Add transaction" });
-    await add.getByLabel("Amount").fill("15000");
-    await add.getByRole("button", { name: "Entertainment" }).click();
-    await add.getByRole("button", { name: "Save" }).click();
-    await expect(add).toHaveCount(0);
+    await addExpense(page, { amount: "15000", category: "Entertainment" });
   });
 
   await test.step("its name isn't cut off (UI.md 3.4)", async () => {

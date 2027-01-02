@@ -38,7 +38,7 @@ afterEach(() => {
 
 function Harness() {
   const [value, setValue] = useState("");
-  return <PayeeField value={value} onChange={setValue} />;
+  return <PayeeField label="Payee" value={value} onChange={setValue} />;
 }
 
 function renderField() {

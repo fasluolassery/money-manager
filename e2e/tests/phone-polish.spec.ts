@@ -1,6 +1,7 @@
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
+import { addExpense, openCategories } from "./add-expense.js";
 
 async function openApp(page: Page, path: string) {
   const response = await page.request.post("/api/test/sign-in");
@@ -10,10 +11,9 @@ async function openApp(page: Page, path: string) {
 
 test("[FR-12.7] a focused field has one line around it, with no gap", async ({ page }) => {
   await openApp(page, "/");
-  await page.getByRole("button", { name: "Add expense" }).click();
-  const sheet = page.getByRole("dialog", { name: "Add transaction" });
-  await sheet.getByRole("button", { name: /^More/ }).click();
-  for (const label of ["Amount", "Note"]) {
+  const sheet = await openCategories(page, "5");
+  await sheet.getByRole("button", { name: "Paid to or note" }).click();
+  for (const label of ["Paid to", "Note"]) {
     const field = sheet.getByLabel(label);
     await field.focus();
     const look = () =>
@@ -34,14 +34,9 @@ test("[FR-12.7] a focused field has one line around it, with no gap", async ({ p
 test("[FR-4.14] messages show at the top, clear of the Add button", async ({ page, isMobile }) => {
   await openApp(page, "/");
   const add = page.getByRole("button", { name: "Add expense" });
-  await add.click();
-  const sheet = page.getByRole("dialog", { name: "Add transaction" });
-  await sheet.getByLabel("Amount").fill("25");
-  await sheet.getByRole("button", { name: "Food" }).click();
-  await sheet.getByRole("button", { name: "Save" }).click();
-  const message = page.locator("[data-sonner-toast]").filter({ hasText: "Expense saved" });
+  await addExpense(page, { amount: "25" });
+  const message = page.locator("[data-sonner-toast]").filter({ hasText: "Food, ₹25 saved" });
   await expect(message).toBeVisible();
-  await expect(sheet).toBeHidden();
 
   const top = async () => Math.round((await message.boundingBox())?.y ?? Number.NaN);
   await expect.poll(top).toBe(isMobile ? 16 : 80);

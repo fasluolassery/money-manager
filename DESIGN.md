@@ -925,7 +925,7 @@ apps/web/src/
 ### 8.5 Forms and money input
 
 - Forms use React Hook Form with the **same Zod schema** the server uses, so validation messages match on both sides.
-- `MoneyInput` lets me type rupees (`125.50`) and gives the form paise (`12550`), using `packages/shared/money.ts`. It opens the number keypad on phones.
+- `MoneyInput` lets me type rupees (`125.50`) and gives the form paise (`12550`), using `packages/shared/money.ts`. It opens the number keypad on phones, except on the Add page, which has its own (`AmountKeypad`, UI.md 5.3).
 - `CategoryPicker` filters by transaction type and shows recently used categories first (Spec Rule 4).
 
 ### 8.6 Layout and theme
@@ -1432,7 +1432,7 @@ When Railway Hobby is not affordable for a stretch (SPEC Q-08), **do not** switc
 | Initial JavaScript (gzipped)                     | ≤ 200 KB          | every pull request, by `size-limit` in CI      |
 | First screen visible (Largest Contentful Paint) on a mid-range Android phone, 4G | ≤ 2.5 s | measured in Chrome as described below, at each milestone sign-off |
 | API response time, 95th percentile               | ≤ 300 ms          | from request durations in the logs, at each milestone sign-off |
-| Add expense, from tapping Add to the "Expense saved" toast | < 5 s   | timed by hand on my phone (Spec Rule 4)         |
+| Add expense, from tapping Add to the "Food, ₹250 saved" toast | < 5 s   | timed by hand on my phone (Spec Rule 4)         |
 
 **Measuring the first screen:**
 

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { addExpense, openCategories } from "./add-expense.js";
 
 const KEYBOARD = 320;
 
@@ -34,15 +35,20 @@ async function moveKeyboard(page: Page, heights: number[]) {
   }
 }
 
-async function openAdd(page: Page, path = "/") {
+async function openApp(page: Page, path = "/") {
   await page.setViewportSize({ width: 412, height: 839 });
   const response = await page.request.post("/api/test/sign-in");
   expect(response.status()).toBe(204);
   await page.goto(path);
-  await page.getByRole("button", { name: "Add expense" }).click();
-  const sheet = page.getByRole("dialog", { name: "Add transaction" });
-  await expect(sheet.getByLabel("Amount")).toBeFocused();
-  return sheet;
+}
+
+/** A form with fields that open the phone's keyboard, and with Delete. */
+async function openEdit(page: Page) {
+  await openApp(page, "/transactions");
+  const payee = `Edit ${crypto.randomUUID().slice(0, 8)}`;
+  await addExpense(page, { amount: "25", payee });
+  await page.getByRole("button", { name: new RegExp(payee) }).click();
+  return page.getByRole("dialog", { name: "Edit transaction" });
 }
 
 /** How far the control's lower edge is above `bottom`, in px; negative when it is below it. */
@@ -53,7 +59,7 @@ async function gapAbove(control: Locator, bottom: number) {
 
 test("[FR-4.9] the form stays above the keyboard, with Save always in sight", async ({ page }) => {
   await simulateKeyboard(page);
-  const sheet = await openAdd(page);
+  const sheet = await openEdit(page);
   const save = sheet.getByRole("button", { name: "Save" });
   const keyboardTop = 839 - KEYBOARD;
 
@@ -61,12 +67,9 @@ test("[FR-4.9] the form stays above the keyboard, with Save always in sight", as
   await expect.poll(() => gapAbove(sheet, keyboardTop)).toBe(0);
   await expect.poll(() => gapAbove(save, keyboardTop)).toBeGreaterThanOrEqual(0);
 
-  await sheet.getByLabel("Amount").fill("25");
-  await sheet.getByRole("button", { name: "Food" }).click();
   await moveKeyboard(page, [160, 0]);
   await expect.poll(() => gapAbove(sheet, 839)).toBe(0);
 
-  await sheet.getByRole("button", { name: /^More/ }).click();
   await expect.poll(() => gapAbove(save, 839)).toBeGreaterThanOrEqual(0);
   const note = sheet.getByLabel("Note");
   await note.click();
@@ -76,12 +79,18 @@ test("[FR-4.9] the form stays above the keyboard, with Save always in sight", as
   await expect.poll(async () => gapAbove(note, await saveTop())).toBeGreaterThanOrEqual(0);
 
   await save.click();
-  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(page.getByText("Expense updated")).toBeVisible();
   await expect(sheet).toBeHidden();
 });
 
 /** Every form, and how to reach it on a phone. */
-const FORMS = [
+const FORMS: {
+  path: string;
+  open: string | RegExp;
+  title: string;
+  main: string;
+  out?: string;
+}[] = [
   { path: "/plan/bills", open: "New", title: "New bill", main: "Save" },
   { path: "/plan/goals", open: "New", title: "New goal", main: "Save" },
   { path: "/plan/lending", open: "New", title: "New lending record", main: "Save" },
@@ -93,7 +102,7 @@ const FORMS = [
     title: "Edit category",
     main: "Delete category",
   },
-  { path: "/", open: "Add expense", title: "Add transaction", main: "Save" },
+  { path: "/", open: "Add expense", title: "Add transaction", main: "Next", out: "Close" },
 ];
 
 test("[FR-3.2] every form fills a phone's screen, with its actions at the bottom", async ({
@@ -102,7 +111,7 @@ test("[FR-3.2] every form fills a phone's screen, with its actions at the bottom
   const height = 839;
   await page.setViewportSize({ width: 390, height });
   await page.request.post("/api/test/sign-in");
-  for (const { path, open, title, main } of FORMS) {
+  for (const { path, open, title, main, out = "Back" } of FORMS) {
     await page.goto(path);
     const name = typeof open === "string" ? { name: open, exact: true } : { name: open };
     await page.getByRole("button", name).first().click();
@@ -116,42 +125,35 @@ test("[FR-3.2] every form fills a phone's screen, with its actions at the bottom
         message: title,
       })
       .toEqual([0, 0, 390, height]);
-    await form.getByRole("button", { name: "Back" }).click();
+    await form.getByRole("button", { name: out }).click();
     await expect(form).toBeHidden();
   }
 });
 
-test("[FR-4.9] Save works on a short screen with the keyboard open", async ({ page }) => {
-  const form = await openAdd(page);
+test("[FR-5.1] Save works on a short screen with the keyboard open", async ({ page }) => {
+  const form = await openEdit(page);
   await page.setViewportSize({ width: 390, height: 420 });
-  await form.getByLabel("Amount").fill("25");
-  await form.getByRole("button", { name: "Food" }).click();
+  await form.getByLabel("Amount").fill("26");
   const save = form.getByRole("button", { name: "Save" });
   await expect(save).toBeInViewport({ ratio: 1 });
   await save.click();
-  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(page.getByText("Expense updated")).toBeVisible();
   await expect(form).toBeHidden();
 });
 
-test("[FR-4.9] Save says what is missing until it can save", async ({ page }) => {
-  const sheet = await openAdd(page);
-  await expect(sheet.getByText("Enter an amount and pick a category")).toBeVisible();
+test("[FR-5.1] Save says what is missing until it can save", async ({ page }) => {
+  const sheet = await openEdit(page);
+  await sheet.getByLabel("Amount").fill("");
+  await expect(sheet.getByText("Enter an amount to save")).toBeVisible();
   await sheet.getByLabel("Amount").fill("25");
-  await expect(sheet.getByText("Pick a category to save")).toBeVisible();
-  await sheet.getByRole("button", { name: "Food" }).click();
-  await expect(sheet.getByText("Pick a category to save")).toBeHidden();
   await expect(sheet.getByRole("button", { name: "Save" })).toBeEnabled();
 });
 
 test("[FR-12.7] going back closes what is open on top, and only that", async ({ page }) => {
-  await page.request.post("/api/test/sign-in");
-  await page.goto("/");
+  await openApp(page);
   await page.getByRole("link", { name: "History" }).first().click();
   await expect(page).toHaveURL(/\/transactions$/);
-  await page.getByRole("button", { name: "Add expense" }).click();
-  const sheet = page.getByRole("dialog", { name: "Add transaction" });
-  await sheet.getByLabel("Amount").fill("25");
-  await sheet.getByRole("button", { name: /^More/ }).click();
+  const sheet = await openCategories(page, "25");
   await sheet.getByRole("button", { name: "Pick a date" }).click();
   const calendar = page.getByRole("grid");
   await expect(calendar).toBeVisible();
@@ -159,7 +161,9 @@ test("[FR-12.7] going back closes what is open on top, and only that", async ({ 
   const back = () => page.evaluate(() => window.history.back());
   await back();
   await expect(calendar).toBeHidden();
-  await expect(sheet.getByLabel("Amount")).toHaveValue("25");
+  await expect(sheet.getByRole("button", { name: "Change amount, ₹25" })).toBeVisible();
+  await back();
+  await expect(sheet.getByLabel("How much?")).toHaveValue("25");
   await back();
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/transactions$/);
@@ -171,20 +175,30 @@ test("[FR-12.7] Android's back button closes the form on the first page opened",
   page,
 }) => {
   await page.addInitScript(() => {
-    const Real = (window as unknown as { CloseWatcher: { new (): { requestClose(): void } } })
-      .CloseWatcher;
-    const made: { requestClose(): void }[] = [];
+    const Real = (window as unknown as { CloseWatcher: { new (): Watcher } }).CloseWatcher;
+    interface Watcher {
+      requestClose(): void;
+      destroy(): void;
+    }
+    const made: Watcher[] = [];
     Object.assign(window, {
       CloseWatcher: class extends Real {
         constructor() {
           super();
           made.push(this);
         }
+        override destroy() {
+          made.splice(made.indexOf(this), 1);
+          super.destroy();
+        }
       },
     });
     window.pressAndroidBack = () => made.at(-1)?.requestClose();
   });
-  const sheet = await openAdd(page);
+  await openApp(page);
+  const sheet = await openCategories(page, "25");
+  await page.evaluate(() => window.pressAndroidBack());
+  await expect(sheet.getByLabel("How much?")).toHaveValue("25");
   await page.evaluate(() => window.pressAndroidBack());
   await expect(sheet).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
@@ -195,7 +209,7 @@ test("[FR-4.9] the Add form opens at its full size, without a placeholder first"
   page,
 }) => {
   await page.request.post("/api/test/sign-in");
-  const formLoaded = page.waitForResponse(/\/assets\/AddTransactionForm-.*\.js$/);
+  const formLoaded = page.waitForResponse(/\/assets\/AddFlow-.*\.js$/);
   await page.goto("/");
   await (await formLoaded).finished();
   const add = page.getByRole("button", { name: "Add expense" });
@@ -206,6 +220,6 @@ test("[FR-4.9] the Add form opens at its full size, without a placeholder first"
     }).observe(document.body, { childList: true, subtree: true });
   });
   await add.click();
-  await expect(page.getByRole("dialog").getByLabel("Amount")).toBeFocused();
+  await expect(page.getByRole("dialog").getByLabel("How much?")).toBeFocused();
   await expect(page).not.toHaveTitle("flashed");
 });
