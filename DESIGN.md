@@ -180,9 +180,9 @@ Technical decisions, `D-28` onward; product decisions `D-01`–`D-27` are in SPE
 
 ### 1.19 Environments and monitoring
 
-- **ID:** D-46. **Decided:** 2026-11-10; staging added 2026-12-31.
-- **Chosen:** local, **staging** and production. Staging runs on **Render's free plan** in Singapore, kept awake by a free external pinger (UptimeRobot) on `/api/health`, with its own free Atlas cluster in a third Atlas project. Production stays on Railway Hobby with Railway's subdomain and email alerts (Section 11).
-- **Why:** a staging copy lets a change be tried on a real host and a real phone before production, and on Render's free plan it costs nothing. Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake; a check every 5 minutes keeps it awake, and one always-on service uses at most 744 of the 750 free hours a month. *Replaced (2026-11-10):* "local and production only", which rejected a staging environment for its cost.
+- **ID:** D-46. **Decided:** 2026-11-10; staging added 2026-12-31; real data on staging allowed 2027-01-02.
+- **Chosen:** local, **staging** and production. Staging runs on **Render's free plan** in Singapore, kept awake by a free external pinger (UptimeRobot) on `/api/health`, with its own free Atlas cluster in a third Atlas project. Production stays on Railway Hobby with Railway's subdomain and email alerts (Section 11). **Until production exists, staging also holds my real expenses,** so that daily use (Spec Rule 15) doesn't wait for paid hosting.
+- **Why:** a staging copy lets a change be tried on a real host and a real phone before production, and on Render's free plan it costs nothing. Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake; a check every 5 minutes keeps it awake, and one always-on service uses at most 744 of the 750 free hours a month. *Replaced (2026-11-10):* "local and production only", which rejected a staging environment for its cost. *Replaced (2026-12-31):* "staging holds only test data"; the app has to be used for real before production is paid for.
 - **Rejected:** *Railway's free plan for staging* (it sleeps after 5 to 10 minutes and Railway picks the region); *Koyeb's free plan* (a card hold, and only Frankfurt or Washington); *Fly.io* (without a card, machines stop after 5 minutes); *a custom domain; third-party error tracking; uptime monitoring for production.*
 - **Binds:** Sections 11.1, 11.2, 11.6 and 11.7; staging setup is issue `staging-render` (#231). Staging is not production: D-28's no-sleep rule and Section 11.9 apply to production only.
 
@@ -1322,7 +1322,7 @@ Words come from the glossary in SPEC.md: it's a "lending record", never a "loan"
 | Tests       | my machine and CI               | in-memory MongoDB (Section 10.2)          |
 | End-to-end  | my machine and CI, production build | in-memory MongoDB, with the test-only sign-in (Section 10.2) |
 
-Staging is where a change on `main` is tried on a real host and phone before production. It deploys from `main` once CI passes, like production, and holds only test data.
+Staging is where a change on `main` is tried on a real host and phone before production. It deploys from `main` once CI passes, like production. Until production exists it also holds my real expenses (D-46). Its free cluster has no automatic backups and every merge reaches it, so I download a backup about once a week, and tests that add or delete data run locally, not there.
 
 Atlas allows one free cluster per project, so development, staging and production use **three Atlas projects**. Development and staging data never touch production.
 
