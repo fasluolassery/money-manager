@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./HomePage.js";
+import { buildHomePeriods } from "./home-test-support.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => false }));
 
@@ -13,29 +14,30 @@ vi.mock("sonner", () => ({ toast }));
 
 let backupReminder: boolean;
 
+const TRANSACTION = {
+  id: "t1",
+  type: "expense",
+  amount: 35_000,
+  currency: "INR",
+  categoryId: "6730f1a2b3c4d5e6f7a8b901",
+  date: "2026-11-24",
+  payee: null,
+  note: null,
+  source: { kind: "manual" },
+  version: 1,
+};
 const home = () => ({
   balance: 0,
   month: "2026-11",
   spent: 0,
   income: 0,
   topCategories: [],
-  recent: [
-    {
-      id: "t1",
-      type: "expense",
-      amount: 35_000,
-      currency: "INR",
-      categoryId: "6730f1a2b3c4d5e6f7a8b901",
-      date: "2026-11-24",
-      payee: null,
-      note: null,
-      source: { kind: "manual" },
-      version: 1,
-    },
-  ],
+  recent: [TRANSACTION],
   billsDue: [],
   overdueLending: [],
   backupReminder,
+  periods: buildHomePeriods([TRANSACTION]),
+  hasTransactions: true,
 });
 
 beforeEach(() => {
@@ -100,7 +102,7 @@ describe("HomePage backup reminder", () => {
     backupReminder = false;
     renderHome();
 
-    expect(await screen.findByRole("region", { name: "Recent" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Latest" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Time for a backup" })).toBeNull();
   });
 });

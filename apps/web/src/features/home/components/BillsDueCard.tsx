@@ -37,15 +37,17 @@ export function BillsDueCard({ bills, today }: BillsDueCardProps) {
                 {dueLabel(bill.nextDueDate, today)}
               </Badge>
             </span>
-            <Amount paise={bill.amount} variant="expense" className="ml-auto" />
-            <Button
-              variant="secondary"
-              className="h-11 min-w-11"
-              onClick={() => setPaying(bill)}
-              aria-label={`Pay ${bill.name}`}
-            >
-              Pay
-            </Button>
+            <span className="ml-auto flex items-center gap-3">
+              <Amount paise={bill.amount} variant="expense" />
+              <Button
+                variant="secondary"
+                className="h-11 min-w-11"
+                onClick={() => setPaying(bill)}
+                aria-label={`Pay ${bill.name}`}
+              >
+                Pay
+              </Button>
+            </span>
           </li>
         ))}
       </ul>

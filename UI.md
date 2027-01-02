@@ -126,8 +126,8 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 ### 2.7 Check this month's spending
 
-1. On Home, tap the top card (balance and **Spent in November**).
-2. Reports opens for the current month (Spec Rule 12).
+1. Home opens on **Spent in November**. Swipe its card, or press a dot, for this week and today; **Where it went** and **Latest** follow.
+2. Tap the month's card. Reports opens for the current month (Spec Rule 12).
 
 ## 3. Wireframes
 
@@ -140,38 +140,40 @@ Low-fidelity layouts: they fix **what goes where**, not colours or exact sizes (
 │ Hi Save             (⇄)(◔)(▦)(⚙︎)  │  History, Reports, Plan, Settings
 │                                    │
 │ ┌────────────────────────────────┐ │
-│ │ Spent in November              │ │
-│ │ ₹18,450                        │ │  ← biggest number on screen
-│ │ ────────────────────────────── │ │
-│ │ Balance       Income           │ │
-│ │ ₹42,300       +₹55,000         │ │
+│ │       Spent in November        │ │  swipe: month, week, today
+│ │           ₹18,450              │ │  ← biggest number on screen
+│ │   █                            │ │
+│ │   █     ▆            ▂         │ │
+│ │  1–7  8–14  15–21  22–28  29–30│ │
 │ └────────────────────────────────┘ │
-│                                    │
-│ Top categories                     │
+│              ●  ○  ○               │  a button each
 │ ┌────────────────────────────────┐ │
+│ │ In hand now  Income in November│ │
+│ │ ₹42,300      +₹55,000          │ │
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ Bills due                      │ │
+│ │ 🧾 Electricity  in 2 days [Pay]│ │
+│ │ 🧾 Internet     overdue   [Pay]│ │  overdue in alert colour
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ Overdue lending                │ │
+│ │ 🤝 Rahul owes you      ₹2,000  │ │
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ Where it went         November │ │
+│ │ ██████████ ██████ ███ ██       │ │
 │ │ 🍔 Food            ₹6,200  34% │ │
 │ │ 🏠 Rent            ₹5,000  27% │ │
-│ │ 🚌 Transport       ₹2,100  11% │ │
+│ │ …                              │ │
+│ │    Everything else ₹2,100  11% │ │
 │ └────────────────────────────────┘ │
-│                                    │
-│ Recent                     See all │
 │ ┌────────────────────────────────┐ │
+│ │ Latest                 See all │ │
 │ │ 🍔 Swiggy      Today     ₹350  │ │
 │ │ 💼 Salary      1 Nov  +₹55,000 │ │
 │ │ …                              │ │
 │ └────────────────────────────────┘ │
-│                                    │
-│ Bills due                          │
-│ ┌────────────────────────────────┐ │
-│ │ 🧾 Electricity  in 2 days [Pay]│ │
-│ │ 🧾 Internet     overdue   [Pay]│ │  overdue in alert colour
-│ └────────────────────────────────┘ │
-│                                    │
-│ Overdue lending                    │
-│ ┌────────────────────────────────┐ │
-│ │ 🤝 Rahul owes you      ₹2,000  │ │
-│ └────────────────────────────────┘ │
-│                                    │
 │ ┌────────────────────────────────┐ │
 │ │ ⤓ Time for a backup  [Download]│ │
 │ └────────────────────────────────┘ │
@@ -180,7 +182,9 @@ Low-fidelity layouts: they fix **what goes where**, not colours or exact sizes (
 └────────────────────────────────────┘
 ```
 
-Tapping the top card opens Reports for this month (flow 2.7). The four round buttons lead to the other sections, and stay while Home's figures load.
+**The period card** is three pages side by side: this month, this week and today. It opens on the month, and the next page's edge shows that there is more. Its bars are the month's blocks of days, the week's days, or today's biggest categories. The dots under it do the same as swiping. **Where it went** and **Latest** follow the chosen period; **In hand now** and the month's income don't change. Once the card has scrolled out of view, its label and amount are in the dark part, above Add expense.
+
+Tapping the month's card opens Reports for this month (flow 2.7). The four round buttons lead to the other sections, and stay while Home's figures load.
 
 Every other page has a round **Back** button before its title. It returns to the page I came from, or to Home if I opened the page directly. Switching Plan's tabs isn't a step for Back.
 
@@ -367,18 +371,19 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 │ Outgo        │                                                  │
 │              │  Hi Save                                         │
 │ ⌂ Home       │  ┌──────────────────────┐ ┌──────────────────────┐│
-│ ⇄ History    │  │ Spent in November    │ │ Bills due            ││
-│ ◔ Reports    │  │ ₹18,450              │ │ Electricity  [Pay]   ││
-│ ◫ Plan       │  │ Balance    Income    │ │ Internet     [Pay]   ││
+│ ⇄ History    │  │ [Month| Week | Day ] │ │ Bills due            ││
+│ ◔ Reports    │  │  Spent in November   │ │ Electricity  [Pay]   ││
+│ ◫ Plan       │  │  ₹18,450   █ ▆ ▂     │ │ Internet     [Pay]   ││
 │(＋Add expense)│  └──────────────────────┘ └──────────────────────┘│
 │              │  ┌──────────────────────┐ ┌──────────────────────┐│
-│              │  │ Top categories       │ │ Recent               ││
-│              │  │ …                    │ │ …                    ││
+│              │  │ In hand now   Income │ │ Latest               ││
+│              │  ├──────────────────────┤ │ …                    ││
+│              │  │ Where it went        │ │                      ││
 │ ⚙︎ Settings   │  └──────────────────────┘ └──────────────────────┘│
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar, and cards in two columns. The sidebar is the laptop's dark part (Section 1.3): slim rows with thin icons, a `panel-raised` highlight on the open section, **Add expense** under the daily sections, and Settings at the bottom. Pages inside a section (a bill, goal or lending record, the Trash, Categories) keep their Back button. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. History becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar, and cards in two columns. On laptops a **Month, Week, Day** switch in the period card takes the place of swiping. The sidebar is the laptop's dark part (Section 1.3): slim rows with thin icons, a `panel-raised` highlight on the open section, **Add expense** under the daily sections, and Settings at the bottom. Pages inside a section (a bill, goal or lending record, the Trash, Categories) keep their Back button. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. History becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -583,7 +588,7 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 | Style      | Size / line height | Weight   | Used for                                  |
 | ---------- | ------------------ | -------- | ----------------------------------------- |
 | `amount-xl`| 48 / 56            | Semibold | the amount being typed in the Add form    |
-| `display`  | 40 / 44            | Semibold | the hero number on Home                   |
+| `display`  | 40 / 44            | Semibold | the hero number on Home; smaller when the amount is too long for its card |
 | `title`    | 24 / 32; 28 / 36 on laptops | Semibold | screen titles, the main amount on a record's page |
 | `heading`  | 18 / 26            | Semibold | card and section headings, totals          |
 | `body`     | 16 / 24            | Regular  | body text, list rows, **all inputs**      |
@@ -740,6 +745,8 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Money and data**
 
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
+- **`PeriodCard`**: Home's spending for the month, the week or today, with **`Bars`** (Section 3.1). Bars are `primary` on `surface-muted`, against the largest one; screen readers get each bar's name and amount.
+- **`SplitBar`**: one bar split by category, above the list with the same amounts, so screen readers skip it.
 - **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add form it uses `amount-xl`.
 - **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
 - **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category, unless it's the title, · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).

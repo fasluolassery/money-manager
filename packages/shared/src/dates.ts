@@ -182,6 +182,11 @@ export function formatMonthName(month: Month): string {
   });
 }
 
+/** "Monday", for a day of the week's bars (FR-12.3). */
+export function weekdayName(date: CalendarDate): string {
+  return new Date(utcDay(date)).toLocaleString("en-IN", { weekday: "long", timeZone: "UTC" });
+}
+
 /** "10/11/2026" (DD/MM/YYYY), for forms (Spec Rule 14). */
 export function formatFormDate(date: CalendarDate): string {
   const { year, month, day } = splitDate(date);

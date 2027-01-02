@@ -239,6 +239,14 @@
   font-weight: 600;
   letter-spacing: -0.04em;
 }
+/* `display`, or smaller when the amount is too long for its container (UI.md 4.2): a character is
+   about 0.6em wide. `--characters` is the amount's length. */
+@utility text-display-fit {
+  font-size: min(2.5rem, calc(165cqw / var(--characters)));
+  line-height: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
 @utility text-title {
   font-size: 1.5rem;
   line-height: 2rem;
