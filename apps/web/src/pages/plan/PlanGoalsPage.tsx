@@ -1,6 +1,7 @@
-import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
+import { DEFAULT_TIMEZONE, sumPaise, todayIn } from "@money-manager/shared";
 import { useState } from "react";
 import { PlanLayout } from "@/app/layout/PlanLayout.js";
+import { TotalCard } from "@/components/BigAmount.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
@@ -49,6 +50,10 @@ export default function PlanGoalsPage() {
   } else {
     body = (
       <>
+        <TotalCard
+          label="Saved so far"
+          paise={sumPaise([...active.data, ...completed.data].map((goal) => goal.saved))}
+        />
         <ul className={CARD_LIST_CLASS} aria-label="Active goals">
           {active.data.map((goal) => (
             <li key={goal.id}>

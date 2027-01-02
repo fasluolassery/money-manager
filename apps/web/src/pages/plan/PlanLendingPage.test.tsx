@@ -42,7 +42,13 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-24T10:00:00.000Z"));
   records = [RAHUL, VIKRAM];
   calls = stubApi({
-    "/lending": (call) => (call.url.includes("status=settled") ? [] : records),
+    "/lending": (call) => {
+      if (call.url.includes("status=settled")) return [];
+      const direction = /direction=(\w+)/.exec(call.url)?.[1];
+      return direction === undefined
+        ? records
+        : records.filter((record) => (record as { direction: string }).direction === direction);
+    },
     "/lending/people": () => ({ people: ["Rahul"] }),
     "POST /lending": (call) => lendingResponse({ ...(call.body as object), repayments: [] }),
   });
@@ -82,20 +88,6 @@ describe("PlanLendingPage", () => {
     expect(listCalls()[0]?.url).toBe("/api/v1/lending?status=open");
   });
 
-  it("[FR-8.16] filters by direction and by open or settled", async () => {
-    renderPage();
-    await screen.findByRole("list", { name: "Lending records" });
-
-    await userEvent.click(screen.getByRole("radio", { name: "Borrowed" }));
-    await waitFor(() =>
-      expect(listCalls().at(-1)?.url).toBe("/api/v1/lending?direction=borrowed&status=open"),
-    );
-    await userEvent.click(screen.getByRole("radio", { name: "Settled" }));
-
-    expect(await screen.findByText("No records match these filters.")).toBeTruthy();
-    expect(listCalls().at(-1)?.url).toBe("/api/v1/lending?direction=borrowed&status=settled");
-  });
-
   it("[FR-12.6] shows the invitation when there are no records at all", async () => {
     records = [];
     renderPage();
@@ -126,6 +118,36 @@ describe("PlanLendingPage", () => {
       dueDate: null,
       idempotencyKey: expect.any(String),
     });
+  });
+});
+
+describe("PlanLendingPage: the filters and the total", () => {
+  it("[FR-8.16] filters by direction and by open or settled", async () => {
+    renderPage();
+    await screen.findByRole("list", { name: "Lending records" });
+
+    await userEvent.click(screen.getByRole("radio", { name: "Borrowed" }));
+    await waitFor(() =>
+      expect(listCalls().at(-1)?.url).toBe("/api/v1/lending?direction=borrowed&status=open"),
+    );
+    await userEvent.click(screen.getByRole("radio", { name: "Settled" }));
+
+    expect(await screen.findByText("No records match these filters.")).toBeTruthy();
+    expect(listCalls().at(-1)?.url).toBe("/api/v1/lending?direction=borrowed&status=settled");
+  });
+
+  it("[FR-12.6] [FR-8.16] starts with what is coming back, or what I owe for Borrowed", async () => {
+    renderPage();
+    const coming = (await screen.findByText("Coming back to you")).parentElement;
+    expect(coming?.textContent).toContain("₹2,000");
+
+    await userEvent.click(screen.getByRole("radio", { name: "Settled" }));
+    expect(await screen.findByText("No records match these filters.")).toBeTruthy();
+    expect(screen.getByText("Coming back to you").parentElement?.textContent).toContain("₹2,000");
+
+    await userEvent.click(screen.getByRole("radio", { name: "Borrowed" }));
+    const owed = (await screen.findByText("You still owe")).parentElement;
+    expect(owed?.textContent).toContain("₹2,000");
   });
 });
 

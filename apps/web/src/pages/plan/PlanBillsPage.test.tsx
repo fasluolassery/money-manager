@@ -111,6 +111,24 @@ describe("PlanBillsPage", () => {
     expect(rows[3]?.className).toContain("opacity-60");
   });
 
+  it("[FR-12.6] starts with what is due in the next 14 days, without paused bills", async () => {
+    // Overdue and the 14th day count; the 15th and paused ones don't.
+    bills.push(
+      { ...bill("6730f1a2b3c4d5e6f7a8b9e6", "Rent", "2026-12-08", "later"), amount: 1_200_000 },
+      { ...bill("6730f1a2b3c4d5e6f7a8b9e7", "Gas", "2026-12-09", "later"), amount: 90_000 },
+    );
+    renderPage();
+
+    const total = (await screen.findByText("Due in the next 14 days")).parentElement;
+    expect(total?.textContent).toContain("₹13,998");
+  });
+
+  it("[FR-7.9] an overdue bill says so in the alert colour", async () => {
+    renderPage();
+
+    expect((await screen.findByText("3 days overdue")).classList.contains("text-alert")).toBe(true);
+  });
+
   it("[FR-12.6] shows the empty state when there are no bills", async () => {
     bills = [];
     renderPage();

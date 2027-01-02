@@ -1,6 +1,7 @@
-import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
+import { DEFAULT_TIMEZONE, sumPaise, todayIn } from "@money-manager/shared";
 import { useState } from "react";
 import { PlanLayout } from "@/app/layout/PlanLayout.js";
+import { TotalCard } from "@/components/BigAmount.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
@@ -57,6 +58,23 @@ function Filters({
 }
 
 /**
+ * What others still owe me or, for Borrowed, what I still owe. It follows the direction only:
+ * settled records have nothing left.
+ */
+function OpenTotal({ direction }: { direction: LendingFilters["direction"] }) {
+  const { data } = useLendingRecords({ direction: "all", status: "open" });
+  if (data === undefined) return null;
+  const counted = direction === "borrowed" ? "borrowed" : "lent";
+  const left = data.filter((record) => record.direction === counted);
+  return (
+    <TotalCard
+      label={counted === "borrowed" ? "You still owe" : "Coming back to you"}
+      paise={sumPaise(left.map((record) => record.remaining))}
+    />
+  );
+}
+
+/**
  * Plan → Lending (UI.md 3.5, FR-12.6, FR-8.16): one list of records, filtered by direction and
  * by open (overdue included) or settled. ＋ New opens the record form; Add still
  * adds a transaction (Spec Rule 4).
@@ -68,6 +86,10 @@ export default function PlanLendingPage() {
   // Only an empty filtered list asks whether there are any records at all.
   const filteredEmpty = records.data?.length === 0;
   const any = useLendingRecords(null, filteredEmpty);
+  // Until that answer is in, an empty open list is taken as none, so no ₹0 flashes by.
+  const noneYet =
+    any.data?.length === 0 ||
+    (filteredEmpty && any.data === undefined && filters.status === "open");
   const { data: me } = useMe();
   const [adding, setAdding] = useState(false);
   const showSkeleton = useDelayedLoading(records.isPending);
@@ -107,6 +129,7 @@ export default function PlanLendingPage() {
 
   return (
     <PlanLayout onNew={() => setAdding(true)}>
+      {!noneYet && <OpenTotal direction={filters.direction} />}
       <Filters filters={filters} onChange={setFilters} />
       {body}
       <LendingFormSheet record={null} open={adding} onOpenChange={setAdding} />

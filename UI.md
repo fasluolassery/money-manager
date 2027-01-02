@@ -295,24 +295,32 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 ```text
 ┌────────────────────────────────────┐
 │ (‹) Plan                           │
-│ [ Bills | Goals | Lending ]        │  tabs
 │                                    │
-│ Bills tab:                         │
+│ Bills:                             │
+│ ┌────────────────────────────────┐ │
+│ │     Due in the next 14 days    │ │  each list starts with its total
+│ │            ₹2,799              │ │
+│ └────────────────────────────────┘ │
 │ ┌────────────────────────────────┐ │
 │ │ 🧾 Internet  overdue    ₹999   │ │
 │ │ 🧾 Electricity 12 Nov  ₹1,800  │ │
-│ │ 🧾 Netflix   20 Nov      ₹649  │ │
 │ │ 🧾 Insurance paused    ₹2,400  │ │  muted
 │ └────────────────────────────────┘ │
 │                                    │
-│ Goals tab:                         │
+│ Goals:                             │
+│ ┌────────────────────────────────┐ │
+│ │    Saved so far · ₹14,000      │ │
+│ └────────────────────────────────┘ │
 │ ┌────────────────────────────────┐ │
 │ │ 🏖️ Goa trip                    │ │
 │ │ █████████████████████░░░░░░░░░ │ │
 │ │ ₹14,000 of ₹20,000  ₹6,000 to go · 45 days left │ │
 │ └────────────────────────────────┘ │
 │                                    │
-│ Lending tab:                       │
+│ Lending:                           │
+│ ┌────────────────────────────────┐ │
+│ │  Coming back to you · ₹2,000   │ │
+│ └────────────────────────────────┘ │
 │ [All | Lent | Borrowed]            │
 │ [Open | Settled]                   │  one row on laptops
 │ ┌────────────────────────────────┐ │
@@ -321,11 +329,18 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 │ │ ₹3,000 of ₹5,000               │ │
 │ └────────────────────────────────┘ │
 ├────────────────────────────────────┤
+│ [   Bills   |  Goals  |  Lending ] │  the switch
 │ (       ＋ New            )  (＋)  │  New adds to the open tab; ＋ adds an expense
 └────────────────────────────────────┘
 ```
 
-The round **＋** always adds a transaction (Spec Rule 4). **＋ New** beside it adds a bill, goal or lending record; on laptops it is beside the page's title.
+**The totals**
+
+- **Due in the next 14 days:** every bill due by then, overdue ones included. Paused bills don't count.
+- **Saved so far:** what all the goals have saved, completed ones included.
+- **Coming back to you:** what is left on everything I lent. With **Borrowed** chosen it is **You still owe**. Open or Settled doesn't change it.
+
+The round **＋** always adds a transaction (Spec Rule 4). **＋ New** beside it adds a bill, goal or lending record. On a phone held sideways the switch and the buttons share one row. On laptops the switch is under the page's title and **＋ New** beside it.
 
 ### 3.6 Detail screens (phone)
 
@@ -760,6 +775,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
 - **`PeriodCard`**: Home's spending for the month, the week or today, with **`Bars`** (Section 3.1). Bars are `primary` on `surface-muted`, against the largest one; screen readers get each bar's name and amount.
+- **`BigAmount`**: a page's main figure, a small label over a big centred amount; **`TotalCard`** is a card with one, at the top of each Plan list.
 - **`SplitBar`**: one bar split by category, above the list with the same amounts, so screen readers skip it.
 - **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). On the Add page and a transaction's page it is `amount-hero`, centred and without a box.
 - **`AmountKeypad`**: the app's own number keys, in the dark part of the Add page and of a transaction's page, so the phone's keyboard stays away (`inputmode="none"`) and nothing jumps. Keys are 60px tall. A key that would give a third decimal or more than ₹1,00,00,000 does nothing. The amount is still a real field: a keyboard types into it, and screen readers hear the new amount after each key.
@@ -781,7 +797,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Containers**
 
 - **`ResponsiveDrawer`**: a **Dialog**: a page of its own below the `md` breakpoint, with a round **Back** button beside its title (the Add page has **Close** or **Back** beside Expense | Income instead), and a centred window from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the form's actions (`SheetSubmit`: the main button, and Delete under it when editing) are the dark part at the bottom; the fields scroll behind it, it stays above the keyboard, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a form or a confirmation, and never leaves the page under it.
-- **`PageFrame`**: every page in the app: Back (Section 3.1), the title, a corner for a small action such as Trash or Edit, and the page's main actions, which are in the dark part on phones and beside the title on laptops. Titles are always at the same height, in `heading` on phones and `title` on laptops. On the Plan lists, **`PlanLayout`** adds the tabs under it.
+- **`PageFrame`**: every page in the app: Back (Section 3.1), the title, a corner for a small action such as Trash or Edit, and the page's main actions, which are in the dark part on phones and beside the title on laptops. Titles are always at the same height, in `heading` on phones and `title` on laptops. On the Plan lists, **`PlanLayout`** adds the tabs: above the actions on phones, under the title on laptops.
 - **`BottomPanel`**: the dark part at a phone's bottom (Section 1.3), under the scrolling page. It reaches up 30px, so the page shows behind its round corners, and clears the gesture bar. Each page brings its own, so a leaving page takes it along and two are never shown.
 - **`AddButton`**: Add expense in the dark part: wide on its own, or a round ＋ beside other actions. Laptops have it in the sidebar.
 - **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.

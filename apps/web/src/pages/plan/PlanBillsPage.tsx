@@ -1,6 +1,7 @@
 import { DEFAULT_TIMEZONE, todayIn } from "@money-manager/shared";
 import { useState } from "react";
 import { PlanLayout } from "@/app/layout/PlanLayout.js";
+import { TotalCard } from "@/components/BigAmount.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { Card } from "@/components/ui/card.js";
@@ -9,6 +10,7 @@ import { useBills } from "@/features/bills/api.js";
 import { billLook } from "@/features/bills/bill-look.js";
 import { BillCard } from "@/features/bills/components/BillCard.js";
 import { BillFormSheet } from "@/features/bills/components/BillFormSheet.js";
+import { DUE_SOON_DAYS, dueSoonTotal } from "@/features/bills/due-soon.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
@@ -48,15 +50,21 @@ export default function PlanBillsPage() {
     );
   } else {
     body = (
-      <Card className="overflow-hidden">
-        <ul className="flex flex-col divide-y divide-border" aria-label="Bills">
-          {bills.data.map((bill) => (
-            <li key={bill.id}>
-              <BillCard bill={bill} look={billLook(bill, categories)} today={today} />
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <>
+        <TotalCard
+          label={`Due in the next ${DUE_SOON_DAYS} days`}
+          paise={dueSoonTotal(bills.data, today)}
+        />
+        <Card className="overflow-hidden">
+          <ul className="flex flex-col divide-y divide-border" aria-label="Bills">
+            {bills.data.map((bill) => (
+              <li key={bill.id}>
+                <BillCard bill={bill} look={billLook(bill, categories)} today={today} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </>
     );
   }
 

@@ -1,7 +1,6 @@
-import { formatRupees, type HomeResponse, type Paise } from "@money-manager/shared";
-import type { CSSProperties } from "react";
+import type { HomeResponse, Paise } from "@money-manager/shared";
 import { Link } from "react-router";
-import { Amount } from "@/components/Amount.js";
+import { BigAmount } from "@/components/BigAmount.js";
 import { type PeriodKey, periodBars, spentLabel } from "@/features/home/periods.js";
 import { useCountUp } from "@/lib/use-count-up.js";
 import { Bars } from "./Bars.js";
@@ -16,25 +15,19 @@ export function PeriodFigures({ home, period }: { home: HomeResponse; period: Pe
   const label = spentLabel(period, home.month);
   const bars = periodBars(home, period);
   return (
-    <div className="@container flex flex-col gap-4">
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-label text-text-muted">
-          {period === "month" ? (
+    <div className="flex flex-col gap-4">
+      <BigAmount
+        paise={spent}
+        label={
+          period === "month" ? (
             <Link to={`/reports?month=${home.month}`} className="after:absolute after:inset-0">
               {label}
             </Link>
           ) : (
             label
-          )}
-        </span>
-        {/* The size sits on a wrapper: merged into Amount, it would drop the amount's colour. */}
-        <span
-          className="text-display-fit"
-          style={{ "--characters": formatRupees(spent).length } as CSSProperties}
-        >
-          <Amount paise={spent} variant="total" />
-        </span>
-      </div>
+          )
+        }
+      />
       {bars.length > 0 ? (
         <Bars bars={bars} />
       ) : (

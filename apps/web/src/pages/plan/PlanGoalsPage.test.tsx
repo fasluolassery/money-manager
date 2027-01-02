@@ -71,6 +71,14 @@ describe("PlanGoalsPage", () => {
     expect(within(completed).queryByText(/to go/)).toBeNull();
   });
 
+  it("[FR-12.6] starts with what every goal has saved so far", async () => {
+    stubApi({ "status=active": () => [GOA, LATE], "status=completed": () => [DONE] });
+    renderGoals();
+
+    const total = (await screen.findByText("Saved so far")).parentElement;
+    expect(total?.textContent).toContain("₹38,000");
+  });
+
   it("[FR-6.7] with no goals it invites me to add one", async () => {
     stubApi({ "status=active": () => [], "status=completed": () => [] });
     renderGoals();
