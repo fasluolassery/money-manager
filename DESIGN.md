@@ -1497,7 +1497,7 @@ Who owns what, so a rule has exactly one home. "Owns" means the module is the on
 | `db/` | client, transactions helper, indexes, validators, driver-error translation | FR-2.1, FR-9.9, FR-9.11, FR-9.12, FR-11.1 |
 | Deployment (Section 11) | the cloud database and the always-on server | FR-2.2, FR-10.1, FR-10.2 |
 | `app.ts`, `main.ts` | serving the web app, headers, caching, health | FR-10.6, FR-10.11, FR-11.2, FR-11.3 |
-| `packages/shared` | money and date helpers, schemas, error catalogue | FR-9.2, FR-9.4, FR-9.5, FR-14.1–FR-14.6 |
+| `packages/shared` | money and date helpers, schemas, error catalogue | FR-9.2, FR-9.4, FR-9.5, FR-14.1–FR-14.7 |
 | `apps/web` | every screen, component and flow (UI.md) | FR-3.1–FR-3.8, FR-4.6–FR-4.9, FR-12.1–FR-12.7 |
 
 ### 14.3 Dependency direction

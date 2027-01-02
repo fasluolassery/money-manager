@@ -120,5 +120,21 @@
   "focus-ring-everywhere": 251,
   "day-total-money": 252,
   "sheets-on-phone": 256,
-  "phone-polish": 258
+  "phone-polish": 258,
+  "redesign-rules": 260,
+  "redesign-look": 261,
+  "redesign-full-pages": 262,
+  "redesign-navigation": 263,
+  "redesign-home-api": 264,
+  "redesign-home": 265,
+  "redesign-add": 266,
+  "redesign-history": 267,
+  "redesign-plan": 268,
+  "redesign-records": 269,
+  "redesign-forms": 270,
+  "redesign-reports": 271,
+  "redesign-icons": 272,
+  "redesign-settings": 273,
+  "redesign-check": 274,
+  "redesign-tidy": 275
 }

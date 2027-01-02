@@ -4,6 +4,8 @@ This document describes how the app **looks, feels and behaves** for the person 
 
 ## 1. Design principles
 
+> **The redesign (D-24, 2027-01-02) is being built one screen at a time.** This section is the new direction. Sections 2 to 9 describe what the app does now, and each redesign issue changes its own parts of them. The whole design is in `docs/superpowers/specs/2027-01-02-redesign-design.md`.
+
 Every screen, component and animation is checked against these principles. When two of them conflict, the one higher in the list wins.
 
 ### 1.1 Fast first
@@ -18,12 +20,14 @@ Amounts are the most important thing on any screen.
 - Amounts use **tabular figures**, so digits line up in lists and columns.
 - Amounts are never truncated. If space runs out, the label next to the amount shrinks, not the amount.
 
-### 1.3 Friendly, not childish
+### 1.3 Plain and calm
 
-The app has a warm, playful personality, in the spirit of Monzo and Notion:
+**White cards are for reading. The dark part is for pressing.**
 
-- Rounded shapes, soft colours and generous corner radius.
-- Every category has an **icon in its own colour** (e.g. an orange burger for Food), chosen by me and changeable. The wireframes in this file use emoji to stand for those icons.
+- On phones the dark part is at the bottom and holds the screen's main actions; on laptops it is the sidebar. A screen with nothing to press has none on a phone.
+- One big number on a screen, and one accent colour: violet.
+- Rounded cards on a soft background, with no borders or shadows.
+- Every category has an **icon**, in the text colour, chosen by me and changeable. The wireframes in this file use emoji to stand for those icons.
 - Copy is warm and plain, never jargon (Section 9).
 - **Small celebrations for good moments**: completing a savings goal, settling a lending record, paying a bill on time. Never for spending.
 
@@ -39,17 +43,15 @@ Money is stressful; the app is not.
 
 ### 1.5 Comfortable and one-handed
 
-In the spirit of Apple Wallet and Material You:
-
 - Comfortable density: fewer items per screen, generous spacing, large touch targets (at least 44×44px).
-- On phones, the main actions sit in the bottom half of the screen, within thumb reach. The Add button, sheet actions and Save buttons are at the bottom.
+- On phones, the main actions sit in the bottom half of the screen, within thumb reach. Add, Save and a record's actions are in the dark part at the bottom.
 - One clear focus per screen; secondary details are one tap away, not crammed in.
 
 ### 1.6 Consistent
 
 The same thing always works the same way:
 
-- Creating and editing always happens in a sheet (phone) or dialog (laptop).
+- Creating and editing always happens on a full page (phone) or in a dialog (laptop).
 - Destructive actions always ask for confirmation, or offer Undo when the action can be undone.
 - The same component is used for the same job everywhere (one `MoneyInput`, one `CategoryPicker`, one empty-state pattern).
 

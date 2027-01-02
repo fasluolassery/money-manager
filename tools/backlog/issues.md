@@ -1233,7 +1233,7 @@ key: m3-signoff
 title: Milestone 3 sign-off and two weeks of daily use
 milestone: m3
 labels: type: chore | size: S
-deps: tx-filters, reports-screen, home-month
+deps: tx-filters, reports-screen, home-month, m2-signoff
 implements: FR-1.1
 decisions: D-01
 
@@ -3799,3 +3799,420 @@ D-46 rejected a staging environment. On 2026-12-31 the choice changed to a free 
 ## Out of scope
 
 - Creating the Render, Atlas or UptimeRobot accounts ({{staging-render}}).
+
+@@@ issue
+key: redesign-rules
+title: Record the redesign's rules
+milestone: m2
+labels: type: docs | size: M
+flags: nocode
+implements: FR-14.7
+decisions: D-10, D-24
+
+## Context
+
+The owner chose a new look and new behaviour from mockups on 2027-01-02. Decisions and requirements change before any code does. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- SPEC: D-10, D-24, FR-4.6, FR-4.7, FR-4.9, FR-5.3, FR-5.4, FR-5.14, FR-12.1 to FR-12.4, and the new FR-14.7 (week).
+- UI.md 1: the new direction. Each later issue changes its own parts of Sections 2 to 9.
+- The design, the plan and one issue for each step.
+
+## Acceptance criteria
+
+- [ ] Every decision and requirement the redesign changes carries the new text, and the two decisions their new date.
+- [ ] The design and the plan are in the repository.
+- [ ] Every step of the plan has an issue.
+
+@@@ issue
+key: redesign-look
+title: Use the redesign's colours, font and shapes
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-rules
+flags: ui
+implements: none
+decisions: D-24, D-26
+
+## Context
+
+The new look starts with the tokens every screen uses. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The colour tokens of the design's Look table, light and dark, with a token scope for components on the dark part.
+- Onest in place of Inter, if it has the rupee sign and digits of one width.
+- Card, button and type sizes, the browser bar and the manifest colours.
+- UI.md 4.1 to 4.5 and 4.11.
+
+## Acceptance criteria
+
+- [ ] A test checks that every text pair reaches 4.5:1 and bars reach 3:1, in both themes.
+- [ ] Every screen still works in both themes at 390px and 1280px.
+- [ ] First-load JavaScript stays within 200 KB.
+
+@@@ issue
+key: redesign-full-pages
+title: Open forms as full pages on phones
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-look
+flags: ui
+implements: FR-3.2
+decisions: D-24
+
+## Context
+
+Forms open as bottom sheets on phones. The redesign opens them as full pages, with Save in the dark part. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- `ResponsiveDrawer`'s phone layout, `SheetSubmit`, and the vaul library's removal.
+- DESIGN 8.6 and UI.md 1.6, 5.3, 5.5.
+
+## Acceptance criteria
+
+- [ ] On a phone a form fills the screen with a Back button and its title; on a laptop it is a centred window.
+- [ ] The phone's back button closes the form and stays on the screen behind it.
+- [ ] Save is visible and works with the keyboard open at 390 by 420.
+- [ ] First-load JavaScript is smaller than before.
+
+@@@ issue
+key: redesign-navigation
+title: Replace the tab bar with a bottom part and Back
+milestone: m2
+labels: type: feature | area: web | size: L
+deps: redesign-full-pages
+flags: ui
+implements: FR-12.1, FR-12.2, FR-4.6
+decisions: D-24
+
+## Context
+
+The tab bar and the floating button go. Home leads to the other sections, and each screen's actions sit in the dark part. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The bottom part, the page frame with Back, the round section buttons on Home, and the dark sidebar with Add.
+- DESIGN 8.6, 8.9 and UI.md 4.8, 4.9, 5.3.
+
+## Acceptance criteria
+
+- [ ] Home has round buttons to History, Reports, Plan and Settings on a phone.
+- [ ] Back returns to the screen I came from, or Home when the screen was opened directly.
+- [ ] Switching Plan's tabs isn't a step for Back.
+- [ ] Add is in the bottom part of Home, History, Reports and Plan, and in the laptop's sidebar.
+- [ ] Two bottom parts are never on screen at once.
+
+@@@ issue
+key: redesign-home-api
+title: Send Home's month, week and today
+milestone: m2
+labels: type: feature | area: api | area: shared | size: M
+deps: redesign-rules
+flags: api, property
+implements: FR-12.3, FR-14.7
+decisions: D-24
+
+## Context
+
+Home will show spending for the month, the week and today. The server only sends the month. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- `GET /home` gains `periods` (month, week, day) and `hasTransactions`; its present fields stay.
+- `weekBounds` and `monthBlocks` in `dates.ts`.
+- DESIGN 6.5.
+
+## Acceptance criteria
+
+- [ ] A week that crosses a month or a year counts both sides, and the month only its own.
+- [ ] The bars add up to the period's spending.
+- [ ] The five biggest categories are listed, and the rest is one amount.
+- [ ] Today and the week follow my timezone.
+- [ ] The fields Home sends now are unchanged.
+
+@@@ issue
+key: redesign-home
+title: Redesign Home
+milestone: m2
+labels: type: feature | area: web | size: L
+deps: redesign-navigation, redesign-home-api
+flags: ui
+implements: FR-12.3, FR-9.13
+decisions: D-24
+
+## Context
+
+Home's new layout: a swipe card for the month, the week and today, with money in hand and income under it. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The period card, the in hand card, where it went, latest, and the other cards in their new order.
+- UI.md 2.7, 3.1, 3.8.
+
+## Acceptance criteria
+
+- [ ] It opens on the month; swiping shows the week, then today, and the cards below follow.
+- [ ] In hand and this month's income are seen without scrolling and don't change with the period.
+- [ ] The amount moves to the bottom part when its card is out of view.
+- [ ] The periods can be chosen without swiping.
+- [ ] ₹99,99,999.99 isn't cut off at 320px.
+- [ ] An account with nothing spent this month shows ₹0; a new account shows the first-time message.
+
+@@@ issue
+key: redesign-add
+title: Add an expense in two steps
+milestone: m2
+labels: type: feature | area: web | size: L
+deps: redesign-navigation
+flags: ui
+implements: FR-4.7, FR-4.9, FR-4.13, FR-4.14
+decisions: D-24
+
+## Context
+
+Adding is the most used flow. It becomes an amount, Next, and a category that saves. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The keypad, the two steps on phones, and one window on laptops.
+- UI.md 2.1, 3.2, 7.
+
+## Acceptance criteria
+
+- [ ] Amount, Next and a category save an expense, with Undo for 6 seconds.
+- [ ] Tapping a category twice saves once.
+- [ ] A failed save keeps everything, and Retry never makes a second expense.
+- [ ] A keyboard and a screen reader can do all of it.
+- [ ] At 740 by 360 Next can be reached, and with 24 categories the last one can be tapped.
+- [ ] Adding takes under 5 seconds.
+
+@@@ issue
+key: redesign-history
+title: Redesign History and one expense
+milestone: m2
+labels: type: feature | area: web | size: L
+deps: redesign-add
+flags: ui
+implements: FR-12.4, FR-5.1, FR-5.10
+decisions: D-24
+
+## Context
+
+The transaction list, its filters and the edit form in the new look, under the name History. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- Day cards, the search and filter page, and the page of one expense.
+- UI.md 2.2, 3.3, 4.9, 9.
+
+## Acceptance criteria
+
+- [ ] Each day is a card with its total.
+- [ ] Search or filter opens from the bottom part and says how many filters are on.
+- [ ] An expense opens on its own page; the button says Save changes after any change.
+- [ ] Bill and lending transactions stay read-only.
+- [ ] Swiping a row still deletes it, with Undo.
+
+@@@ issue
+key: redesign-plan
+title: Redesign Plan
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-navigation
+flags: ui
+implements: FR-12.6, FR-8.16
+decisions: D-24
+
+## Context
+
+Bills, goals and lending in the new look. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The three lists, each with one total, and the switch, New and Add in the bottom part.
+- UI.md 3.5.
+
+## Acceptance criteria
+
+- [ ] The switch, New and Add are in the bottom part on a phone.
+- [ ] Each list starts with its total, and paused bills don't count in it.
+- [ ] Overdue items still say so in the alert colour.
+- [ ] Lending still filters by direction and by open or settled.
+
+@@@ issue
+key: redesign-records
+title: Redesign the bill, goal and loan pages
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-plan
+flags: ui
+implements: FR-7.19
+decisions: D-24
+
+## Context
+
+One record's page in the new look, with its actions in the bottom part. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- The three detail pages.
+- UI.md 3.6.
+
+## Acceptance criteria
+
+- [ ] Pay and Skip, Add money, or Record repayment is in the bottom part.
+- [ ] Everything the pages can do today still works: pause, resume, undo latest, edit and delete.
+
+@@@ issue
+key: redesign-forms
+title: Redesign the forms
+milestone: m2
+labels: type: feature | area: web | size: L
+deps: redesign-add, redesign-full-pages
+flags: ui
+implements: FR-9.16
+decisions: D-24
+
+## Context
+
+The bill, goal, lending and balance forms in the new look, with the same keypad as Add. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- Amount cards, field rows, dates and switches in every form.
+- UI.md 3.10 to 3.12, 5.3.
+
+## Acceptance criteria
+
+- [ ] On a phone the amount opens the keypad; on a laptop it is typed in place.
+- [ ] The opening balance can still be negative.
+- [ ] Errors appear under their field and are announced.
+- [ ] A failed save keeps everything typed.
+
+@@@ issue
+key: redesign-reports
+title: Redesign Reports
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-home
+flags: ui
+implements: FR-5.14, FR-5.15, FR-5.16, FR-8.15
+decisions: D-24
+
+## Context
+
+Reports in the new look, with a list of bars in place of the pie chart. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- Totals, where it went with the comparison, the last six months, and the month in the bottom part.
+- UI.md 3.4, 4.10.
+
+## Acceptance criteria
+
+- [ ] Every category has a bar and says how it compares with the month before.
+- [ ] The month arrows stop at the first month with data and at this month.
+- [ ] The Lending switch still works everywhere on the screen.
+- [ ] Every figure is the same as before the redesign.
+
+@@@ issue
+key: redesign-icons
+title: Show icons in the text colour
+milestone: m2
+labels: type: feature | area: web | size: S
+deps: redesign-reports
+flags: ui
+implements: FR-5.3
+decisions: D-10
+
+## Context
+
+Categories and goals no longer show or ask for a colour. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- `IconTile`, the icon picker and the forms that use it, and the unused colour tokens.
+- UI.md 4.1, 4.6, 5.4.
+
+## Acceptance criteria
+
+- [ ] Choosing an icon doesn't ask for a colour.
+- [ ] Editing a category or goal keeps the colour it has in the database.
+
+@@@ issue
+key: redesign-settings
+title: Redesign Settings, Trash and the first screens
+milestone: m2
+labels: type: feature | area: web | size: M
+deps: redesign-forms
+flags: ui
+implements: FR-12.7, FR-13.3
+decisions: D-24
+
+## Context
+
+The remaining screens in the new look. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- Settings, Categories, Trash, Sign in, Welcome, not found, and the empty, error and offline states.
+- UI.md 3.7, 3.9, 3.13, 3.14.
+
+## Acceptance criteria
+
+- [ ] Every setting that is there today is still there.
+- [ ] New category is in the bottom part.
+- [ ] Skip on Welcome saves only the timezone.
+
+@@@ issue
+key: redesign-check
+title: Check every redesigned screen
+milestone: m2
+labels: type: test | area: web | size: M
+deps: redesign-home, redesign-history, redesign-records, redesign-reports, redesign-icons, redesign-settings
+flags: ui
+implements: FR-3.2, FR-3.3
+decisions: D-24, D-26
+
+## Context
+
+One check of the whole app once every screen is done. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- Automatic checks of every screen in both themes at 320, 390, 768 and 1280px, and fixes for what they find.
+- The measurements of DESIGN 12.
+
+## Acceptance criteria
+
+- [ ] No screen scrolls sideways or hides anything behind the bottom part.
+- [ ] Every control is at least 44px.
+- [ ] The first screen and adding an expense are within the budget.
+- [ ] The owner has tried every screen on their phone.
+
+@@@ issue
+key: redesign-tidy
+title: Remove what the redesign no longer uses
+milestone: m2
+labels: type: chore | area: web | area: api | size: S
+deps: redesign-check
+flags: api
+implements: none
+decisions: none
+
+## Context
+
+Some old names and fields are left so that open copies of the app keep working while the redesign goes out. The design is in `docs/superpowers/specs/2027-01-02-redesign-design.md` and the steps are in `docs/superpowers/plans/2027-01-02-redesign.md`.
+
+## Scope
+
+- `GET /home` without the fields only the old Home used.
+- `ResponsiveDrawer` and `SheetSubmit` under names that fit.
+
+## Acceptance criteria
+
+- [ ] Nothing the app shows or does changes.
+- [ ] No code is left that only the old look used.
