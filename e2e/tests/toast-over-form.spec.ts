@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { addExpense } from "./add-expense.js";
 
 async function openExpense(page: Page, payee: string) {
   await page.goto(`/transactions?q=${encodeURIComponent(payee)}`);
@@ -9,19 +10,14 @@ async function openExpense(page: Page, payee: string) {
 test("[FR-9.10] the message about a change on another device works while the form is open", async ({
   page,
   context,
+  isMobile,
 }) => {
   const response = await page.request.post("/api/test/sign-in");
   expect(response.status()).toBe(204);
   const payee = `Cafe ${crypto.randomUUID().slice(0, 8)}`;
   await page.goto("/transactions");
-  await page.getByRole("button", { name: "Add expense" }).click();
-  const add = page.getByRole("dialog", { name: "Add transaction" });
-  await add.getByLabel("Amount").fill("10");
-  await add.getByRole("button", { name: "Food" }).click();
-  await add.getByRole("button", { name: /^More/ }).click();
-  await add.getByLabel("Payee").fill(payee);
-  await add.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByText("Expense saved")).toBeVisible();
+  await addExpense(page, { amount: "10", payee });
+  await expect(page.getByText(`${payee}, ₹10 saved`)).toBeVisible();
 
   const form = await openExpense(page, payee);
   const otherDevice = await context.newPage();
@@ -46,9 +42,10 @@ test("[FR-9.10] the message about a change on another device works while the for
 
   const reopened = await openExpense(page, payee);
   await expect(reopened).toBeVisible();
-  // A sheet notices presses outside it a moment after it appears, later than a fast test presses.
+  if (isMobile) await reopened.getByRole("button", { name: "Back" }).click();
+  // A window notices presses outside it a moment after it appears, later than a fast test presses.
   await expect(async () => {
-    await page.mouse.click(5, 5);
+    if (!isMobile) await page.mouse.click(5, 5);
     await expect(reopened).toBeHidden({ timeout: 1000 });
   }).toPass({ timeout: 5000 });
 });

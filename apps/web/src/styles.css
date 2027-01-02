@@ -233,6 +233,13 @@
   font-weight: 600;
   letter-spacing: -0.04em;
 }
+/* The amount being typed on the Add page, smaller when it is long, like `text-display-fit`. */
+@utility text-amount-hero {
+  font-size: min(4.5rem, calc(165cqw / var(--characters)));
+  line-height: 5rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
 @utility text-display {
   font-size: 2.5rem;
   line-height: 2.75rem;

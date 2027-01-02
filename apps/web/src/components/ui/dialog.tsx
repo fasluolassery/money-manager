@@ -49,16 +49,49 @@ const DialogContent = React.forwardRef<
 ));
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
+/** The top of a page on a phone: its round Back or Close button, then `children`. */
+function DialogPageBar({
+  button = "Back",
+  onBack,
+  children,
+}: {
+  button?: "Back" | "Close";
+  /** Goes back a step inside the page, instead of closing it. */
+  onBack?: () => void;
+  children: React.ReactNode;
+}) {
+  const Icon = button === "Back" ? ChevronLeft : X;
+  return (
+    <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+      <DialogClose
+        aria-label={button}
+        onClick={(event) => {
+          if (onBack === undefined) return;
+          event.preventDefault();
+          onBack();
+        }}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text"
+      >
+        <Icon className="icon-content" aria-hidden />
+      </DialogClose>
+      {children}
+    </div>
+  );
+}
+
 /** A dialog that fills a phone's screen, with Back beside its title (UI.md 5.3). */
 function DialogPage({
   title,
   description,
+  ownBar,
   children,
   style,
   ...props
 }: Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, "title"> & {
   title: string;
   description?: string;
+  /** The content draws its own `DialogPageBar`; the title is for screen readers only. */
+  ownBar?: boolean;
 }) {
   return (
     <DialogPortal>
@@ -70,24 +103,27 @@ function DialogPage({
           style={style}
           className="fixed inset-0 z-50 flex flex-col bg-background pt-safe"
         >
-          <div className="flex shrink-0 items-center gap-3 px-4 py-3">
-            <DialogClose
-              aria-label="Back"
-              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text"
-            >
-              <ChevronLeft className="icon-content" aria-hidden />
-            </DialogClose>
-            <DialogTitle className="min-w-0 text-heading text-text">{title}</DialogTitle>
-          </div>
-          {/* The fields scroll under the title, and a form reaches the bottom even when short. */}
-          <div className="flex min-h-0 grow scroll-pb-32 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-6 has-[form]:pb-0 [&>form]:shrink-0 [&>form]:grow">
-            {description !== undefined && (
-              <DialogDescription className="text-body text-text-muted">
-                {description}
-              </DialogDescription>
-            )}
-            {children}
-          </div>
+          {ownBar ? (
+            <>
+              <DialogTitle className="sr-only">{title}</DialogTitle>
+              {children}
+            </>
+          ) : (
+            <>
+              <DialogPageBar>
+                <DialogTitle className="min-w-0 text-heading text-text">{title}</DialogTitle>
+              </DialogPageBar>
+              {/* The fields scroll under the title, and a form reaches the bottom even when short. */}
+              <div className="flex min-h-0 grow scroll-pb-32 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-6 has-[form]:pb-0 [&>form]:shrink-0 [&>form]:grow">
+                {description !== undefined && (
+                  <DialogDescription className="text-body text-text-muted">
+                    {description}
+                  </DialogDescription>
+                )}
+                {children}
+              </div>
+            </>
+          )}
         </m.div>
       </DialogPrimitive.Content>
     </DialogPortal>
@@ -147,6 +183,7 @@ export {
   DialogHeader,
   DialogOverlay,
   DialogPage,
+  DialogPageBar,
   DialogPortal,
   DialogTitle,
   DialogTrigger,

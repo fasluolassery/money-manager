@@ -10,7 +10,7 @@ import { PlanLayout } from "./PlanLayout.js";
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => true }));
 vi.mock("./AddTransactionDrawer.js", () => ({ AddTransactionDrawer: () => null }));
 vi.mock("@/features/transactions/components/TransactionFormOnDemand.js", () => ({
-  preloadAddTransactionForm: () => undefined,
+  preloadTransactionForms: () => undefined,
 }));
 
 const mounted = vi.fn();

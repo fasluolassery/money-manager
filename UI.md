@@ -66,20 +66,22 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 ### 2.1 Add an expense (the most important flow)
 
 1. Tap **Add expense** in the dark part at the bottom; it stays there while a page scrolls. The Add page opens.
-2. The amount field is focused with the number keypad open. Type the amount.
-3. Tap a category tile in the grid below the amount.
-4. Tap **Save**.
-5. The page closes; a toast shows "Expense saved · Undo".
+2. **How much?** The amount is focused, and the app's own keypad is in the dark part. Type the amount and tap **Next**.
+3. **What was it for?** Tap a category. That saves; there is no Save button.
+4. The page closes; a toast shows "Food, ₹250 saved · Undo".
 
-**Taps:** Add, category, Save. Two taps after typing the amount, within Spec Rule 4's limit of three.
+**Taps:** Add, Next, category: three in all, not counting the amount's digits (Spec Rule 4).
 
 **Details:**
 
-- At the top of the page, a segmented control switches **Expense | Income**. Expense is selected by default.
-- The category grid shows icon tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
-- **Save** is disabled until the amount is valid and a category is selected; a line above it says what is missing ("Enter an amount and pick a category", "Pick a category to save", "Enter an amount to save"). Pressing Enter on the keypad saves too, once a category is selected.
-- **More** expands payee, note and date (default today). Most saves never open it.
+- At the top of both steps, a segmented control switches **Expense | Income**. Expense is selected by default. For income, the second step asks "Where did it come from?".
+- **Next** is disabled while the amount is empty or 0. Enter on a keyboard goes on too.
+- The categories are large buttons, recently used first (Spec Rule 4). Only categories of the selected type appear.
+- The second step also has the amount (tapping it goes back to change it), the date (default today), and **Paid to or note**, which opens both fields. Most saves never touch them.
+- **Going back** from the second step returns to the first with the amount kept. **Close** on the first leaves without saving.
+- While it saves, the tapped category shows a spinner and nothing else can be tapped. If saving fails, everything stays, with an error toast and **Retry**; tapping a category again works too. Neither makes a second transaction.
 - **Undo** in the toast moves the new transaction to the Trash.
+- **On a laptop** it is one window with the amount, date, **Paid to or note** and categories together, without the keypad: type, then click a category. Enter moves from the amount to the first category. Clicking a category without an amount says "Enter an amount first".
 
 ### 2.2 Edit or delete a transaction
 
@@ -191,30 +193,25 @@ Every other page has a round **Back** button before its title. It returns to the
 ### 3.2 Add page (phone)
 
 ```text
-┌────────────────────────────────────┐
-│ (‹) Add transaction                │  Back
-│     [ Expense | Income ]           │
-│                                    │
-│            ₹ 350                   │  large, focused
-│                                    │
-│  ┌──────┐┌──────┐┌──────┐┌──────┐  │
-│  │  🍔  ││  🚌  ││  🛍️  ││  🏠  │  │  recent first
-│  │ Food ││Trans…││ Shop…││ Rent │  │
-│  └──────┘└──────┘└──────┘└──────┘  │
-│  ┌──────┐┌──────┐┌──────┐┌──────┐  │
-│  │  🧾  ││  💊  ││  🎬  ││  📦  │  │
-│  │Bills ││Health││Ente… ││Other │  │
-│  └──────┘└──────┘└──────┘└──────┘  │
-│                                    │
-│  More: payee, note, date        ⌄  │
-│                                    │
-│  ┌──────────────────────────────┐  │
-│  │            Save              │  │  in the dark part; disabled until valid
-│  └──────────────────────────────┘  │
-├────────────────────────────────────┤
-│        number keypad               │
-└────────────────────────────────────┘
+┌──────────────────────────────┐   ┌──────────────────────────────┐
+│ (✕) [ Expense | Income ]     │   │ (‹) [ Expense | Income ]     │
+│                              │   │ ┌──────────────────────────┐ │
+│                              │   │ │           ₹250           │ │  tap to change
+│          How much?           │   │ │ Date                     │ │
+│            ₹250              │   │ │ (Today) Yesterday  Pick… │ │
+│                              │   │ │ ( Paid to or note    ⌄ ) │ │
+│                              │   │ └──────────────────────────┘ │
+├──────────────────────────────┤   │       What was it for?       │
+│     1        2        3      │   │ ┌────────────┐┌────────────┐ │
+│     4        5        6      │   │ │ 🍔 Food    ││ 🚌 Transp… │ │  recent first;
+│     7        8        9      │   │ └────────────┘└────────────┘ │  a tap saves
+│     .        0        ⌫      │   │ ┌────────────┐┌────────────┐ │
+│ (           Next           ) │   │ │ 🛍️ Shopping││ 🏠 Rent    │ │
+└──────────────────────────────┘   │ └────────────┘└────────────┘ │
+   the dark part                   └──────────────────────────────┘
 ```
+
+Both steps scroll when the screen is short, such as a phone held sideways, so Next and the last category can always be reached. On a laptop both are in one window (flow 2.1).
 
 ### 3.3 History (phone)
 
@@ -587,7 +584,8 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 
 | Style      | Size / line height | Weight   | Used for                                  |
 | ---------- | ------------------ | -------- | ----------------------------------------- |
-| `amount-xl`| 48 / 56            | Semibold | the amount being typed in the Add form    |
+| `amount-hero` | 72 / 80         | Semibold | the amount being typed on the Add page; smaller when it's too long for its space |
+| `amount-xl`| 48 / 56            | Semibold | the amount in the edit form               |
 | `display`  | 40 / 44            | Semibold | the hero number on Home; smaller when the amount is too long for its card |
 | `title`    | 24 / 32; 28 / 36 on laptops | Semibold | screen titles, the main amount on a record's page |
 | `heading`  | 18 / 26            | Semibold | card and section headings, totals          |
@@ -733,7 +731,7 @@ Every screen and card that loads data handles all of these:
 | ------------ | --------------------------------------------------------------------- |
 | Hover        | laptop only: slightly darker or lighter surface                       |
 | Pressed      | scales to 97% (Section 6)                                             |
-| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge. **Text fields** have no gap: their border turns `primary` (`alert` when refused) and 1px thicker, because a field shows its focus on every tap |
+| Focus        | 2px `primary` ring with a 2px gap, in the `background` colour, shown for keyboard focus only. `styles.css` gives it to every control that doesn't draw its own; rows, tabs and the sidebar draw it inside their edge. **Text fields** have no gap: their border turns `primary` (`alert` when refused) and 1px thicker, because a field shows its focus on every tap. The Add page's amount has no box, so its `primary` caret shows the focus |
 | Disabled     | 50% opacity, no hover or press effect, still readable by screen readers |
 | Selected     | `primary-soft` background, `primary` border, a check mark             |
 | Busy (action in progress) | the button shows a small spinner in place of its label and ignores further taps |
@@ -747,8 +745,9 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
 - **`PeriodCard`**: Home's spending for the month, the week or today, with **`Bars`** (Section 3.1). Bars are `primary` on `surface-muted`, against the largest one; screen readers get each bar's name and amount.
 - **`SplitBar`**: one bar split by category, above the list with the same amounts, so screen readers skip it.
-- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add form it uses `amount-xl`.
-- **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
+- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). On the Add page it is `amount-hero`, centred and without a box; in the edit form it is `amount-xl`.
+- **`AmountKeypad`**: the app's own number keys, in the dark part of the Add page, so the phone's keyboard stays away (`inputmode="none"`) and nothing jumps. Keys are 60px tall. A key that would give a third decimal or more than ₹1,00,00,000 does nothing. The amount is still a real field: a keyboard types into it, and screen readers hear the new amount after each key.
+- **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4). On the Add page the categories are larger buttons, 2 per row, with the whole name beside the icon, because a tap there saves (Section 3.2).
 - **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category, unless it's the title, · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
 - **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`; `lg` (28px on 48px, `radius-md`) next to a detail page's heading and in forms. Hidden from screen readers, because the name is always next to it.
 - **`ProgressBar`**: for goals and lending; a full-width `primary` fill on a `primary-soft` track, with the value as text under it, and what's left on the right.
@@ -764,7 +763,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Containers**
 
-- **`ResponsiveDrawer`**: a **Dialog**: a page of its own below the `md` breakpoint, with a round **Back** button beside its title, and a centred window from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the form's actions (`SheetSubmit`: the main button, and Delete under it when editing) are the dark part at the bottom; the fields scroll behind it, it stays above the keyboard, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a form or a confirmation, and never leaves the page under it.
+- **`ResponsiveDrawer`**: a **Dialog**: a page of its own below the `md` breakpoint, with a round **Back** button beside its title (the Add page has **Close** or **Back** beside Expense | Income instead), and a centred window from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the form's actions (`SheetSubmit`: the main button, and Delete under it when editing) are the dark part at the bottom; the fields scroll behind it, it stays above the keyboard, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a form or a confirmation, and never leaves the page under it.
 - **`PageFrame`**: every page in the app: Back (Section 3.1), the title, a corner for a small action such as Trash or Edit, and the page's main actions, which are in the dark part on phones and beside the title on laptops. Titles are always at the same height, in `heading` on phones and `title` on laptops. On the Plan lists, **`PlanLayout`** adds the tabs under it.
 - **`BottomPanel`**: the dark part at a phone's bottom (Section 1.3), under the scrolling page. It reaches up 30px, so the page shows behind its round corners, and clears the gesture bar. Each page brings its own, so a leaving page takes it along and two are never shown.
 - **`AddButton`**: Add expense in the dark part: wide on its own, or a round ＋ beside other actions. Laptops have it in the sidebar.
@@ -822,7 +821,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | `Toast` | Sonner |
 | Charts (Section 4.10) | Chart, shadcn/ui's wrapper around Recharts, so chart colours come from the tokens |
 | Labels on icon-only buttons, for mouse users | Tooltip (the button still has an accessible name, Section 8). The folded sidebar's links use the browser's own `title` instead |
-| `IconPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
+| `AmountKeypad`, `IconPicker`, `CategoryTile`, `CategoryPicker`, `TransactionRow`, `IconTile`, `Amount`, `EmptyState`, `ErrorState`, `OfflineBanner` | no single primitive: built from the ones above with Tailwind and tokens |
 
 **Rules:**
 
@@ -889,7 +888,7 @@ Celebrations play once, never block the screen, and can't be triggered by spendi
 ### 6.5 Rules
 
 - **Never in the way:** an animation never delays input or data. Saving doesn't wait for the form to close; I can tap during any animation.
-- **The Add flow has no decorative motion** (Section 1.1): only the page opening and the tile selection pop.
+- **The Add flow has no decorative motion** (Section 1.1): only the page opening. The second step appears at once.
 - **Performance:** only `transform` and `opacity` are animated (Motion's layout animations use transforms). Animations must stay smooth on a mid-range Android phone.
 - **Reduced motion:** when the device's "reduce motion" setting is on (`prefers-reduced-motion`, applied globally with Motion's `MotionConfig reducedMotion="user"`):
   - movement is replaced by instant changes or short fades (at most `fast`)
@@ -907,7 +906,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 
 | Action                                           | Feedback                                   |
 | ------------------------------------------------ | ------------------------------------------ |
-| Save a new transaction                           | toast "Expense saved" / "Income saved" · **Undo** (moves it to the Trash) |
+| Save a new transaction                           | toast "Food, ₹250 saved", or the payee's name when there is one · **Undo** (moves it to the Trash) |
 | Edit a transaction                               | toast "Expense updated" / "Income updated" |
 | Delete a transaction (form or swipe)             | toast "Moved to Trash" · **Undo** (restores) |
 | Restore from the Trash                           | toast "Restored"                           |

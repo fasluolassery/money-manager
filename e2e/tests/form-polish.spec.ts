@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { openCategories } from "./add-expense.js";
 
 async function signIn(page: Page) {
   const response = await page.request.post("/api/test/sign-in");
@@ -54,9 +55,7 @@ test("[FR-9.8] the chosen day stays readable while the calendar shows another mo
   await page.clock.setFixedTime(new Date("2027-01-01T06:00:00Z"));
   await signIn(page);
   await page.goto("/transactions");
-  await page.getByRole("button", { name: "Add expense" }).click();
-  const form = page.getByRole("dialog", { name: "Add transaction" });
-  await form.getByRole("button", { name: /^More/ }).click();
+  const form = await openCategories(page, "5");
   await form.getByRole("button", { name: "Pick a date" }).click();
   await page.getByRole("button", { name: "Go to the Previous Month" }).click();
 

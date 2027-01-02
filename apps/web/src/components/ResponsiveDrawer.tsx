@@ -23,6 +23,8 @@ interface ResponsiveDrawerProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** On a phone the content draws the page's top itself, with `DialogPageBar`. */
+  ownBar?: boolean;
   children: React.ReactNode;
 }
 
@@ -35,6 +37,7 @@ export function ResponsiveDrawer({
   onOpenChange,
   title,
   description,
+  ownBar,
   children,
 }: ResponsiveDrawerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -66,6 +69,7 @@ export function ResponsiveDrawer({
       <DialogPage
         title={title}
         description={description}
+        ownBar={ownBar}
         style={aboveKeyboard}
         onCloseAutoFocus={returnFocus}
         onInteractOutside={keepOpenForToasts}
