@@ -7,9 +7,9 @@ test("[FR-3.4] signs in through the test route and sees the Home screen", async 
 
   await page.goto("/");
 
-  // Home is empty for a new user and has a Recent list once a test has added something.
+  // Home is empty for a new user and has a Latest list once a test has added something.
   const home = page
     .getByText("Let's track your first expense")
-    .or(page.getByRole("region", { name: "Recent" }));
+    .or(page.getByRole("region", { name: "Latest" }));
   await expect(home).toBeVisible();
 });

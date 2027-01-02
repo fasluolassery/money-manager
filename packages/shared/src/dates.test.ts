@@ -22,6 +22,7 @@ import {
   todayIn,
   toLocalDate,
   weekBounds,
+  weekdayName,
 } from "./dates.js";
 
 function date(value: string): CalendarDate {
@@ -273,5 +274,12 @@ describe("monthBlocks", () => {
         }
       }),
     );
+  });
+});
+
+describe("weekdayName", () => {
+  it("[FR-12.3] names the day of the week", () => {
+    expect(weekdayName(date("2027-01-01"))).toBe("Friday");
+    expect(weekdayName(date("2026-12-28"))).toBe("Monday");
   });
 });

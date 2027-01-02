@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./HomePage.js";
+import { buildHomePeriods } from "./home-test-support.js";
 
 /** The window's width in pixels; the medium layout unless a test widens it (UI.md 4.8). */
 const screenWidth = vi.hoisted(() => ({ px: 800 }));
@@ -31,28 +32,29 @@ const bill = (id: string, name: string, nextDueDate: string, status: string) => 
 });
 const ELECTRICITY = bill("6730f1a2b3c4d5e6f7a8b9e1", "Electricity", "2026-11-26", "upcoming");
 const INTERNET = bill("6730f1a2b3c4d5e6f7a8b9e2", "Internet", "2026-11-21", "overdue");
+const TRANSACTION = {
+  id: "t1",
+  type: "expense",
+  amount: 35_000,
+  currency: "INR",
+  categoryId: BILLS,
+  date: "2026-11-24",
+  payee: null,
+  note: null,
+  source: { kind: "manual" },
+  version: 1,
+};
 const home = (billsDue: object[]) => ({
   balance: 0,
   month: "2026-11",
   spent: 0,
   income: 0,
   topCategories: [],
-  recent: [
-    {
-      id: "t1",
-      type: "expense",
-      amount: 35_000,
-      currency: "INR",
-      categoryId: BILLS,
-      date: "2026-11-24",
-      payee: null,
-      note: null,
-      source: { kind: "manual" },
-      version: 1,
-    },
-  ],
+  recent: [TRANSACTION],
   billsDue,
   overdueLending: [],
+  periods: buildHomePeriods([TRANSACTION]),
+  hasTransactions: true,
 });
 const CATEGORIES = [
   {
@@ -128,7 +130,7 @@ describe("HomePage bills due", () => {
     billsDue = [];
     renderHome();
 
-    expect(await screen.findByRole("region", { name: "Recent" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Latest" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Bills due" })).toBeNull();
   });
 
@@ -179,14 +181,14 @@ describe("HomePage: the order of the cards", () => {
     return screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
   };
 
-  it("[FR-12.3] puts recent before bills due in one column", async () => {
+  it("[FR-12.3] puts bills due before the latest in one column", async () => {
     renderHome();
-    expect(await headings()).toEqual(["Recent", "Bills due"]);
+    expect(await headings()).toEqual(["Bills due", "Latest"]);
   });
 
   it("[FR-3.3] [FR-12.3] leads the wide layout's second column with bills due", async () => {
     screenWidth.px = 1024;
     renderHome();
-    expect(await headings()).toEqual(["Bills due", "Recent"]);
+    expect(await headings()).toEqual(["Bills due", "Latest"]);
   });
 });

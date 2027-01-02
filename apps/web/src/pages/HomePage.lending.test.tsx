@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import HomePage from "./HomePage.js";
+import { buildHomePeriods } from "./home-test-support.js";
 
 vi.mock("@/lib/use-media-query.js", () => ({ useMediaQuery: () => false }));
 
@@ -27,6 +28,19 @@ const record = (id: string, person: string, direction: string, dueDate: string) 
 const RAHUL = record("6730f1a2b3c4d5e6f7a8b9d1", "Rahul", "lent", "2026-11-17");
 const VIKRAM = record("6730f1a2b3c4d5e6f7a8b9d2", "Vikram", "borrowed", "2026-11-23");
 
+const TRANSACTION = {
+  id: "t1",
+  type: "expense",
+  amount: 35_000,
+  currency: "INR",
+  categoryId: "6730f1a2b3c4d5e6f7a8b901",
+  date: "2026-11-24",
+  payee: null,
+  note: null,
+  source: { kind: "manual" },
+  version: 1,
+};
+
 let overdueLending: object[];
 
 beforeEach(() => {
@@ -44,22 +58,11 @@ beforeEach(() => {
           spent: 0,
           income: 0,
           topCategories: [],
-          recent: [
-            {
-              id: "t1",
-              type: "expense",
-              amount: 35_000,
-              currency: "INR",
-              categoryId: "6730f1a2b3c4d5e6f7a8b901",
-              date: "2026-11-24",
-              payee: null,
-              note: null,
-              source: { kind: "manual" },
-              version: 1,
-            },
-          ],
+          recent: [TRANSACTION],
           billsDue: [],
           overdueLending,
+          periods: buildHomePeriods([TRANSACTION]),
+          hasTransactions: true,
         };
       else if (url.endsWith("/categories")) data = [];
       else if (url.endsWith("/me")) data = { name: "Save Kumar", timezone: "Asia/Kolkata" };
@@ -105,7 +108,7 @@ describe("HomePage overdue lending", () => {
     overdueLending = [];
     renderHome();
 
-    expect(await screen.findByRole("region", { name: "Recent" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: "Latest" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Overdue lending" })).toBeNull();
   });
 });
