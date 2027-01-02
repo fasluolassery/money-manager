@@ -3,7 +3,7 @@ import { useDarkTheme } from "@/lib/use-dark-theme.js";
 
 /**
  * Sonner toast container configured per UI.md 7.2:
- * - Bottom-right on laptops; above the tab bar on phones (bottom + 72px)
+ * - At the top on phones; top right on laptops, under the bar with the Add button
  * - One toast at a time (visibleToasts=1)
  * - 4s default; 6s when the toast has an action — callers set duration via toast()
  * - Errors stay until dismissed — callers pass duration: Infinity for error toasts
@@ -14,7 +14,9 @@ export function Toaster() {
   return (
     <Sonner
       theme={dark ? "dark" : "light"}
-      position="bottom-right"
+      position="top-right"
+      offset={{ top: 64, right: 24 }}
+      mobileOffset={{ top: "calc(1rem + env(safe-area-inset-top, 0px))" }}
       expand={false}
       visibleToasts={1}
       richColors
@@ -28,7 +30,6 @@ export function Toaster() {
           cancelButton: "text-text-muted",
         },
       }}
-      className="max-sm:bottom-20"
     />
   );
 }

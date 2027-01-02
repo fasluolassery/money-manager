@@ -944,7 +944,7 @@ apps/web/src/
 - **Browser bar colour:** a `<meta name="theme-color">` tag that `theme-init.js` sets before first paint and the theme switch updates, so the bar matches the app background in the chosen theme.
 - **Tab titles:** each route sets `document.title` as UI.md 4.11 describes.
 - The service worker caches only the app's own files (HTML, JS, CSS, icons). It **never caches `/api` responses**, so the app never shows stale money data (Spec Rule 3). It also leaves page visits under `/api/` to the server: Google's sign-in comes back to one.
-- When a new version is deployed, the app shows the "update available" message from UI.md 9.3 with a **Reload** button.
+- When a new version is deployed, the app shows the "update available" message from UI.md 9.3 with a **Reload** button. It looks for one when it opens and each time I come back to it, because a phone keeps the app open for days.
 
 ### 8.8 Local development
 
