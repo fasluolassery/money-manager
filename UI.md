@@ -61,21 +61,21 @@ A practical accessibility baseline (Section 8) is part of every screen from the 
 
 ## 2. User flows
 
-Each flow lists the steps on a phone. Laptop flows are the same, with dialogs instead of sheets and mouse/keyboard instead of touch.
+Each flow lists the steps on a phone. Laptop flows are the same, with dialogs instead of pages and mouse/keyboard instead of touch.
 
 ### 2.1 Add an expense (the most important flow)
 
-1. Tap **Add** (floating button, bottom right; it hides while a page scrolls down and returns when it scrolls up). The Add sheet slides up.
+1. Tap **Add** (floating button, bottom right; it hides while a page scrolls down and returns when it scrolls up). The Add page opens.
 2. The amount field is focused with the number keypad open. Type the amount.
 3. Tap a category tile in the grid below the amount.
 4. Tap **Save**.
-5. The sheet closes; a toast shows "Expense saved · Undo".
+5. The page closes; a toast shows "Expense saved · Undo".
 
 **Taps:** Add, category, Save. Two taps after typing the amount, within Spec Rule 4's limit of three.
 
 **Details:**
 
-- At the top of the sheet, a segmented control switches **Expense | Income**. Expense is selected by default.
+- At the top of the page, a segmented control switches **Expense | Income**. Expense is selected by default.
 - The category grid shows icon tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
 - **Save** is disabled until the amount is valid and a category is selected; a line above it says what is missing ("Enter an amount and pick a category", "Pick a category to save", "Enter an amount to save"). Pressing Enter on the keypad saves too, once a category is selected.
 - **More** expands payee, note and date (default today). Most saves never open it.
@@ -83,23 +83,23 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 ### 2.2 Edit or delete a transaction
 
-1. Tap a row in the transaction list. The edit sheet opens, prefilled.
+1. Tap a row in the transaction list. The edit page opens, prefilled.
 2. Change fields and tap **Save**, or tap **Delete**.
-3. Deleting closes the sheet and shows "Moved to Trash · Undo".
+3. Deleting closes the page and shows "Moved to Trash · Undo".
 
 **Shortcuts:**
 
 - **Touch:** swipe a row left to reveal **Delete**; a full swipe deletes immediately. Both show the same Undo toast.
 - **Mouse:** hovering a row shows a **⋯** menu with Edit and Delete.
-- Every shortcut is also reachable without gestures (through the edit sheet), for keyboard and screen reader users.
+- Every shortcut is also reachable without gestures (through the edit page), for keyboard and screen reader users.
 
-**Bill and lending transactions** can't be swiped. Tapping one opens a read-only sheet with a link to its bill or lending record (Spec Rule 9).
+**Bill and lending transactions** can't be swiped. Tapping one opens a read-only page with a link to its bill or lending record (Spec Rule 9).
 
 ### 2.3 First run
 
 1. **Sign in with Google** on `/sign-in`.
 2. **Welcome** screen: "Hi Save", the detected timezone (changeable), opening balance (default ₹0) and its date. **Continue** or **Skip** (Spec Rule 13).
-3. **Home** with a friendly empty state: an illustration, "Let's track your first expense", and a large **Add your first expense** button that opens the Add sheet.
+3. **Home** with a friendly empty state: an illustration, "Let's track your first expense", and a large **Add your first expense** button that opens the Add page.
 4. After the first transaction, Home shows its normal content.
 
 ### 2.4 Pay a bill
@@ -185,11 +185,11 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 
 **Tab bar labels** are the full section names: Home, Transactions, Reports, Plan, Settings, each with a Lucide icon. The sketches shorten "Transactions" to "Txns" only to fit the text width.
 
-### 3.2 Add sheet (phone)
+### 3.2 Add page (phone)
 
 ```text
 ┌────────────────────────────────────┐
-│              ───                   │  drag handle
+│ (‹) Add transaction                │  Back
 │     [ Expense | Income ]           │
 │                                    │
 │            ₹ 350                   │  large, focused
@@ -206,7 +206,7 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 │  More: payee, note, date        ⌄  │
 │                                    │
 │  ┌──────────────────────────────┐  │
-│  │            Save              │  │  disabled until valid
+│  │            Save              │  │  in the dark part; disabled until valid
 │  └──────────────────────────────┘  │
 ├────────────────────────────────────┤
 │        number keypad               │
@@ -406,7 +406,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
           Sign-in                                     Welcome
 ```
 
-### 3.10 Bill form (sheet)
+### 3.10 Bill form
 
 ```text
 ┌────────────────────────────────────┐
@@ -424,7 +424,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
 └────────────────────────────────────┘
 ```
 
-### 3.11 Goal form (sheet)
+### 3.11 Goal form
 
 ```text
 ┌────────────────────────────────────┐
@@ -440,7 +440,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
 └────────────────────────────────────┘
 ```
 
-### 3.12 Lending form (sheet)
+### 3.12 Lending form
 
 ```text
 ┌────────────────────────────────────┐
@@ -526,7 +526,7 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 | Token              | Light     | Dark      | Used for                                         |
 | ------------------ | --------- | --------- | ------------------------------------------------ |
 | `background`       | `#F3F1F8` | `#17171C` | app background                                   |
-| `surface`          | `#FFFFFF` | `#222229` | cards, sheets, dialogs                           |
+| `surface`          | `#FFFFFF` | `#222229` | cards, dialogs, fields                           |
 | `surface-muted`    | `#EBE8F3` | `#33323D` | second buttons, switches between tabs, hovered rows, the empty part of a bar |
 | `border`           | `#E2DEEB` | `#3A3945` | input borders, dividers                          |
 | `text`             | `#1C1A22` | `#F4F3F7` | main text, **expense amounts**                   |
@@ -582,7 +582,7 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 
 | Style      | Size / line height | Weight   | Used for                                  |
 | ---------- | ------------------ | -------- | ----------------------------------------- |
-| `amount-xl`| 48 / 56            | Semibold | the amount being typed in the Add sheet   |
+| `amount-xl`| 48 / 56            | Semibold | the amount being typed in the Add form    |
 | `display`  | 40 / 44            | Semibold | the hero number on Home                   |
 | `title`    | 24 / 32; 28 / 36 on laptops | Semibold | screen titles, the main amount on a record's page |
 | `heading`  | 18 / 26            | Semibold | card and section headings, totals          |
@@ -614,7 +614,7 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 | `radius-sm`    | 8px    | chips, badges, small inputs            |
 | `radius-md`    | 12px   | inputs, category tiles                 |
 | `radius-lg`    | 22px   | cards, dialogs                         |
-| `radius-sheet` | 30px   | top corners of bottom sheets           |
+| `radius-sheet` | 30px   | top corners of the dark part           |
 | `radius-full`  | pill   | buttons, avatars, toggles              |
 
 ### 4.5 Elevation
@@ -661,7 +661,7 @@ Tailwind's default breakpoints, with exactly three layouts:
 - **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages, the Trash and Settings are at most 672px wide and centred, so labels and values stay close.
 - **Phones held sideways:** in the phone layout from 560px wide, content stops beside the floating Add button instead of running under it, because so little of the page shows at once.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
-- Sheets become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
+- Form pages become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
 - Layout depends only on width, never on the device type.
 - **Wording used across SPEC.md, DESIGN.md, this document and the issues:** "on phones" means the phone layout (below `md`) and "on laptops" means `md` and up, unless a sentence names the wide layout (`lg`). The exception is **input behaviour**, which follows the input method, not the width: swipe gestures and the number keypad apply to touch input, hover menus to a mouse.
 
@@ -740,7 +740,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Money and data**
 
 - **`Amount`**: the only way an amount is displayed. Handles ₹ formatting and signs exactly as Spec Rule 14: `+` and the `income` colour for income; no sign for expenses and totals; `+` or `−` in normal colour for "left over"; `−` in normal colour for a negative balance. Tabular figures; sizes match the type styles (Section 4.2).
-- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add sheet it uses `amount-xl`.
+- **`MoneyInput`**: ₹ prefix, native decimal keyboard (`inputmode="decimal"`), Indian digit grouping shown live as you type, converts to paise (DESIGN 8.5). In the Add form it uses `amount-xl`.
 - **`CategoryTile`** and **`CategoryPicker`**: `IconTile` above the name; 4 per row on phones; at least 72px tall; selected state from 5.2. Names longer than the tile end with "…"; the full name is the tile's accessible label. The picker orders by recent use (Spec Rule 4).
 - **`TransactionRow`**: category `IconTile`, title (payee, or category name if no payee), subtitle (category, unless it's the title, · note), `Amount` on the right, an optional source badge. Swipe-to-delete with touch input (UI 2.2).
 - **`IconTile`**: a category's or goal's icon (22px) on a 36px tile of its colour, `radius-sm`; `lg` (28px on 48px, `radius-md`) next to a detail page's heading and in forms. Hidden from screen readers, because the name is always next to it.
@@ -757,7 +757,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Containers**
 
-- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the sheet sits on top of the keyboard, the form's main button (`SheetSubmit`) stays in sight at the bottom while the fields scroll, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a sheet or a confirmation, and never leaves the page under it.
+- **`ResponsiveDrawer`**: a **Dialog**: a page of its own below the `md` breakpoint, with a round **Back** button beside its title, and a centred window from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the form's actions (`SheetSubmit`: the main button, and Delete under it when editing) are the dark part at the bottom; the fields scroll behind it, it stays above the keyboard, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a form or a confirmation, and never leaves the page under it.
 - **`PageHeader`**: the top of every main page: the title on the left and the page's own actions on the right, always at the same height. An action never takes a row of its own while there's room beside the title or the tabs. On the Plan lists, **`PlanHeader`** adds the tabs under it.
 - **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.
 - **`GroupCard`**: a small title over a card of rows with dividers, for Settings and Categories. Rows reach the card's edges.
@@ -774,14 +774,14 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 | Variant       | Look                                   | Used for                                  |
 | ------------- | -------------------------------------- | ----------------------------------------- |
-| `primary`     | `primary` background                   | the one main action on a screen or sheet  |
+| `primary`     | `primary` background                   | the one main action on a screen or form   |
 | `secondary`   | `surface-muted` background             | other actions                             |
 | `ghost`       | no background                          | low-priority actions, icon buttons        |
 | `destructive` | `alert` background                     | the final confirming button in `ConfirmDialog`, and Delete account |
-| `danger-ghost` | no background, `alert` text           | buttons that start a delete: Delete in an edit sheet, Delete on a Trash row |
+| `danger-ghost` | no background, `alert` text           | buttons that start a delete: Delete in an edit form, Delete on a Trash row |
 | `fab`         | `primary`, `radius-full`, 56px, shadow | the floating Add button                   |
 
-A screen or sheet has **at most one** `primary` button.
+A screen or form has **at most one** `primary` button.
 
 ### 5.4 Icon picker
 
@@ -798,10 +798,10 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 | App component or need | shadcn/ui primitive |
 | --- | --- |
 | Every button, including the `fab` Add button (Section 5.3, Buttons) | Button |
-| `ResponsiveDrawer` | Drawer below `md`; Dialog from `md` up |
+| `ResponsiveDrawer` | Dialog: `DialogPage` below `md`, `DialogContent` from `md` up |
 | `ConfirmDialog` | AlertDialog |
 | `TextField`, `TextArea`, `MoneyInput` | Input or Textarea, with Label |
-| `DateField` | Calendar inside a Popover (inside the Drawer on phones) |
+| `DateField` | Calendar inside a Popover |
 | `Autocomplete` (payee, person), the timezone picker | Command inside a Popover: a searchable list |
 | `SegmentedControl` | ToggleGroup, single selection |
 | Plan screen panels (Bills, Goals, Lending) | Tabs |
@@ -820,7 +820,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 
 - **Add a shadcn/ui primitive only when a screen needs it,** and add it to this table in the same pull request (DESIGN 15.3).
 - **Never build by hand** anything this table lists: no custom button, dialog, menu, input, toggle, tooltip or table.
-- **shadcn/ui's Sheet (a side panel) isn't used.** Every slide-in panel is the Drawer, through `ResponsiveDrawer`.
+- **shadcn/ui's Sheet (a side panel) and Drawer (a bottom sheet) aren't used.** Forms open through `ResponsiveDrawer`.
 - **One primitive per job:** if a need seems to fit two rows, the table decides; if it fits none, add a row before building.
 
 ## 6. Motion
@@ -831,7 +831,6 @@ Motion is **subtle**: quick, small movements that explain what just happened (so
 
 - **Motion** (the `motion` package, formerly Framer Motion) for all animation in React: presence (enter/exit), layout changes in lists, drag (swipe to delete), springs.
   - Uses `LazyMotion` with `m` components, and loads its feature bundle asynchronously, so Motion is not part of the first page load.
-- **vaul** (inside shadcn/ui's Drawer) animates bottom sheets, including drag to dismiss.
 - **sonner** animates toasts.
 - **canvas-confetti** for big celebrations, loaded only when a celebration plays.
 
@@ -857,7 +856,7 @@ Motion is **subtle**: quick, small movements that explain what just happened (so
 | Buttons, cards, tiles       | scale to 97% while pressed (`instant`)                                 |
 | Switching tabs              | cross-fade (`fast`)                                                    |
 | Opening a detail screen     | slide in 16px from the right with a fade (`moderate`); back reverses it |
-| Bottom sheet                | vaul's slide up and drag to dismiss                                    |
+| Form page on a phone        | rises 24px with a fade (`base`); going back is instant                 |
 | Dialog                      | fade and scale from 96% (`base`)                                       |
 | Category tile selected      | small spring pop (100% → 106% → 100%) and the check mark fades in      |
 | List item added             | fades in and expands into place (`base`)                               |
@@ -882,8 +881,8 @@ Celebrations play once, never block the screen, and can't be triggered by spendi
 
 ### 6.5 Rules
 
-- **Never in the way:** an animation never delays input or data. Saving doesn't wait for the sheet to close; the toast appears while the sheet is still closing; I can tap during any animation.
-- **The Add flow has no decorative motion** (Section 1.1): only the sheet opening and closing and the tile selection pop.
+- **Never in the way:** an animation never delays input or data. Saving doesn't wait for the form to close; I can tap during any animation.
+- **The Add flow has no decorative motion** (Section 1.1): only the page opening and the tile selection pop.
 - **Performance:** only `transform` and `opacity` are animated (Motion's layout animations use transforms). Animations must stay smooth on a mid-range Android phone.
 - **Reduced motion:** when the device's "reduce motion" setting is on (`prefers-reduced-motion`, applied globally with Motion's `MotionConfig reducedMotion="user"`):
   - movement is replaced by instant changes or short fades (at most `fast`)
@@ -903,7 +902,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 | ------------------------------------------------ | ------------------------------------------ |
 | Save a new transaction                           | toast "Expense saved" / "Income saved" · **Undo** (moves it to the Trash) |
 | Edit a transaction                               | toast "Expense updated" / "Income updated" |
-| Delete a transaction (sheet or swipe)            | toast "Moved to Trash" · **Undo** (restores) |
+| Delete a transaction (form or swipe)             | toast "Moved to Trash" · **Undo** (restores) |
 | Restore from the Trash                           | toast "Restored"                           |
 | Create or edit a category, bill, goal or lending record | toast "Food saved", "Electricity saved", "Goa trip saved", "Lending record saved" |
 | Pay a bill                                       | toast "Electricity paid" · **Undo** (undoes the cycle) |
@@ -950,7 +949,7 @@ No formal WCAG target or audit in the first version. Instead, every screen meets
 | Contrast         | text tokens meet 4.5:1 on their backgrounds (Section 4.1)                    |
 | Colour alone     | never the only signal: income also has `+`, overdue also has the word "overdue" |
 | Labels           | every input has a visible label; every icon-only button has an accessible name |
-| Keyboard         | everything works with the keyboard; focus is visible (Section 5.2); sheets and dialogs trap focus and return it on close |
+| Keyboard         | everything works with the keyboard; focus is visible (Section 5.2); form pages and dialogs trap focus and return it on close |
 | Touch targets    | at least 44×44px (Section 4.3); small-looking controls get a larger invisible tap area; calendar days are 44px wide |
 | Text size        | `rem` sizes; layouts still work at 200% text size; only the bottom tab labels stop growing, at 14px, so all five fit |
 | Gestures         | every gesture has a non-gesture alternative (Section 2.2)                    |

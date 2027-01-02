@@ -13,7 +13,6 @@ import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SheetSubmit } from "@/components/SheetSubmit.js";
-import { Button } from "@/components/ui/button.js";
 import { useMe } from "@/features/users/api.js";
 import { type Repayment, useRepaymentSave } from "../use-repayment-save.js";
 
@@ -68,17 +67,16 @@ function RepaymentForm({ record, repayment, onDone }: RepaymentFormProps) {
         onChange={setDate}
         disabled={busy}
       />
-      <SheetSubmit busy={busy}>Save</SheetSubmit>
-      {repayment !== null && (
-        <Button
-          type="button"
-          variant="danger-ghost"
-          disabled={busy}
-          onClick={() => destroy(repayment)}
-        >
-          Delete repayment
-        </Button>
-      )}
+      <SheetSubmit
+        busy={busy}
+        remove={
+          repayment === null
+            ? undefined
+            : { label: "Delete repayment", onClick: () => destroy(repayment) }
+        }
+      >
+        Save
+      </SheetSubmit>
     </form>
   );
 }

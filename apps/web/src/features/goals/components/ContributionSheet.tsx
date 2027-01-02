@@ -14,7 +14,6 @@ import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SheetSubmit } from "@/components/SheetSubmit.js";
-import { Button } from "@/components/ui/button.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
@@ -106,17 +105,16 @@ function ContributionForm({ goal, contribution, onDone }: ContributionFormProps)
         disableFuture
         disabled={busy}
       />
-      <SheetSubmit busy={busy}>Save</SheetSubmit>
-      {contribution !== null && (
-        <Button
-          type="button"
-          variant="danger-ghost"
-          disabled={busy}
-          onClick={() => destroy(contribution)}
-        >
-          Delete contribution
-        </Button>
-      )}
+      <SheetSubmit
+        busy={busy}
+        remove={
+          contribution === null
+            ? undefined
+            : { label: "Delete contribution", onClick: () => destroy(contribution) }
+        }
+      >
+        Save
+      </SheetSubmit>
     </form>
   );
 }

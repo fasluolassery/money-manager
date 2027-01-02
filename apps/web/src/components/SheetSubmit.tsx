@@ -7,16 +7,17 @@ interface SheetSubmitProps {
   disabled?: boolean;
   /** Says why the button is off; its line stays when empty, so nothing moves as it changes. */
   hint?: string;
+  /** Deletes what the form edits; shown under the main button. */
+  remove?: { label: string; onClick: () => void };
 }
 
 /**
- * The main button of a form in a `ResponsiveDrawer`. On a phone it stays at the bottom of the
- * sheet while the fields scroll behind it, so it is in sight with the keyboard open (UI.md 5.3).
- * Its 1px edge hides the hairlines that rounding leaves where the fields scroll behind it.
+ * The actions of a form in a `ResponsiveDrawer`. On a phone they are the dark part at the bottom of
+ * the page (UI.md 1.3); the fields scroll behind it, so Save is in sight with the keyboard open.
  */
-export function SheetSubmit({ children, busy, disabled, hint }: SheetSubmitProps) {
+export function SheetSubmit({ children, busy, disabled, hint, remove }: SheetSubmitProps) {
   return (
-    <div className="flex flex-col gap-1 max-md:sticky max-md:-bottom-2 max-md:z-10 max-md:-mx-4 max-md:-my-2 max-md:bg-surface max-md:px-4 max-md:py-2 max-md:shadow-[0_0_0_1px_var(--surface)]">
+    <div className="flex flex-col gap-2 max-md:sticky max-md:bottom-0 max-md:z-10 max-md:-mx-4 max-md:mt-auto max-md:rounded-t-[var(--radius-sheet)] max-md:px-4 max-md:pt-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:on-panel">
       {hint !== undefined && (
         <p aria-live="polite" className="min-h-4 text-center text-caption text-text-muted">
           {hint}
@@ -25,6 +26,11 @@ export function SheetSubmit({ children, busy, disabled, hint }: SheetSubmitProps
       <Button type="submit" size="lg" busy={busy} disabled={disabled}>
         {children}
       </Button>
+      {remove !== undefined && (
+        <Button type="button" variant="danger-ghost" disabled={busy} onClick={remove.onClick}>
+          {remove.label}
+        </Button>
+      )}
     </div>
   );
 }

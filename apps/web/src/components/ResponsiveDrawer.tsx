@@ -3,18 +3,10 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
+  DialogPage,
   DialogTitle,
 } from "@/components/ui/dialog.js";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer.js";
 import { useCloseOnBack } from "@/lib/close-on-back.js";
 import { useAboveKeyboard } from "@/lib/use-above-keyboard.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
@@ -32,11 +24,10 @@ interface ResponsiveDrawerProps {
   title: string;
   description?: string;
   children: React.ReactNode;
-  footer?: React.ReactNode;
 }
 
 /**
- * Bottom sheet (vaul Drawer) on phones; centred Dialog from md up (UI.md 5.3, 4.8).
+ * A page of its own on phones; a centred window from md up (UI.md 5.3, 4.8).
  * Every create/edit form uses this component (UI.md 1.6).
  */
 export function ResponsiveDrawer({
@@ -45,7 +36,6 @@ export function ResponsiveDrawer({
   title,
   description,
   children,
-  footer,
 }: ResponsiveDrawerProps) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const returnFocus = useReturnFocus(open);
@@ -66,29 +56,22 @@ export function ResponsiveDrawer({
           </DialogHeader>
           {/* A form taller than the window scrolls under its title, clear of the round corners. */}
           <div className="-mx-6 min-h-0 overflow-y-auto px-6 py-1">{children}</div>
-          {footer && <DialogFooter>{footer}</DialogFooter>}
         </DialogContent>
       </Dialog>
     );
   }
 
   return (
-    // vaul's own keyboard handling loses track when the keyboard opens in steps, so it is off.
-    <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
-      <DrawerContent
-        className="pb-safe"
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogPage
+        title={title}
+        description={description}
         style={aboveKeyboard}
         onCloseAutoFocus={returnFocus}
         onInteractOutside={keepOpenForToasts}
       >
-        <DrawerHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-          {description && <DrawerDescription>{description}</DrawerDescription>}
-        </DrawerHeader>
-        {/* A form taller than the screen scrolls under its title (UI.md 5.3). */}
-        <div className="min-h-0 scroll-pb-24 overflow-y-auto px-4 pt-1 pb-2">{children}</div>
-        {footer && <DrawerFooter>{footer}</DrawerFooter>}
-      </DrawerContent>
-    </Drawer>
+        {children}
+      </DialogPage>
+    </Dialog>
   );
 }

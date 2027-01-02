@@ -24,6 +24,7 @@
   --panel-raised: #37343f;
   --panel-text: #f4f3f7;
   --panel-muted: #b3b0bf;
+  --panel-alert: #f98080;
 
   /* Chart palette — 8 fixed colours, in display order (UI.md 4.1) */
   --chart-1: #8b5cf6;
@@ -76,6 +77,7 @@
   --panel-raised: #444253;
   --panel-text: #f4f3f7;
   --panel-muted: #c3c0d0;
+  --panel-alert: #f98080;
 
   /* Not `none`, which would also cancel a focus ring drawn on the same element. */
   --shadow-float-raw: 0 0 transparent;
@@ -98,7 +100,7 @@
 }
 
 /* On the dark part, the same components take its colours (UI.md 4.1). */
-.on-panel {
+@utility on-panel {
   --background: var(--panel);
   --surface: var(--panel-raised);
   --surface-muted: var(--panel-raised);
@@ -107,6 +109,8 @@
   --text-muted: var(--panel-muted);
   --primary: var(--action);
   --primary-foreground: var(--action-foreground);
+  --alert: var(--panel-alert);
+  --alert-soft: var(--panel-raised);
   background-color: var(--panel);
   color: var(--panel-text);
 }
