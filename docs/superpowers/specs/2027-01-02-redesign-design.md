@@ -42,7 +42,7 @@ The owner uses Outgo daily and doesn't like how it looks or behaves. The redesig
 | Delete and overdue | `#C0281B` | `#F98080` |
 
 - Every text and background pair keeps at least 4.5:1 contrast, and bars at least 3:1.
-- **Font:** Onest replaces Inter, self-hosted like Inter is. It must have ₹ and same-width digits; if it doesn't, Inter stays.
+- **Font:** Inter stays. Onest was the first choice, but it has no ₹ sign (checked 2027-01-02, version 6.0.2).
 - **Shape:** cards 22px, the dark part 30px, buttons fully round, at least 44px to touch. No borders or shadows on cards.
 - **Icons:** plain line icons in the text colour. The app icon stays as it is.
 - Income stays green with a `+`. Red stays only for overdue, delete and form errors.
@@ -133,4 +133,4 @@ Each step is one GitHub issue and one pull request, and each merge is approved b
 
 ## Calls made while writing
 
-Decided by me, easy to change: the font Onest; the name History; weeks starting on Monday; 5 categories and then "Everything else"; "Paid to or note" opening both fields; the sign-offs waiting.
+Decided by me, easy to change: the name History; weeks starting on Monday; 5 categories and then "Everything else"; "Paid to or note" opening both fields; the sign-offs waiting.

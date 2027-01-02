@@ -283,11 +283,11 @@ test("[FR-3.4] [FR-12.7] every stop of the Tab key shows the focus ring, in both
   }
 });
 
-test("[FR-3.4] a dialog's edge has the border colour", async ({ page }) => {
+test("[FR-3.4] a dialog has no line around it (UI.md 4.5)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signIn(page);
   await visit(page, "/transactions");
   await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
   const dialog = page.getByRole("dialog", { name: "Add transaction" });
-  await expect(dialog).toHaveCSS("border-top-color", "rgb(231, 228, 238)");
+  await expect(dialog).toHaveCSS("border-top-width", "0px");
 });

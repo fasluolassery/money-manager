@@ -4,18 +4,26 @@
 /* ─── Semantic colour tokens (UI.md 4.1) ───────────────────────────────── */
 :root {
   color-scheme: light;
-  --background: #faf9fc;
+  --background: #f3f1f8;
   --surface: #ffffff;
-  --surface-muted: #f3f1f8;
-  --border: #e7e4ee;
+  --surface-muted: #ebe8f3;
+  --border: #e2deeb;
   --text: #1c1a22;
-  --text-muted: #6b6878;
+  --text-muted: #625f6f;
   --primary: #7c3aed;
   --primary-foreground: #ffffff;
   --primary-soft: #ede9fe;
-  --income: #15803d;
-  --alert: #c81e1e;
-  --alert-soft: #fef2f2;
+  --income: #13733a;
+  --alert: #c0281b;
+  --alert-soft: #fdf0ef;
+
+  /* The main button, and the dark part where a screen's actions are (UI.md 1.3) */
+  --action: #a78bfa;
+  --action-foreground: #1c1a22;
+  --panel: #1c1a22;
+  --panel-raised: #37343f;
+  --panel-text: #f4f3f7;
+  --panel-muted: #b3b0bf;
 
   /* Chart palette — 8 fixed colours, in display order (UI.md 4.1) */
   --chart-1: #8b5cf6;
@@ -38,8 +46,8 @@
   --icon-green: #4d8a1f;
   --icon-slate: #64748b;
 
-  /* Shadows — light theme: soft borders + tinted FAB (UI.md 4.5) */
-  --shadow-card-raw: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  /* Shadows, only for what floats above the page; cards have none (UI.md 4.5) */
+  --shadow-float-raw: 0 4px 16px 0 rgb(0 0 0 / 0.1);
   --shadow-tab-bar-raw: 0 -2px 12px 0 rgb(0 0 0 / 0.05);
   --shadow-fab-raw: 0 4px 16px 0 rgb(124 58 237 / 0.3);
   --shadow-modal-raw: 0 20px 60px 0 rgb(0 0 0 / 0.25);
@@ -50,20 +58,27 @@
   /* Scrollbars, radio buttons and other parts the browser draws itself. */
   color-scheme: dark;
   --background: #17171c;
-  --surface: #1f1f26;
-  --surface-muted: #27272f;
-  --border: #33323c;
+  --surface: #222229;
+  --surface-muted: #33323d;
+  --border: #3a3945;
   --text: #f4f3f7;
-  --text-muted: #a09dad;
+  --text-muted: #a5a2b2;
   --primary: #a78bfa;
   --primary-foreground: #1c1a22;
-  --primary-soft: #2e2547;
+  --primary-soft: #372c57;
   --income: #4ade80;
-  --alert: #f87171;
+  --alert: #f98080;
   --alert-soft: #3a1f22;
 
+  --action: #a78bfa;
+  --action-foreground: #1c1a22;
+  --panel: #2f2d3b;
+  --panel-raised: #444253;
+  --panel-text: #f4f3f7;
+  --panel-muted: #c3c0d0;
+
   /* Not `none`, which would also cancel a focus ring drawn on the same element. */
-  --shadow-card-raw: 0 0 transparent;
+  --shadow-float-raw: 0 0 transparent;
   --shadow-tab-bar-raw: 0 0 transparent;
   --shadow-fab-raw: 0 0 transparent;
   --shadow-modal-raw: 0 0 transparent;
@@ -80,6 +95,20 @@
   --icon-blue: #5b8ff5;
   --icon-green: #66b03f;
   --icon-slate: #94a3b8;
+}
+
+/* On the dark part, the same components take its colours (UI.md 4.1). */
+.on-panel {
+  --background: var(--panel);
+  --surface: var(--panel-raised);
+  --surface-muted: var(--panel-raised);
+  --border: var(--panel-raised);
+  --text: var(--panel-text);
+  --text-muted: var(--panel-muted);
+  --primary: var(--action);
+  --primary-foreground: var(--action-foreground);
+  background-color: var(--panel);
+  color: var(--panel-text);
 }
 
 /* ─── Tailwind theme (inline = reference CSS vars, not inline values) ─── */
@@ -99,6 +128,9 @@
   --color-income: var(--income);
   --color-alert: var(--alert);
   --color-alert-soft: var(--alert-soft);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-panel: var(--panel);
 
   /* shadcn/ui standard names — existing components use these */
   --color-foreground: var(--text);
@@ -118,7 +150,7 @@
   --color-ring: var(--primary);
 
   /* Shadows */
-  --shadow-card: var(--shadow-card-raw);
+  --shadow-float: var(--shadow-float-raw);
   --shadow-tab-bar: var(--shadow-tab-bar-raw);
   --shadow-fab: var(--shadow-fab-raw);
   --shadow-modal: var(--shadow-modal-raw);
@@ -149,8 +181,8 @@
 @theme {
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-sheet: 24px;
+  --radius-lg: 22px;
+  --radius-sheet: 30px;
 }
 
 /* ─── Page colours (UI.md 4.1): every screen sits on these unless it sets its own ─── */
@@ -201,18 +233,19 @@
   font-size: 3rem;
   line-height: 3.5rem;
   font-weight: 600;
+  letter-spacing: -0.04em;
 }
 @utility text-display {
   font-size: 2.5rem;
   line-height: 2.75rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 @utility text-title {
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   @media (width >= 48rem) {
     font-size: 1.75rem;
     line-height: 2.25rem;

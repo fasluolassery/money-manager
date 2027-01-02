@@ -525,18 +525,24 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 
 | Token              | Light     | Dark      | Used for                                         |
 | ------------------ | --------- | --------- | ------------------------------------------------ |
-| `background`       | `#FAF9FC` | `#17171C` | app background                                   |
-| `surface`          | `#FFFFFF` | `#1F1F26` | cards, sheets, dialogs                           |
-| `surface-muted`    | `#F3F1F8` | `#27272F` | inputs, unselected tiles, hovered table rows     |
-| `border`           | `#E7E4EE` | `#33323C` | card and input borders, dividers                 |
+| `background`       | `#F3F1F8` | `#17171C` | app background                                   |
+| `surface`          | `#FFFFFF` | `#222229` | cards, sheets, dialogs                           |
+| `surface-muted`    | `#EBE8F3` | `#33323D` | second buttons, switches between tabs, hovered rows, the empty part of a bar |
+| `border`           | `#E2DEEB` | `#3A3945` | input borders, dividers                          |
 | `text`             | `#1C1A22` | `#F4F3F7` | main text, **expense amounts**                   |
-| `text-muted`       | `#6B6878` | `#A09DAD` | labels, dates, secondary text                    |
-| `primary`          | `#7C3AED` | `#A78BFA` | main buttons, active tab, links, focus ring      |
+| `text-muted`       | `#625F6F` | `#A5A2B2` | labels, dates, secondary text                    |
+| `primary`          | `#7C3AED` | `#A78BFA` | bars, active tab, links, focus ring              |
 | `primary-foreground` | `#FFFFFF` | `#1C1A22` | text on `primary`                              |
-| `primary-soft`     | `#EDE9FE` | `#2E2547` | selected tile, "upcoming" badge, progress track  |
-| `income`           | `#15803D` | `#4ADE80` | **income amounts only**, with a `+` sign         |
-| `alert`            | `#C81E1E` | `#F87171` | **overdue items**, delete actions, form error messages |
-| `alert-soft`       | `#FEF2F2` | `#3A1F22` | background of overdue badges                     |
+| `primary-soft`     | `#EDE9FE` | `#372C57` | selected tile, "upcoming" badge                  |
+| `action`           | `#A78BFA` | `#A78BFA` | the main button                                  |
+| `action-foreground` | `#1C1A22` | `#1C1A22` | text on `action`                                |
+| `panel`            | `#1C1A22` | `#2F2D3B` | the dark part (Section 1.3)                      |
+| `panel-raised`     | `#37343F` | `#444253` | a raised area or second button on `panel`        |
+| `panel-text`       | `#F4F3F7` | `#F4F3F7` | text on `panel`                                  |
+| `panel-muted`      | `#B3B0BF` | `#C3C0D0` | secondary text on `panel`                        |
+| `income`           | `#13733A` | `#4ADE80` | **income amounts only**, with a `+` sign         |
+| `alert`            | `#C0281B` | `#F98080` | **overdue items**, delete actions, form error messages |
+| `alert-soft`       | `#FDF0EF` | `#3A1F22` | background of overdue badges                     |
 
 **Rules (Section 1.4):**
 
@@ -564,11 +570,13 @@ Semantic tokens: components use the meaning (`income`, `alert`), never the raw c
 
 Every icon colour has at least 3:1 contrast against its tile in both themes, checked by a test.
 
-**Contrast:** every text token meets WCAG AA (4.5:1) on `background` and `surface` in both themes; verified with a contrast checker when the theme is built (Section 8).
+**On the dark part,** the class `on-panel` gives `background`, `surface`, `text`, `primary` and the others the panel's colours, so a component looks right there without knowing where it is.
+
+**Contrast:** every text token meets WCAG AA (4.5:1) on everything it's written on, and bars have at least 3:1, in both themes. `theme-contrast.test.ts` checks it (Section 8).
 
 ### 4.2 Typography
 
-- **Font:** Inter (variable), self-hosted with `@fontsource-variable/inter`. Not loaded from Google Fonts, so no third-party requests (Spec Rule 10).
+- **Font:** Inter (variable), self-hosted with `@fontsource-variable/inter`. It has the ₹ sign and digits of one width, which a replacement must have too. Not loaded from Google Fonts, so no third-party requests (Spec Rule 10).
 - **Amounts** always use tabular figures (Tailwind `tabular-nums`), so digits line up (Section 1.2).
 - Sizes are in `rem`, so the app respects the device's text size setting.
 
@@ -581,6 +589,8 @@ Every icon colour has at least 3:1 contrast against its tile in both themes, che
 | `body`     | 16 / 24            | Regular  | body text, list rows, **all inputs**      |
 | `label`    | 14 / 20            | Medium   | field labels, buttons, tabs               |
 | `caption`  | 12 / 16            | Regular  | dates, hints, badges                      |
+
+The three largest styles have tighter letter spacing, −0.03 to −0.04em.
 
 Inputs are never smaller than 16px; iOS zooms in on smaller inputs.
 
@@ -602,14 +612,14 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 | Token          | Radius | Used for                               |
 | -------------- | ------ | -------------------------------------- |
 | `radius-sm`    | 8px    | chips, badges, small inputs            |
-| `radius-md`    | 12px   | buttons, inputs, category tiles        |
-| `radius-lg`    | 16px   | cards, dialogs                         |
-| `radius-sheet` | 24px   | top corners of bottom sheets           |
-| `radius-full`  | pill   | floating Add button, avatars, toggles  |
+| `radius-md`    | 12px   | inputs, category tiles                 |
+| `radius-lg`    | 22px   | cards, dialogs                         |
+| `radius-sheet` | 30px   | top corners of bottom sheets           |
+| `radius-full`  | pill   | buttons, avatars, toggles              |
 
 ### 4.5 Elevation
 
-- **Light theme:** cards are flat with a `border` and a very soft shadow. The sidebar and the tab bar use `surface`, so they stand out from the page; the tab bar has a soft shadow above it. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
+- **Light theme:** cards are flat, with no border and no shadow; they stand out by being lighter than the page. Messages and popovers float above the page, so they have a border and a soft shadow. The sidebar and the tab bar use `surface`; the tab bar has a soft shadow above it. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
 - **Dark theme:** no shadows. Higher layers use a lighter surface (`surface` above `background`, `surface-muted` above `surface`).
 
 ### 4.6 Icons and illustrations
@@ -689,7 +699,7 @@ The active section uses `primary` for its icon and label, on a `primary-soft` ba
 | Tagline | "Know exactly where your money goes." (Section 9.3) |
 | App icon | Section 4.7 |
 | Browser tab title | the page first, then the app: `Reports · Outgo`, `Electricity · Outgo` for a detail screen; Home is just `Outgo` |
-| Browser and status bar colour | matches the app background: `#FAF9FC` in light, `#17171C` in dark (Section 4.1). It follows the theme chosen in Settings, not only the device's setting |
+| Browser and status bar colour | matches the app background: `#F3F1F8` in light, `#17171C` in dark (Section 4.1). It follows the theme chosen in Settings, not only the device's setting |
 | What the browser and libraries draw | scrollbars, radio buttons and toasts follow the same chosen theme |
 | Splash screen (installed app) | the app icon on the light background colour, generated from the manifest; nothing extra |
 | Version | shown at the bottom of Settings as "Version 0.3.0", from the release version (DESIGN 10.7) |

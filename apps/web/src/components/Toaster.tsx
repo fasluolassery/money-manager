@@ -25,7 +25,7 @@ export function Toaster() {
         duration: 4000,
         classNames: {
           toast:
-            "pointer-events-auto text-body font-sans bg-surface border border-border text-text shadow-card rounded-[var(--radius-md)]",
+            "pointer-events-auto text-body font-sans bg-surface border border-border text-text shadow-float rounded-[var(--radius-md)]",
           actionButton: "text-primary font-medium",
           cancelButton: "text-text-muted",
         },

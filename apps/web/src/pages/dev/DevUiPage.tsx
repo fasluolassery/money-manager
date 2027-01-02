@@ -33,9 +33,12 @@ const COLORS: ColorRow[] = [
   { name: "border", bg: "bg-border", label: "Borders, dividers" },
   { name: "text", bg: "bg-text", label: "Main text, expense amounts" },
   { name: "text-muted", bg: "bg-text-muted", label: "Labels, dates, secondary" },
-  { name: "primary", bg: "bg-primary", label: "Buttons, active tab, links" },
+  { name: "primary", bg: "bg-primary", label: "Bars, active tab, links" },
   { name: "primary-foreground", bg: "bg-primary-foreground", label: "Text on primary" },
   { name: "primary-soft", bg: "bg-primary-soft", label: "Selected tile, upcoming badge" },
+  { name: "action", bg: "bg-action", label: "Main button" },
+  { name: "action-foreground", bg: "bg-action-foreground", label: "Text on the main button" },
+  { name: "panel", bg: "bg-panel", label: "The dark part" },
   { name: "income", bg: "bg-income", label: "Income amounts only" },
   { name: "alert", bg: "bg-alert", label: "Overdue, delete, form errors" },
   { name: "alert-soft", bg: "bg-alert-soft", label: "Background of overdue badges" },
@@ -64,10 +67,10 @@ const CHART_COLORS = [
 
 const RADII = [
   { name: "radius-sm (8px)", cls: "rounded-sm", label: "Chips, badges" },
-  { name: "radius-md (12px)", cls: "rounded-md", label: "Buttons, inputs" },
-  { name: "radius-lg (16px)", cls: "rounded-lg", label: "Cards, dialogs" },
-  { name: "radius-sheet (24px)", cls: "rounded-sheet", label: "Bottom sheet top corners" },
-  { name: "radius-full", cls: "rounded-full", label: "FAB, avatars, toggles" },
+  { name: "radius-md (12px)", cls: "rounded-md", label: "Inputs" },
+  { name: "radius-lg (22px)", cls: "rounded-lg", label: "Cards, dialogs" },
+  { name: "radius-sheet (30px)", cls: "rounded-sheet", label: "Bottom sheet top corners" },
+  { name: "radius-full", cls: "rounded-full", label: "Buttons, avatars, toggles" },
 ];
 
 const AMOUNTS: {
@@ -127,7 +130,7 @@ function ButtonsSection() {
         <span className="text-caption text-text-muted">FAB (shown in-flow):</span>
         <button
           type="button"
-          className="h-14 w-14 rounded-full shadow-fab bg-primary text-primary-foreground hover:bg-primary/90 flex items-center justify-center text-heading"
+          className="h-14 w-14 rounded-full shadow-fab bg-action text-action-foreground hover:bg-action/90 flex items-center justify-center text-heading"
           aria-label="Add"
         >
           +
@@ -369,8 +372,8 @@ function TokenSections() {
           Light: soft shadows. Dark: no shadows — higher layers use lighter surfaces.
         </p>
         <div className="flex gap-6 flex-wrap">
-          <div className="shadow-card rounded-lg bg-surface p-6 border border-border">
-            <p className="text-label text-text">shadow-card</p>
+          <div className="shadow-float rounded-lg bg-surface p-6 border border-border">
+            <p className="text-label text-text">shadow-float</p>
             <p className="text-caption text-text-muted">Cards and list rows</p>
           </div>
           <div className="shadow-fab rounded-full bg-primary w-14 h-14 flex items-center justify-center">
