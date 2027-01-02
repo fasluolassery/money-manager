@@ -123,10 +123,10 @@ Transfers between my own accounts are **not** part of the first version.
 
 **Speed:** Adding an expense must take under 5 seconds. Concretely:
 
-- **FR-4.6** An **Add** button is available on every screen (FR-12.2).
-- **FR-4.7** Opening the form focuses the amount field and shows the number keypad on phones.
+- **FR-4.6** An **Add** button is on Home, History, Reports and Plan on phones, and always in the sidebar on laptops (FR-12.2).
+- **FR-4.7** Opening the form focuses the amount and shows a number keypad on phones.
 - **FR-4.8** The category picker only shows categories matching the selected type, with the most recently used ones first.
-- **FR-4.9** Amount + one category tap + Save is enough. Saving an expense with defaults takes at most 3 taps after typing the amount, and under 5 seconds in total.
+- **FR-4.9** Amount, Next and one category tap is enough: on phones, tapping the category saves. With defaults that is three taps in all, counting Add and not the amount's digits, and under 5 seconds in total.
 
 **Validation:**
 
@@ -145,11 +145,11 @@ The first version includes:
 1. **FR-5.1** **Transactions:** add, edit and delete income and expenses (see Rule 4).
 2. **Categories:** single level, no subcategories.
    - **FR-5.2** Every category is either an **expense** or an **income** category (except the built-in Lending category, see Rule 8).
-   - **FR-5.3** Every category has an icon and a colour, chosen from Outgo's own set (UI.md 4.6), which I can change.
+   - **FR-5.3** Every category has an icon, chosen from Outgo's own set (UI.md 4.6), which I can change. Its colour is stored but not shown or chosen (D-10).
    - **FR-5.4** New users start with a default set:
-     - Expense: Food (orange burger), Transport (blue bus), Rent (violet house), Bills (slate receipt), Shopping (pink bag), Health (teal heart), Entertainment (green play button), Other (amber box)
-     - Income: Salary (green briefcase), Other income (teal wallet)
-     - Built-in: Lending (plum exchange arrows)
+     - Expense: Food (burger), Transport (bus), Rent (house), Bills (receipt), Shopping (bag), Health (heart), Entertainment (play button), Other (box)
+     - Income: Salary (briefcase), Other income (wallet)
+     - Built-in: Lending (exchange arrows)
    - **FR-5.5** I can add, rename and delete categories.
    - **FR-5.6** Category names are unique per user, ignoring upper/lower case.
    - **FR-5.7** A category's type cannot be changed once it has transactions or bills.
@@ -160,7 +160,7 @@ The first version includes:
    - **FR-5.12** **Spent, income and left over:** the chosen month's totals, as defined in Rule 9, Counting money.
    - **FR-5.13** **Which months:** Reports can show any month from the earliest month with data (the month of my first transaction or of my opening balance date, whichever is earlier) up to the current month.
    - **Charts:**
-     - **FR-5.14** Pie chart of spending by category for the chosen month.
+     - **FR-5.14** Spending by category for the chosen month, as a list with a bar for each category.
      - **FR-5.15** Bar chart of total spending per month for the last 6 months.
    - **FR-5.16** **Month comparison:** spending per category, chosen month against the month before, over the **same date range**. If today is 10 November, it compares 1–10 November with 1–10 October. Past months are compared in full. If the earlier month is shorter, its range stops at its last day. A category with spending only in the earlier range is listed too, at ₹0.
 4. **Savings goals:** see Rule 6.
@@ -440,27 +440,27 @@ The Express server also serves the built frontend, so the app and the API share 
 
 ## Rule 12: Screens and navigation
 
-**FR-12.1** **Navigation:** a bottom tab bar on phones and a sidebar on laptops, with these sections:
+**FR-12.1** **Navigation:** on phones, Home has a round button for each other section and every other screen has a Back button, which returns to the screen I came from, or to Home if I opened the screen directly. On laptops there is a sidebar. The sections:
 
 1. **Home**
-2. **Transactions**
+2. **History:** the transactions
 3. **Reports**
 4. **Plan:** Bills, Goals and Lending, as three tabs
 5. **Settings**
 
-**FR-12.2** The **Add** button (Rule 4) is a floating button on phones and a button in the top bar on laptops, on every screen. On phones it hides while I scroll down, so it doesn't cover amounts, and comes back when I scroll up, open another screen or focus it.
+**FR-12.2** The **Add** button (Rule 4) is in the dark part at the bottom of Home, History, Reports and Plan on phones, beside that screen's other main actions, and in the sidebar on laptops. It stays in place while I scroll.
 
 **FR-12.3** **Home:**
 
-- Overall balance (Rule 9)
-- This month's spending and income; this month's spending is the most prominent number on the screen
-- Top 3 spending categories this month
-- The 5 most recent transactions, with "See all"
+- Spending this month, this week and today, one at a time: it opens on the month, and the chosen period's spending is the most prominent number on the screen, with bars
+- The overall balance (Rule 9), shown as "In hand now", and this month's income
 - Upcoming and overdue bills
+- The chosen period's 5 biggest spending categories, with the rest as "Everything else"
+- The chosen period's 5 most recent transactions, with "See all"
 - Overdue lending records
 - Backup reminder, when due (Rule 10)
 
-**FR-12.4** **Transactions:** the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash.
+**FR-12.4** **History:** the transaction list (Rule 5), grouped by date with a daily total, plus a link to the Trash.
 
 **FR-12.5** **Reports:** a month picker, the monthly summary, spent, income and left over, charts and month comparison (Rule 5), with the Lending toggle (Rule 8).
 
@@ -484,6 +484,7 @@ The Express server also serves the built frontend, so the app and the API share 
 - **FR-14.4** **Dates** are shown as `10 Nov 2026` in lists and `10/11/2026` (DD/MM/YYYY) in forms.
 - **FR-14.5** **Month** means the calendar month, from the 1st to the last day, in my timezone.
 - **FR-14.6** The app's language is English.
+- **FR-14.7** **Week** means Monday to Sunday, in my timezone. Where a month is shown in blocks, they are days 1–7, 8–14, 15–21, 22–28, and 29 to the end.
 
 ## Rule 15: Build milestones
 
@@ -622,8 +623,8 @@ Product decisions, `D-01` to `D-27`. Technical decisions continue from `D-28` in
 - **Binds:** UI.md 2.1 and 3.2; Save stays disabled until amount and category are valid.
 
 ### D-10 Single-level, typed categories with an icon
-- **Decided:** 2026-11-10; icons 2026-12-25 (issues #172, #173). **Chose:** one level, each category expense or income, with an icon and a colour from our own set, a default set, and reassignment on delete (FR-5.2 to FR-5.8). The icons replace emoji.
-- **Refused:** emoji, which look different on every device and clash with the rest of the app; uploading my own icons; subcategories; deleted categories' transactions moving to "Other" automatically; blocking deletes.
+- **Decided:** 2026-11-10; icons 2026-12-25 (issues #172, #173); no colours 2027-01-02 (the redesign). **Chose:** one level, each category expense or income, with an icon from our own set, a default set, and reassignment on delete (FR-5.2 to FR-5.8). The icons replace emoji. A category's colour stays in the database but isn't shown or chosen.
+- **Refused:** a colour for each category, which made lists busy next to the one violet; emoji, which look different on every device and clash with the rest of the app; uploading my own icons; subcategories; deleted categories' transactions moving to "Other" automatically; blocking deletes.
 - **Why:** one level keeps the picker fast; reassigning keeps reports honest.
 - **Binds:** the category picker filters by type; deleting a used category requires a target (DESIGN 6.5).
 
@@ -705,10 +706,10 @@ Product decisions, `D-01` to `D-27`. Technical decisions continue from `D-28` in
 - **Why:** empty months before my data started, or in the future, are noise.
 - **Binds:** the summary endpoint returns the range and rejects months outside it (DESIGN 6.5).
 
-### D-24 Friendly, calm design
-- **Decided:** 2026-11-10; colour rules 2026-11-11; icons 2026-12-25 (issue #172). **Chose:** friendly and playful but calm about money: violet accent, our own two-tone category icons in place of emoji, celebrations for good moments, expenses never red (UI.md 1).
-- **Refused:** a professional data-dense dashboard; a premium minimal style; red for expenses and green for income everywhere.
-- **Why:** I'll open this app several times a day; it should feel encouraging, not alarming.
+### D-24 Plain, calm design
+- **Decided:** 2026-11-10; colour rules 2026-11-11; icons 2026-12-25 (issue #172); plain look 2027-01-02, chosen from mockups (`docs/superpowers/specs/2027-01-02-redesign-design.md`). **Chose:** plain and calm: one big number on a screen, white cards for reading and one dark part for pressing, violet as the only accent, icons in the text colour, celebrations for good moments, expenses never red (UI.md 1). It replaces the friendly, playful look.
+- **Refused:** a data-dense dashboard; a face, a character or other gimmicks; colour-coded categories; red for expenses and green for income everywhere.
+- **Why:** I open this app several times a day. What I spent and the button to add more should be found at once.
 - **Binds:** UI.md 1 and 4.1 decide every visual judgement call; red only for overdue, delete actions and form errors.
 
 ### D-25 Visual feedback only
