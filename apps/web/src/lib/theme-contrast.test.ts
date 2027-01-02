@@ -12,6 +12,7 @@ const TEXT_ON: Record<string, string[]> = {
   "action-foreground": ["action"],
   "panel-text": ["panel", "panel-raised"],
   "panel-muted": ["panel", "panel-raised"],
+  "panel-alert": ["panel"],
 };
 
 const pairs = Object.entries(TEXT_ON).flatMap(([text, grounds]) =>

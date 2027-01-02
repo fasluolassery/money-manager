@@ -825,7 +825,7 @@ Better Auth handles every step of the OAuth exchange. The app only adds the firs
 | `Permissions-Policy`         | camera, microphone, geolocation and payment disabled                   |
 | `X-Powered-By`               | removed                                                                |
 
-- Scripts are only allowed from the app itself, which blocks most injected-script (XSS) attacks. Inline **styles** are allowed because the UI libraries (Radix, vaul, Motion) set style attributes; inline **scripts** are never allowed.
+- Scripts are only allowed from the app itself, which blocks most injected-script (XSS) attacks. Inline **styles** are allowed because the UI libraries (Radix, Motion) set style attributes; inline **scripts** are never allowed.
 - **No inline scripts anywhere,** including the two places that usually have them:
   - The theme is applied before first paint by a small external file, `apps/web/public/theme-init.js`, loaded synchronously in `<head>`, so there's no flash of the wrong theme (Section 8.6).
   - The service worker is registered from an external file, never an inline snippet (Section 8.7).
@@ -855,7 +855,7 @@ Better Auth handles every step of the OAuth exchange. The app only adds the firs
 | Charts           | Recharts, through shadcn/ui's Chart components (UI.md 5.5) |
 | PWA              | `vite-plugin-pwa`                              |
 | Animation        | Motion (`motion`), loaded lazily (UI 6.1)      |
-| Bottom sheets    | shadcn/ui Drawer (vaul)                        |
+| Form pages       | shadcn/ui Dialog, filling the screen on phones |
 | Toasts           | sonner                                         |
 | Celebrations     | `canvas-confetti`, loaded only when used       |
 | Icons            | Lucide                                         |
@@ -931,8 +931,8 @@ apps/web/src/
 ### 8.6 Layout and theme
 
 - **Responsive:** below Tailwind's `md` breakpoint, a bottom tab bar and a floating Add button; from `md` up, a sidebar and an Add button in the top bar (Spec Rule 12).
-- **Add transaction** opens from any screen as a bottom sheet below the `md` breakpoint and a centred dialog from `md` up (UI.md 4.8, 5.3).
-- **Sheets and the keyboard:** `useAboveKeyboard` places a sheet from `visualViewport` each time it changes. vaul's own handling (`repositionInputs`) is off: it guesses whether the keyboard is open and leaves the sheet out of place when the keyboard moves in steps.
+- **Add transaction** opens from any screen as a page of its own below the `md` breakpoint and a centred dialog from `md` up (UI.md 4.8, 5.3).
+- **Forms and the keyboard:** on a phone, `useAboveKeyboard` ends a form's page where the keyboard starts, worked out from `visualViewport` each time it changes. Chrome's keyboard covers the page without resizing it, so without this the form's actions would be behind it.
 - **Going back with something open:** `useCloseOnBack`, used by `ResponsiveDrawer`, `ConfirmDialog` and `Popover`, closes it. Android's back button arrives through `CloseWatcher` (Chrome), which works even on the first page of the installed app; other browsers are covered by one React Router blocker in the app shell.
 - **Theme:** light, dark or follow device, chosen in Settings and stored in the device's `localStorage` (it isn't sensitive). Light until one is chosen, whatever the device is set to. Implemented with shadcn/ui's CSS variables and a `dark` class on `<html>`, set before first paint by `theme-init.js` (Section 7.6).
 - **Accessibility:** shadcn/ui components are built on accessible primitives; every input has a label.
@@ -954,7 +954,7 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 
 - **Build target:** a `browserslist` config of the last 2 versions of Chrome, Edge, Firefox and Safari (desktop and mobile). Brave uses Chrome's engine, so it is covered by the Chrome target. Vite builds for this target.
 - **Primary test devices:** an Android phone with Chrome, and a laptop (Spec Rule 3). Every UI issue is checked on these.
-- **Safe areas:** the viewport uses `viewport-fit=cover`, and the tab bar, floating button and sheets add `env(safe-area-inset-*)` padding, so nothing sits under Android gesture bars or the iPhone home indicator.
+- **Safe areas:** the viewport uses `viewport-fit=cover`, and the tab bar, floating button and forms add `env(safe-area-inset-*)` padding, so nothing sits under Android gesture bars or the iPhone home indicator.
 - **iPhone:** the app works in Safari. Installing to the home screen is best effort: iOS has no install prompt, and sign-in redirects inside an installed iOS app are not guaranteed.
 
 ### 8.10 Code splitting
@@ -979,7 +979,7 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 | Form values                             | React Hook Form                                 |
 | Theme                                   | `localStorage` (Section 8.6)                    |
 | Sidebar folded or open                  | `localStorage` (UI.md 3.8)                      |
-| Short-lived UI state (a sheet is open)  | component state                                 |
+| Short-lived UI state (a form is open)   | component state                                 |
 
 There is no global state library.
 

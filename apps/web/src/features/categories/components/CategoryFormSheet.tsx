@@ -5,7 +5,6 @@ import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
 import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextField } from "@/components/TextField.js";
-import { Button } from "@/components/ui/button.js";
 import { useCategoryForm } from "../use-category-form.js";
 
 const TYPE_OPTIONS = [
@@ -60,12 +59,12 @@ function CategoryForm({ category, onSaved, onDelete }: CategoryFormProps) {
           )}
         />
       )}
-      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
-      {category !== null && (
-        <Button type="button" variant="danger-ghost" onClick={onDelete}>
-          Delete category
-        </Button>
-      )}
+      <SheetSubmit
+        busy={isSaving}
+        remove={category === null ? undefined : { label: "Delete category", onClick: onDelete }}
+      >
+        Save
+      </SheetSubmit>
     </form>
   );
 }

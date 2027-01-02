@@ -1,6 +1,8 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
+import { m } from "motion/react";
 import * as React from "react";
+import { pageRise } from "@/lib/motion.js";
 import { cn } from "@/lib/utils.js";
 
 const Dialog = DialogPrimitive.Root;
@@ -46,6 +48,51 @@ const DialogContent = React.forwardRef<
   </DialogPortal>
 ));
 DialogContent.displayName = DialogPrimitive.Content.displayName;
+
+/** A dialog that fills a phone's screen, with Back beside its title (UI.md 5.3). */
+function DialogPage({
+  title,
+  description,
+  children,
+  style,
+  ...props
+}: Omit<React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>, "title"> & {
+  title: string;
+  description?: string;
+}) {
+  return (
+    <DialogPortal>
+      {/* Nothing of it shows; it stops the page behind from scrolling. */}
+      <DialogOverlay className="bg-transparent" />
+      <DialogPrimitive.Content asChild {...props}>
+        <m.div
+          {...pageRise}
+          style={style}
+          className="fixed inset-0 z-50 flex flex-col bg-background pt-safe"
+        >
+          <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+            <DialogClose
+              aria-label="Back"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-text"
+            >
+              <ChevronLeft className="icon-content" aria-hidden />
+            </DialogClose>
+            <DialogTitle className="min-w-0 text-heading text-text">{title}</DialogTitle>
+          </div>
+          {/* The fields scroll under the title, and a form reaches the bottom even when short. */}
+          <div className="flex min-h-0 grow scroll-pb-32 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-6 has-[form]:pb-0 [&>form]:shrink-0 [&>form]:grow">
+            {description !== undefined && (
+              <DialogDescription className="text-body text-text-muted">
+                {description}
+              </DialogDescription>
+            )}
+            {children}
+          </div>
+        </m.div>
+      </DialogPrimitive.Content>
+    </DialogPortal>
+  );
+}
 
 function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
@@ -99,6 +146,7 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
+  DialogPage,
   DialogPortal,
   DialogTitle,
   DialogTrigger,

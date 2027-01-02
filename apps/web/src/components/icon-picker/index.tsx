@@ -69,7 +69,7 @@ export function IconPicker({ open, onOpenChange, value, onChange }: IconPickerPr
             </Choice>
           ))}
         </ChoiceGroup>
-        <div className="-mx-0.5 flex max-h-72 flex-col gap-4 overflow-y-auto p-0.5">
+        <div className="-mx-0.5 flex flex-col md:max-h-72 gap-4 overflow-y-auto p-0.5">
           {ICON_GROUPS.map((group) => (
             <ChoiceGroup key={group.label} label={group.label}>
               {group.icons.map((icon) => (

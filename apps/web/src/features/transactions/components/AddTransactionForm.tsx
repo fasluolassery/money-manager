@@ -125,7 +125,7 @@ export function AddTransactionForm({ onSaved, transaction, onDelete }: AddTransa
   const tiles = useCategoryTiles(type);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5 pb-2">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <SegmentedControl
         label="Type"
         options={TYPE_OPTIONS}
@@ -163,14 +163,14 @@ export function AddTransactionForm({ onSaved, transaction, onDelete }: AddTransa
       />
       <MoreToggle open={moreOpen} onToggle={() => setMoreOpen((open) => !open)} />
       {moreOpen && <MoreFields form={form} today={today} disabled={isSaving} />}
-      <SheetSubmit busy={isSaving} disabled={missing !== ""} hint={missing}>
+      <SheetSubmit
+        busy={isSaving}
+        disabled={missing !== ""}
+        hint={missing}
+        remove={onDelete && { label: "Delete", onClick: onDelete }}
+      >
         Save
       </SheetSubmit>
-      {editing && onDelete !== undefined && (
-        <Button type="button" variant="danger-ghost" onClick={onDelete} disabled={isSaving}>
-          Delete
-        </Button>
-      )}
     </form>
   );
 }

@@ -51,7 +51,7 @@ async function gapAbove(control: Locator, bottom: number) {
   return box === null ? Number.NaN : Math.round(bottom - box.y - box.height);
 }
 
-test("[FR-4.9] the sheet follows the keyboard, with Save always in sight", async ({ page }) => {
+test("[FR-4.9] the form stays above the keyboard, with Save always in sight", async ({ page }) => {
   await simulateKeyboard(page);
   const sheet = await openAdd(page);
   const save = sheet.getByRole("button", { name: "Save" });
@@ -78,6 +78,59 @@ test("[FR-4.9] the sheet follows the keyboard, with Save always in sight", async
   await save.click();
   await expect(page.getByText("Expense saved")).toBeVisible();
   await expect(sheet).toBeHidden();
+});
+
+/** Every form, and how to reach it on a phone. */
+const FORMS = [
+  { path: "/plan/bills", open: "New", title: "New bill", main: "Save" },
+  { path: "/plan/goals", open: "New", title: "New goal", main: "Save" },
+  { path: "/plan/lending", open: "New", title: "New lending record", main: "Save" },
+  { path: "/settings", open: /^Opening balance/, title: "Opening balance", main: "Save" },
+  { path: "/settings/categories", open: "Add category", title: "New category", main: "Save" },
+  {
+    path: "/settings/categories",
+    open: "Edit Health",
+    title: "Edit category",
+    main: "Delete category",
+  },
+  { path: "/", open: "Add transaction", title: "Add transaction", main: "Save" },
+];
+
+test("[FR-3.2] every form fills a phone's screen, with its actions at the bottom", async ({
+  page,
+}) => {
+  const height = 839;
+  await page.setViewportSize({ width: 390, height });
+  await page.request.post("/api/test/sign-in");
+  for (const { path, open, title, main } of FORMS) {
+    await page.goto(path);
+    const name = typeof open === "string" ? { name: open, exact: true } : { name: open };
+    await page.getByRole("button", name).first().click();
+    const form = page.getByRole("dialog", { name: title });
+    const action = form.getByRole("button", { name: main, exact: true });
+    await expect(action).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => gapAbove(action, height), { message: title }).toBe(16);
+    // It slides up as it opens, so measure until it has settled.
+    await expect
+      .poll(async () => Object.values((await form.boundingBox()) ?? {}).map(Math.round), {
+        message: title,
+      })
+      .toEqual([0, 0, 390, height]);
+    await form.getByRole("button", { name: "Back" }).click();
+    await expect(form).toBeHidden();
+  }
+});
+
+test("[FR-4.9] Save works on a short screen with the keyboard open", async ({ page }) => {
+  const form = await openAdd(page);
+  await page.setViewportSize({ width: 390, height: 420 });
+  await form.getByLabel("Amount").fill("25");
+  await form.getByRole("button", { name: "Food" }).click();
+  const save = form.getByRole("button", { name: "Save" });
+  await expect(save).toBeInViewport({ ratio: 1 });
+  await save.click();
+  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(form).toBeHidden();
 });
 
 test("[FR-4.9] Save says what is missing until it can save", async ({ page }) => {
@@ -114,7 +167,7 @@ test("[FR-12.7] going back closes what is open on top, and only that", async ({ 
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("[FR-12.7] Android's back button closes the sheet on the first page opened", async ({
+test("[FR-12.7] Android's back button closes the form on the first page opened", async ({
   page,
 }) => {
   await page.addInitScript(() => {

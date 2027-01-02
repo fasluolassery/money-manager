@@ -87,6 +87,13 @@ export const listItem: Variants = {
   },
 };
 
+/** A form's page arriving on a phone (UI.md 6.3). Going back is instant. */
+export const pageRise: MotionProps = {
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: duration.base, ease: easing.enter },
+};
+
 /** The floating Add button stepping aside while the page scrolls down (UI.md 6.3). */
 export const stepAside: Variants = {
   hidden: {

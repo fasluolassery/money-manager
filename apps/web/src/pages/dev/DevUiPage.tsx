@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { Toaster } from "@/components/Toaster.js";
 import { Badge } from "@/components/ui/badge.js";
 import { Button } from "@/components/ui/button.js";
@@ -69,7 +70,7 @@ const RADII = [
   { name: "radius-sm (8px)", cls: "rounded-sm", label: "Chips, badges" },
   { name: "radius-md (12px)", cls: "rounded-md", label: "Inputs" },
   { name: "radius-lg (22px)", cls: "rounded-lg", label: "Cards, dialogs" },
-  { name: "radius-sheet (30px)", cls: "rounded-sheet", label: "Bottom sheet top corners" },
+  { name: "radius-sheet (30px)", cls: "rounded-sheet", label: "Top corners of the dark part" },
   { name: "radius-full", cls: "rounded-full", label: "Buttons, avatars, toggles" },
 ];
 
@@ -229,20 +230,10 @@ function DialogSection() {
         onOpenChange={setDrawerOpen}
         title="Add transaction"
         description="Enter the details below."
-        footer={
-          <div className="flex gap-3 w-full">
-            <Button variant="secondary" className="flex-1" onClick={() => setDrawerOpen(false)}>
-              Cancel
-            </Button>
-            <Button className="flex-1" onClick={() => setDrawerOpen(false)}>
-              Save
-            </Button>
-          </div>
-        }
       >
-        <p className="text-body text-text-muted py-4">
-          Form content goes here (inputs in issue #59).
-        </p>
+        <form>
+          <SheetSubmit busy={false}>Save</SheetSubmit>
+        </form>
       </ResponsiveDrawer>
       <ConfirmDialog
         open={confirmOpen}
