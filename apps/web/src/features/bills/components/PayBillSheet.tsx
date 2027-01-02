@@ -9,7 +9,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
-import { Button } from "@/components/ui/button.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { saveErrorMessage } from "@/features/users/api.js";
 import { celebrate } from "@/lib/celebrate.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
@@ -83,9 +83,7 @@ function PayBillForm({ bill, today, onPaid }: PayBillFormProps) {
         disabled={isPaying}
         autoFocus
       />
-      <Button type="submit" size="lg" busy={isPaying}>
-        Pay bill
-      </Button>
+      <SheetSubmit busy={isPaying}>Pay bill</SheetSubmit>
     </form>
   );
 }

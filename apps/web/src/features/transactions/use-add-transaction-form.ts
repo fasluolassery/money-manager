@@ -151,6 +151,12 @@ function parseBody(
       };
 }
 
+/** What Save still needs (UI.md 2.1), or nothing once it can save. */
+function missingToSave(hasAmount: boolean, hasCategory: boolean): string {
+  if (hasAmount) return hasCategory ? "" : "Pick a category to save";
+  return hasCategory ? "Enter an amount to save" : "Enter an amount and pick a category";
+}
+
 /**
  * The Add sheet's form (UI.md 2.1, 3.2). One `idempotencyKey` per opening of the sheet, reused
  * by Retry, so a retried save never makes a second transaction (FR-4.14). Saving closes the
@@ -206,7 +212,7 @@ export function useAddTransactionForm({
     today,
     submit,
     changeType,
-    canSave: amount !== null && amount > 0 && categoryId !== null,
+    missing: missingToSave(amount !== null && amount > 0, categoryId !== null),
     isSaving: create.isSaving || edit.isSaving,
   };
 }

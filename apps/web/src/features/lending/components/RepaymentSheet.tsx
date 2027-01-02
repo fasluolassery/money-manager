@@ -12,6 +12,7 @@ import * as React from "react";
 import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { Button } from "@/components/ui/button.js";
 import { useMe } from "@/features/users/api.js";
 import { type Repayment, useRepaymentSave } from "../use-repayment-save.js";
@@ -67,9 +68,7 @@ function RepaymentForm({ record, repayment, onDone }: RepaymentFormProps) {
         onChange={setDate}
         disabled={busy}
       />
-      <Button type="submit" size="lg" busy={busy}>
-        Save
-      </Button>
+      <SheetSubmit busy={busy}>Save</SheetSubmit>
       {repayment !== null && (
         <Button
           type="button"
