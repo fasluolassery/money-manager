@@ -653,7 +653,7 @@ Log out and log out of all devices use Better Auth's endpoints under `/api/auth/
 
 | Method | Path    | Does                                                                                   |
 | ------ | ------- | -------------------------------------------------------------------------------------- |
-| GET    | `/home` | balance, this month's totals, top 3 categories, 5 most recent transactions, upcoming and overdue bills, overdue lending, backup reminder flag |
+| GET    | `/home` | balance, this month's totals, top 3 categories, 5 most recent transactions, upcoming and overdue bills, overdue lending, backup reminder flag; for this month, this week and today: spending, its bars, top 5 categories and the rest, 5 most recent transactions |
 
 **Categories**
 

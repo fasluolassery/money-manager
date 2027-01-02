@@ -16,10 +16,12 @@ import {
   isMonth,
   isTimezone,
   type Month,
+  monthBlocks,
   monthBounds,
   monthOf,
   todayIn,
   toLocalDate,
+  weekBounds,
 } from "./dates.js";
 
 function date(value: string): CalendarDate {
@@ -221,6 +223,54 @@ describe("addDays", () => {
         const moved = addDays(d, days);
         expect(isCalendarDate(moved)).toBe(true);
         expect(addDays(moved, -days)).toBe(d);
+      }),
+    );
+  });
+});
+
+describe("weekBounds", () => {
+  it("[FR-14.7] runs from Monday to Sunday, across a new year too", () => {
+    const week = { first: "2026-12-28", last: "2027-01-03" };
+    expect(weekBounds(date("2027-01-01"))).toEqual(week);
+    expect(weekBounds(date("2026-12-28"))).toEqual(week);
+    expect(weekBounds(date("2027-01-03"))).toEqual(week);
+    expect(weekBounds(date("2027-01-04")).first).toBe("2027-01-04");
+  });
+
+  it("[FR-14.7] always holds its date, lasts 7 days, and is the same for each of them", () => {
+    fc.assert(
+      fc.property(anyDate, fc.integer({ min: 0, max: 6 }), (d, offset) => {
+        const { first, last } = weekBounds(d);
+        expect(first <= d && d <= last).toBe(true);
+        expect(daysBetween(first, last)).toBe(6);
+        expect(toLocalDate(first).getDay()).toBe(1);
+        expect(weekBounds(addDays(first, offset))).toEqual({ first, last });
+      }),
+    );
+  });
+});
+
+describe("monthBlocks", () => {
+  const ends = (value: string) => monthBlocks(month(value)).map(({ last }) => dayOfMonth(last));
+
+  it("[FR-14.7] has blocks of 7 days, and a fifth from the 29th if the month has one", () => {
+    expect(ends("2026-02")).toEqual([7, 14, 21, 28]);
+    expect(ends("2028-02")).toEqual([7, 14, 21, 28, 29]);
+    expect(monthBlocks(month("2027-01")).at(-1)).toEqual({
+      first: "2027-01-29",
+      last: "2027-01-31",
+    });
+  });
+
+  it("[FR-14.7] covers every day of the month exactly once, in order", () => {
+    fc.assert(
+      fc.property(anyDate, (d) => {
+        const blocks = monthBlocks(monthOf(d));
+        const { first, last } = monthBounds(monthOf(d));
+        expect([blocks[0]?.first, blocks.at(-1)?.last]).toEqual([first, last]);
+        for (const [i, block] of blocks.slice(1).entries()) {
+          expect(daysBetween(blocks[i]?.last ?? first, block.first)).toBe(1);
+        }
       }),
     );
   });

@@ -5140,7 +5140,7 @@
     },
     "/api/v1/home": {
       "get": {
-        "summary": "Home: the overall balance, this month's spent, income and top categories, the newest transactions, the bills upcoming or overdue today, and overdue lending records",
+        "summary": "Home: the overall balance, this month's spent, income and top categories, the newest transactions, the bills upcoming or overdue today, overdue lending records, and the spending of this month, this week and today",
         "operationId": "getv1_home",
         "responses": {
           "200": {
@@ -5542,6 +5542,712 @@
                         },
                         "backupReminder": {
                           "type": "boolean"
+                        },
+                        "periods": {
+                          "type": "object",
+                          "properties": {
+                            "month": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "spent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "bars": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "from": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "to": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["from", "to", "spent"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "categories": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "icon": {
+                                        "type": "string",
+                                        "enum": [
+                                          "burger",
+                                          "cutlery",
+                                          "coffee",
+                                          "basket",
+                                          "bus",
+                                          "car",
+                                          "bike",
+                                          "train",
+                                          "plane",
+                                          "fuel",
+                                          "house",
+                                          "receipt",
+                                          "bulb",
+                                          "drop",
+                                          "wifi",
+                                          "phone",
+                                          "sofa",
+                                          "wrench",
+                                          "bag",
+                                          "shirt",
+                                          "gift",
+                                          "box",
+                                          "heart",
+                                          "pill",
+                                          "dumbbell",
+                                          "play",
+                                          "gamepad",
+                                          "music",
+                                          "book",
+                                          "camera",
+                                          "briefcase",
+                                          "wallet",
+                                          "coins",
+                                          "bank",
+                                          "card",
+                                          "exchange",
+                                          "target",
+                                          "beach",
+                                          "laptop",
+                                          "lifebuoy",
+                                          "graduation",
+                                          "paw",
+                                          "tag",
+                                          "star"
+                                        ]
+                                      },
+                                      "colour": {
+                                        "type": "string",
+                                        "enum": [
+                                          "violet",
+                                          "orange",
+                                          "teal",
+                                          "plum",
+                                          "amber",
+                                          "pink",
+                                          "blue",
+                                          "green",
+                                          "slate"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "share": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      }
+                                    },
+                                    "required": [
+                                      "categoryId",
+                                      "name",
+                                      "icon",
+                                      "colour",
+                                      "spent",
+                                      "share"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "otherSpent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "recent": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": ["expense", "income"]
+                                      },
+                                      "amount": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000000000
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "const": "INR"
+                                      },
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "payee": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "note": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "source": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": ["manual", "bill", "lending"]
+                                          },
+                                          "recordId": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{24}$"
+                                          }
+                                        },
+                                        "required": ["kind"],
+                                        "additionalProperties": false
+                                      },
+                                      "version": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "type",
+                                      "amount",
+                                      "currency",
+                                      "categoryId",
+                                      "date",
+                                      "payee",
+                                      "note",
+                                      "source",
+                                      "version"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to",
+                                "spent",
+                                "bars",
+                                "categories",
+                                "otherSpent",
+                                "recent"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "week": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "spent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "bars": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "from": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "to": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["from", "to", "spent"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "categories": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "icon": {
+                                        "type": "string",
+                                        "enum": [
+                                          "burger",
+                                          "cutlery",
+                                          "coffee",
+                                          "basket",
+                                          "bus",
+                                          "car",
+                                          "bike",
+                                          "train",
+                                          "plane",
+                                          "fuel",
+                                          "house",
+                                          "receipt",
+                                          "bulb",
+                                          "drop",
+                                          "wifi",
+                                          "phone",
+                                          "sofa",
+                                          "wrench",
+                                          "bag",
+                                          "shirt",
+                                          "gift",
+                                          "box",
+                                          "heart",
+                                          "pill",
+                                          "dumbbell",
+                                          "play",
+                                          "gamepad",
+                                          "music",
+                                          "book",
+                                          "camera",
+                                          "briefcase",
+                                          "wallet",
+                                          "coins",
+                                          "bank",
+                                          "card",
+                                          "exchange",
+                                          "target",
+                                          "beach",
+                                          "laptop",
+                                          "lifebuoy",
+                                          "graduation",
+                                          "paw",
+                                          "tag",
+                                          "star"
+                                        ]
+                                      },
+                                      "colour": {
+                                        "type": "string",
+                                        "enum": [
+                                          "violet",
+                                          "orange",
+                                          "teal",
+                                          "plum",
+                                          "amber",
+                                          "pink",
+                                          "blue",
+                                          "green",
+                                          "slate"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "share": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      }
+                                    },
+                                    "required": [
+                                      "categoryId",
+                                      "name",
+                                      "icon",
+                                      "colour",
+                                      "spent",
+                                      "share"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "otherSpent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "recent": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": ["expense", "income"]
+                                      },
+                                      "amount": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000000000
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "const": "INR"
+                                      },
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "payee": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "note": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "source": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": ["manual", "bill", "lending"]
+                                          },
+                                          "recordId": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{24}$"
+                                          }
+                                        },
+                                        "required": ["kind"],
+                                        "additionalProperties": false
+                                      },
+                                      "version": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "type",
+                                      "amount",
+                                      "currency",
+                                      "categoryId",
+                                      "date",
+                                      "payee",
+                                      "note",
+                                      "source",
+                                      "version"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to",
+                                "spent",
+                                "bars",
+                                "categories",
+                                "otherSpent",
+                                "recent"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "day": {
+                              "type": "object",
+                              "properties": {
+                                "from": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "to": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "description": "YYYY-MM-DD"
+                                },
+                                "spent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "bars": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "from": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "to": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": ["from", "to", "spent"],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "categories": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "icon": {
+                                        "type": "string",
+                                        "enum": [
+                                          "burger",
+                                          "cutlery",
+                                          "coffee",
+                                          "basket",
+                                          "bus",
+                                          "car",
+                                          "bike",
+                                          "train",
+                                          "plane",
+                                          "fuel",
+                                          "house",
+                                          "receipt",
+                                          "bulb",
+                                          "drop",
+                                          "wifi",
+                                          "phone",
+                                          "sofa",
+                                          "wrench",
+                                          "bag",
+                                          "shirt",
+                                          "gift",
+                                          "box",
+                                          "heart",
+                                          "pill",
+                                          "dumbbell",
+                                          "play",
+                                          "gamepad",
+                                          "music",
+                                          "book",
+                                          "camera",
+                                          "briefcase",
+                                          "wallet",
+                                          "coins",
+                                          "bank",
+                                          "card",
+                                          "exchange",
+                                          "target",
+                                          "beach",
+                                          "laptop",
+                                          "lifebuoy",
+                                          "graduation",
+                                          "paw",
+                                          "tag",
+                                          "star"
+                                        ]
+                                      },
+                                      "colour": {
+                                        "type": "string",
+                                        "enum": [
+                                          "violet",
+                                          "orange",
+                                          "teal",
+                                          "plum",
+                                          "amber",
+                                          "pink",
+                                          "blue",
+                                          "green",
+                                          "slate"
+                                        ]
+                                      },
+                                      "spent": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "share": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100
+                                      }
+                                    },
+                                    "required": [
+                                      "categoryId",
+                                      "name",
+                                      "icon",
+                                      "colour",
+                                      "spent",
+                                      "share"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "otherSpent": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "recent": {
+                                  "maxItems": 5,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "type": {
+                                        "type": "string",
+                                        "enum": ["expense", "income"]
+                                      },
+                                      "amount": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000000000
+                                      },
+                                      "currency": {
+                                        "type": "string",
+                                        "const": "INR"
+                                      },
+                                      "categoryId": {
+                                        "type": "string",
+                                        "pattern": "^[0-9a-f]{24}$"
+                                      },
+                                      "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "description": "YYYY-MM-DD"
+                                      },
+                                      "payee": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "note": {
+                                        "type": ["string", "null"]
+                                      },
+                                      "source": {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "enum": ["manual", "bill", "lending"]
+                                          },
+                                          "recordId": {
+                                            "type": "string",
+                                            "pattern": "^[0-9a-f]{24}$"
+                                          }
+                                        },
+                                        "required": ["kind"],
+                                        "additionalProperties": false
+                                      },
+                                      "version": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "type",
+                                      "amount",
+                                      "currency",
+                                      "categoryId",
+                                      "date",
+                                      "payee",
+                                      "note",
+                                      "source",
+                                      "version"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "from",
+                                "to",
+                                "spent",
+                                "bars",
+                                "categories",
+                                "otherSpent",
+                                "recent"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["month", "week", "day"],
+                          "additionalProperties": false
+                        },
+                        "hasTransactions": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -5553,7 +6259,9 @@
                         "recent",
                         "billsDue",
                         "overdueLending",
-                        "backupReminder"
+                        "backupReminder",
+                        "periods",
+                        "hasTransactions"
                       ],
                       "additionalProperties": false
                     }

@@ -20,7 +20,7 @@ registerRoute({
   method: "GET",
   path: "/api/v1/home",
   summary:
-    "Home: the overall balance, this month's spent, income and top categories, the newest transactions, the bills upcoming or overdue today, and overdue lending records",
+    "Home: the overall balance, this month's spent, income and top categories, the newest transactions, the bills upcoming or overdue today, overdue lending records, and the spending of this month, this week and today",
   auth: true,
   responseSchema: homeResponseSchema,
 });

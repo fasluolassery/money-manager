@@ -1,9 +1,11 @@
 import {
+  addDays,
   addMonths,
   type CalendarDate,
   dayInMonth,
   dayOfMonth,
   type Month,
+  monthBlocks,
   monthBounds,
   monthOf,
   type Paise,
@@ -11,6 +13,7 @@ import {
   subtractPaise,
   sumPaise,
   type TransactionType,
+  weekBounds,
 } from "@money-manager/shared";
 
 /** The parts of a transaction the balance looks at. */
@@ -98,6 +101,39 @@ export function monthTotals(totals: BalanceTotals): MonthTotals {
     income: totals.income,
     leftOver: subtractPaise(totals.income, totals.expense),
   };
+}
+
+/** One of Home's periods and the bars it is drawn with (FR-12.3). */
+export type PeriodRange = DateRange & { bars: DateRange[] };
+
+/** This month in blocks, this week in days, and today, which has no bars (FR-12.3, FR-14.7). */
+export function homePeriodRanges(today: CalendarDate) {
+  const month = monthOf(today);
+  const week = toRange(weekBounds(today));
+  const weekDays = Array.from({ length: 7 }, (_, index) => addDays(week.from, index));
+  return {
+    month: { ...toRange(monthBounds(month)), bars: monthBlocks(month).map(toRange) },
+    week: { ...week, bars: weekDays.map((day) => ({ from: day, to: day })) },
+    day: { from: today, to: today, bars: [] },
+  } satisfies Record<string, PeriodRange>;
+}
+
+/** The one range from the earlier start to the later end of two ranges. */
+export function spanOf(a: DateRange, b: DateRange): DateRange {
+  const starts = a.from <= b.from ? a : b;
+  const ends = a.to >= b.to ? a : b;
+  return { from: starts.from, to: ends.to };
+}
+
+/** One day's spending, as the database adds it up. */
+export type DaySpent = { date: CalendarDate; spent: Paise };
+
+/** The spending in each range, in order; a range with none shows 0 (FR-12.3). */
+export function barsFor(ranges: readonly DateRange[], days: readonly DaySpent[]) {
+  return ranges.map(({ from, to }) => {
+    const inside = days.filter((day) => day.date >= from && day.date <= to);
+    return { from, to, spent: sumPaise(inside.map((day) => day.spent)) };
+  });
 }
 
 /** One category's spending, as the database adds it up. */

@@ -78,6 +78,9 @@ describe("GET /home", () => {
       billsDue: [],
       overdueLending: [],
       backupReminder: false,
+      // home.periods.api.test.ts checks what the periods hold.
+      periods: expect.any(Object),
+      hasTransactions: false,
     });
     expect(res.text).not.toMatch(/userId|_id|nameLower|idempotencyKey/);
   });

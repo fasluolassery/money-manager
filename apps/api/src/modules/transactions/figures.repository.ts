@@ -51,6 +51,15 @@ export async function spentByCategory(transactions: Transactions, scope: FigureS
   }));
 }
 
+/** Spending per calendar date in the scope (FR-12.3); dates with none are missing. */
+export async function spentByDay(transactions: Transactions, scope: FigureScope) {
+  const groups = await aggregate<{ _id: string; spent: number }>(transactions, [
+    { $match: { ...matchScope(scope), type: "expense" } },
+    { $group: { _id: "$date", spent: { $sum: "$amount" } } },
+  ]);
+  return groups.map((group) => ({ date: group._id as CalendarDate, spent: group.spent as Paise }));
+}
+
 /** Spending per calendar month in the scope (FR-5.15); months with none are missing. */
 export async function spentByMonth(transactions: Transactions, scope: FigureScope) {
   const groups = await aggregate<{ _id: string; spent: number }>(transactions, [
