@@ -15,7 +15,7 @@ import { usePageTitle } from "@/lib/use-page-title.js";
 
 /**
  * Plan → Goals (UI.md 3.5, FR-12.6): active goals first, then the Completed list, where finished
- * goals stay visible (FR-6.7). ＋ New opens the goal form; the floating button still adds a
+ * goals stay visible (FR-6.7). ＋ New opens the goal form; Add still adds a
  * transaction (Spec Rule 4).
  */
 export default function PlanGoalsPage() {

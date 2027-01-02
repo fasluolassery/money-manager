@@ -49,8 +49,6 @@
 
   /* Shadows, only for what floats above the page; cards have none (UI.md 4.5) */
   --shadow-float-raw: 0 4px 16px 0 rgb(0 0 0 / 0.1);
-  --shadow-tab-bar-raw: 0 -2px 12px 0 rgb(0 0 0 / 0.05);
-  --shadow-fab-raw: 0 4px 16px 0 rgb(124 58 237 / 0.3);
   --shadow-modal-raw: 0 20px 60px 0 rgb(0 0 0 / 0.25);
 }
 
@@ -81,8 +79,6 @@
 
   /* Not `none`, which would also cancel a focus ring drawn on the same element. */
   --shadow-float-raw: 0 0 transparent;
-  --shadow-tab-bar-raw: 0 0 transparent;
-  --shadow-fab-raw: 0 0 transparent;
   --shadow-modal-raw: 0 0 transparent;
 
   /* Slate lightened for dark-theme charts (UI.md 4.10) */
@@ -155,8 +151,6 @@
 
   /* Shadows */
   --shadow-float: var(--shadow-float-raw);
-  --shadow-tab-bar: var(--shadow-tab-bar-raw);
-  --shadow-fab: var(--shadow-fab-raw);
   --shadow-modal: var(--shadow-modal-raw);
 
   /* Chart palette (UI.md 4.1) — chart-1 … chart-8 */
@@ -214,7 +208,7 @@
   }
 }
 
-/* ─── Icon size conventions (UI.md 4.6): 20px content, 24px tab bar, 2px stroke; 18px sidebar, 1.75px ─── */
+/* ─── Icon size conventions (UI.md 4.6): 20px content, 24px round Add, 2px stroke; 18px sidebar, 1.75px ─── */
 @utility icon-content {
   width: 1.25rem;
   height: 1.25rem;

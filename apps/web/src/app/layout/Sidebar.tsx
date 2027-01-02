@@ -1,7 +1,9 @@
-import { PanelLeft } from "lucide-react";
+import { PanelLeft, Plus } from "lucide-react";
 import { m, useReducedMotion } from "motion/react";
+import { Fragment } from "react";
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button.js";
+import { useOpenAddTransaction } from "@/lib/add-transaction.js";
 import { sidebarFold } from "@/lib/motion.js";
 import { useSidebarCollapsed } from "@/lib/use-sidebar-collapsed.js";
 import { cn } from "@/lib/utils.js";
@@ -25,7 +27,7 @@ function SidebarLink({ item, active, collapsed }: SidebarLinkProps) {
         "relative flex min-h-9 items-center gap-3 rounded-sm px-2.5 text-label transition-colors after:absolute after:inset-x-0 after:-inset-y-1",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
         active
-          ? "bg-primary-soft text-primary"
+          ? "bg-surface-muted text-text"
           : "text-text-muted hover:bg-surface-muted/60 hover:text-text",
       )}
     >
@@ -35,7 +37,22 @@ function SidebarLink({ item, active, collapsed }: SidebarLinkProps) {
   );
 }
 
-/** The laptop's navigation: folds to a strip of icons, with Settings at the bottom (UI.md 3.8). */
+/** Add, always in reach on a laptop (FR-12.2); only its plus shows while the sidebar is folded. */
+function SidebarAdd({ collapsed }: { collapsed: boolean }) {
+  const openAdd = useOpenAddTransaction();
+  return (
+    <Button
+      onClick={openAdd}
+      title={collapsed ? "Add expense" : undefined}
+      className="w-full justify-start gap-3 overflow-hidden px-2.5"
+    >
+      <Plus className="icon-sidebar shrink-0" aria-hidden />
+      <span className={cn("transition-opacity", collapsed && "opacity-0")}>Add expense</span>
+    </Button>
+  );
+}
+
+/** The laptop's dark part: the sections, Add, and Settings at the bottom; it folds (UI.md 3.8). */
 export function Sidebar() {
   const { pathname } = useLocation();
   const { collapsed, toggle } = useSidebarCollapsed();
@@ -48,7 +65,7 @@ export function Sidebar() {
       initial={false}
       animate={collapsed ? "collapsed" : "open"}
       {...(reducedMotion === true && { transition: { duration: 0 } })}
-      className="flex shrink-0 flex-col overflow-hidden whitespace-nowrap border-r border-border bg-surface pl-safe"
+      className="flex shrink-0 flex-col overflow-hidden whitespace-nowrap pl-safe on-panel"
     >
       <div className="mb-2 flex h-14 shrink-0 items-center px-1.5">
         {!collapsed && (
@@ -70,9 +87,20 @@ export function Sidebar() {
       </div>
       <ul className="flex flex-1 flex-col gap-1 px-2 pb-3">
         {NAV_ITEMS.map((item) => (
-          <li key={item.href} className="last:mt-auto">
-            <SidebarLink item={item} active={isActiveItem(item, pathname)} collapsed={collapsed} />
-          </li>
+          <Fragment key={item.href}>
+            {item.href === "/settings" && (
+              <li className="mt-3 mb-auto">
+                <SidebarAdd collapsed={collapsed} />
+              </li>
+            )}
+            <li>
+              <SidebarLink
+                item={item}
+                active={isActiveItem(item, pathname)}
+                collapsed={collapsed}
+              />
+            </li>
+          </Fragment>
         ))}
       </ul>
     </m.nav>

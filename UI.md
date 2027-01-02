@@ -65,7 +65,7 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 ### 2.1 Add an expense (the most important flow)
 
-1. Tap **Add** (floating button, bottom right; it hides while a page scrolls down and returns when it scrolls up). The Add page opens.
+1. Tap **Add expense** in the dark part at the bottom; it stays there while a page scrolls. The Add page opens.
 2. The amount field is focused with the number keypad open. Type the amount.
 3. Tap a category tile in the grid below the amount.
 4. Tap **Save**.
@@ -137,7 +137,7 @@ Low-fidelity layouts: they fix **what goes where**, not colours or exact sizes (
 
 ```text
 ┌────────────────────────────────────┐
-│ Hi Save                            │
+│ Hi Save             (⇄)(◔)(▦)(⚙︎)  │  History, Reports, Plan, Settings
 │                                    │
 │ ┌────────────────────────────────┐ │
 │ │ Spent in November              │ │
@@ -175,15 +175,14 @@ Low-fidelity layouts: they fix **what goes where**, not colours or exact sizes (
 │ ┌────────────────────────────────┐ │
 │ │ ⤓ Time for a backup  [Download]│ │
 │ └────────────────────────────────┘ │
-│                               (＋) │  floating Add button
 ├────────────────────────────────────┤
-│  Home   Txns   Reports  Plan   ⚙︎  │  bottom tab bar
+│ (          Add expense           ) │  the dark part
 └────────────────────────────────────┘
 ```
 
-Tapping the top card opens Reports for this month (flow 2.7). Settings is reached from the tab bar, so Home has no separate settings button.
+Tapping the top card opens Reports for this month (flow 2.7). The four round buttons lead to the other sections, and stay while Home's figures load.
 
-**Tab bar labels** are the full section names: Home, Transactions, Reports, Plan, Settings, each with a Lucide icon. The sketches shorten "Transactions" to "Txns" only to fit the text width.
+Every other page has a round **Back** button before its title. It returns to the page I came from, or to Home if I opened the page directly. Switching Plan's tabs isn't a step for Back.
 
 ### 3.2 Add page (phone)
 
@@ -213,11 +212,11 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 └────────────────────────────────────┘
 ```
 
-### 3.3 Transactions (phone)
+### 3.3 History (phone)
 
 ```text
 ┌────────────────────────────────────┐
-│ Transactions                    🗑  │  Trash
+│ (‹) History                     🗑  │  Trash
 │ [🔍 Search note or payee   ] [⚲ Filters]│  search and filters share a row
 │                                    │
 │ Today                      ₹1,250  │  daily spending total
@@ -233,7 +232,7 @@ Tapping the top card opens Reports for this month (flow 2.7). Settings is reache
 │ …                    loads more ⟳  │
 │                               (＋) │
 ├────────────────────────────────────┤
-│  Home   Txns   Reports  Plan   ⚙︎  │
+│ (          Add expense           ) │
 └────────────────────────────────────┘
 ```
 
@@ -266,7 +265,7 @@ Trash is reached from the button in the header. **Filters** opens a card under t
 │   ▁ ▃ ▅ ▂ ▆ ▄   bar chart          │
 │  Jun … Nov                         │
 ├────────────────────────────────────┤
-│  Home   Txns   Reports  Plan   ⚙︎  │
+│ (          Add expense           ) │
 └────────────────────────────────────┘
 ```
 
@@ -278,7 +277,7 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 
 ```text
 ┌────────────────────────────────────┐
-│ Plan                       [＋ New]│  adds to the open tab
+│ (‹) Plan                           │
 │ [ Bills | Goals | Lending ]        │  tabs
 │                                    │
 │ Bills tab:                         │
@@ -304,13 +303,12 @@ The month picker's ‹ and › stop at the earliest month with data and at the c
 │ │ ██████████████████░░░░░░░░░░░░ │ │
 │ │ ₹3,000 of ₹5,000               │ │
 │ └────────────────────────────────┘ │
-│                               (＋) │  always adds a transaction
 ├────────────────────────────────────┤
-│  Home   Txns   Reports  Plan   ⚙︎  │
+│ (       ＋ New            )  (＋)  │  New adds to the open tab; ＋ adds an expense
 └────────────────────────────────────┘
 ```
 
-The floating button **always** adds a transaction, on every screen including Plan (Spec Rule 4). Each Plan tab has a **＋ New** button beside the page title for adding a bill, goal or lending record.
+The round **＋** always adds a transaction (Spec Rule 4). **＋ New** beside it adds a bill, goal or lending record; on laptops it is beside the page's title.
 
 ### 3.6 Detail screens (phone)
 
@@ -318,7 +316,7 @@ Bill, goal and lending details share one layout:
 
 ```text
 ┌────────────────────────────────────┐
-│ ‹ Back                      [Edit] │
+│ (‹)                         [Edit] │
 │ ┌────────────────────────────────┐ │
 │ │ 🧾 Electricity      in 2 days  │ │
 │ │ ₹1,800                         │ │  the main amount, in `title`
@@ -366,13 +364,13 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 
 ```text
 ┌──────────────┬──────────────────────────────────────────────────┐
-│ Outgo        │                                     [＋ Add]      │
+│ Outgo        │                                                  │
 │              │  Hi Save                                         │
 │ ⌂ Home       │  ┌──────────────────────┐ ┌──────────────────────┐│
-│ ☰ Txns       │  │ Spent in November    │ │ Bills due            ││
+│ ⇄ History    │  │ Spent in November    │ │ Bills due            ││
 │ ◔ Reports    │  │ ₹18,450              │ │ Electricity  [Pay]   ││
 │ ◫ Plan       │  │ Balance    Income    │ │ Internet     [Pay]   ││
-│              │  └──────────────────────┘ └──────────────────────┘│
+│(＋Add expense)│  └──────────────────────┘ └──────────────────────┘│
 │              │  ┌──────────────────────┐ ┌──────────────────────┐│
 │              │  │ Top categories       │ │ Recent               ││
 │              │  │ …                    │ │ …                    ││
@@ -380,7 +378,7 @@ Each group is a card of rows (`GroupCard`), with its title above it.
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a top bar with only the Add button (the sidebar already shows the app icon and name), and cards in two columns. The sidebar is quiet: slim rows with thin icons, a `primary-soft` highlight on the open section, and Settings at the bottom, apart from the daily sections. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. Transactions becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
+This is the wide layout (`lg` and up, Section 4.8): a sidebar, and cards in two columns. The sidebar is the laptop's dark part (Section 1.3): slim rows with thin icons, a `panel-raised` highlight on the open section, **Add expense** under the daily sections, and Settings at the bottom. Pages inside a section (a bill, goal or lending record, the Trash, Categories) keep their Back button. A button beside the name folds it to a strip of icons and back; the choice is remembered on the device (`localStorage`), and while folded each icon shows its name on hover. History becomes a table with columns for date, category, payee, note and amount; each day's date and what was spent show once, beside the day's rows, and clicking anywhere in a row opens it. Between `md` and `lg` (tablets, small laptop windows) the sidebar is used with the phone's single-column cards and list.
 
 ### 3.9 Sign-in and welcome (phone)
 
@@ -462,7 +460,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
 
 ```text
 ┌────────────────────────────────────┐
-│ ‹ Transactions        Trash        │
+│ (‹) Trash                          │
 │ Items are deleted for good after   │
 │ 30 days.                           │
 │ ┌────────────────────────────────┐ │
@@ -482,7 +480,7 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
 
 ```text
 ┌────────────────────────────────────┐
-│ ‹ Settings        Categories  ＋   │
+│ (‹) Categories                     │
 │ Expense                            │
 │ ┌────────────────────────────────┐ │
 │ │ 🍔 Food                     ›  │ │  tap: rename, icon, delete
@@ -498,6 +496,8 @@ This is the wide layout (`lg` and up, Section 4.8): a sidebar instead of tabs, a
 │ ┌────────────────────────────────┐ │
 │ │ 🤝 Lending           🔒         │ │  can't be edited
 │ └────────────────────────────────┘ │
+├────────────────────────────────────┤
+│ (        ＋ Add category         ) │  the dark part
 └────────────────────────────────────┘
 ```
 
@@ -619,12 +619,12 @@ A 4px scale: `1` = 4px, `2` = 8, `3` = 12, `4` = 16, `5` = 20, `6` = 24, `8` = 3
 
 ### 4.5 Elevation
 
-- **Light theme:** cards are flat, with no border and no shadow; they stand out by being lighter than the page. Messages and popovers float above the page, so they have a border and a soft shadow. The sidebar and the tab bar use `surface`; the tab bar has a soft shadow above it. The floating Add button has a larger shadow tinted with `primary`. Sheets and dialogs have the largest shadow over a 40% black backdrop.
+- **Light theme:** cards are flat, with no border and no shadow; they stand out by being lighter than the page. Messages and popovers float above the page, so they have a border and a soft shadow. The dark part has no shadow. Dialogs have the largest shadow over a 40% black backdrop.
 - **Dark theme:** no shadows. Higher layers use a lighter surface (`surface` above `background`, `surface-muted` above `surface`).
 
 ### 4.6 Icons and illustrations
 
-- **UI icons:** Lucide, 20px in content and buttons, 24px in the tab bar, 2px stroke; 18px in the sidebar with a 1.75px stroke, to match its small labels. Icon-only buttons always have an accessible label.
+- **UI icons:** Lucide, 20px in content and buttons, 24px in the round Add button, 2px stroke; 18px in the sidebar with a 1.75px stroke, to match its small labels. Icon-only buttons always have an accessible label.
 - **Category and goal icons:** our own two-tone set of 44 icons, drawn on a 24px grid: a large soft shape with solid details, both in the icon's colour (Section 4.1). They're shown with `IconTile` and look the same on every device. The path data lives in `apps/web/src/components/icon-tile/icon-paths.ts`; a new icon follows the same style.
 - **Illustrations:** unDraw SVGs, recoloured to `primary`, stored in `apps/web/src/assets/illustrations/` and loaded only on the screens that use them. They're decorative (empty `alt`), always next to text that says the same thing.
 
@@ -654,12 +654,12 @@ Tailwind's default breakpoints, with exactly three layouts:
 
 | Width                | Layout   | Navigation                         | Content                                                        |
 | -------------------- | -------- | ---------------------------------- | -------------------------------------------------------------- |
-| below 768px          | Phone    | bottom tab bar, floating Add button | one column of cards; transaction list as rows (UI 3.1–3.7)    |
-| 768–1023px (`md`)    | Medium   | sidebar, Add button in the top bar  | one column of cards, centred; transaction list as rows         |
-| 1024px and up (`lg`) | Wide     | sidebar, Add button in the top bar  | two columns of cards; transactions as a table (UI 3.8)         |
+| below 768px          | Phone    | round buttons on Home, Back, the dark part at the bottom | one column of cards; transaction list as rows (UI 3.1–3.7)    |
+| 768–1023px (`md`)    | Medium   | dark sidebar with Add               | one column of cards, centred; transaction list as rows         |
+| 1024px and up (`lg`) | Wide     | dark sidebar with Add               | two columns of cards; transactions as a table (UI 3.8)         |
 
 - **Two columns in the wide layout:** Home (UI 3.8), Reports (totals and charts on the left, the category list on the right), Goals and Lending (cards two per row). Detail pages, the Bills tab, the Trash and Settings stay one column; detail pages, the Trash and Settings are at most 672px wide and centred, so labels and values stay close.
-- **Phones held sideways:** in the phone layout from 560px wide, content stops beside the floating Add button instead of running under it, because so little of the page shows at once.
+- **Phones held sideways:** the phone layout, with the dark part no taller than 90px, because so little of the page shows at once.
 - Content never grows wider than 1120px (Section 4.3); wider screens add space around it.
 - Form pages become centred dialogs from `md` up (Section 5.3, `ResponsiveDrawer`).
 - Layout depends only on width, never on the device type.
@@ -667,18 +667,18 @@ Tailwind's default breakpoints, with exactly three layouts:
 
 ### 4.9 Navigation icons
 
-Lucide icons, the same in the tab bar and the sidebar:
+Lucide icons, the same on Home's round buttons and in the sidebar:
 
 | Section / action | Icon             |
 | ---------------- | ---------------- |
 | Home             | `house`          |
-| Transactions     | `arrow-left-right` |
+| History          | `arrow-left-right` |
 | Reports          | `chart-pie`      |
 | Plan             | `calendar-check` |
 | Settings         | `settings`       |
 | Add              | `plus`           |
 
-The active section uses `primary` for its icon and label, on a `primary-soft` background: the whole row in the sidebar, a pill behind the icon in the tab bar, where the label is also Medium. The others use `text-muted`.
+In the sidebar the open section's row has `panel-raised` behind it and `panel-text` on it. The others use `panel-muted`.
 
 ### 4.10 Charts and numbers in charts
 
@@ -758,7 +758,9 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 **Containers**
 
 - **`ResponsiveDrawer`**: a **Dialog**: a page of its own below the `md` breakpoint, with a round **Back** button beside its title, and a centred window from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the form's actions (`SheetSubmit`: the main button, and Delete under it when editing) are the dark part at the bottom; the fields scroll behind it, it stays above the keyboard, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a form or a confirmation, and never leaves the page under it.
-- **`PageHeader`**: the top of every main page: the title on the left and the page's own actions on the right, always at the same height. An action never takes a row of its own while there's room beside the title or the tabs. On the Plan lists, **`PlanHeader`** adds the tabs under it.
+- **`PageFrame`**: every page in the app: Back (Section 3.1), the title, a corner for a small action such as Trash or Edit, and the page's main actions, which are in the dark part on phones and beside the title on laptops. Titles are always at the same height, in `heading` on phones and `title` on laptops. On the Plan lists, **`PlanLayout`** adds the tabs under it.
+- **`BottomPanel`**: the dark part at a phone's bottom (Section 1.3), under the scrolling page. It reaches up 30px, so the page shows behind its round corners, and clears the gesture bar. Each page brings its own, so a leaving page takes it along and two are never shown.
+- **`AddButton`**: Add expense in the dark part: wide on its own, or a round ＋ beside other actions. Laptops have it in the sidebar.
 - **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.
 - **`GroupCard`**: a small title over a card of rows with dividers, for Settings and Categories. Rows reach the card's edges.
 - **`Card`**: `surface`, `radius-lg`, card padding (Section 4.3). A tappable card shows the pressed state. Cards beside each other have the same height, and their amount uses `heading`.
@@ -766,9 +768,9 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Feedback**
 
-- **`Toast`**: sonner. At the top on phones, top right on laptops, under the bar with the Add button. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
+- **`Toast`**: sonner. At the top on phones, top right on laptops, under the page's title and its actions. 4 seconds, or 6 seconds when it has an action (Undo, Retry).
 - **`EmptyState`**, **`ErrorState`**, **`OfflineBanner`** (above the page, never over it), **`Skeleton`**.
-- **`BackLink`**, **`DetailHeader`** and **`RecordError`**: the way back, the Back and Edit row of a record's screen, and "This bill doesn't exist." with a way back.
+- **`EditButton`** and **`RecordPlaceholder`**: Edit in the corner of a record's page, and that page while its record loads, can't load or is gone ("This bill doesn't exist." with a way to its list).
 
 **Buttons**
 
@@ -779,7 +781,6 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 | `ghost`       | no background                          | low-priority actions, icon buttons        |
 | `destructive` | `alert` background                     | the final confirming button in `ConfirmDialog`, and Delete account |
 | `danger-ghost` | no background, `alert` text           | buttons that start a delete: Delete in an edit form, Delete on a Trash row |
-| `fab`         | `primary`, `radius-full`, 56px, shadow | the floating Add button                   |
 
 A screen or form has **at most one** `primary` button.
 
@@ -797,7 +798,7 @@ Every app component and UI need maps to **exactly one** shadcn/ui primitive, so 
 
 | App component or need | shadcn/ui primitive |
 | --- | --- |
-| Every button, including the `fab` Add button (Section 5.3, Buttons) | Button |
+| Every button (Section 5.3, Buttons) | Button |
 | `ResponsiveDrawer` | Dialog: `DialogPage` below `md`, `DialogContent` from `md` up |
 | `ConfirmDialog` | AlertDialog |
 | `TextField`, `TextArea`, `MoneyInput` | Input or Textarea, with Label |
@@ -864,7 +865,6 @@ Motion is **subtle**: quick, small movements that explain what just happened (so
 | Swipe to delete             | follows the finger; releasing past 40% of the row width deletes, otherwise it springs back |
 | Amount after an action      | counts to the new value (`slow`), **only after something I did**, never on page load |
 | Progress bar                | fills to the new value (`slow`)                                        |
-| Floating Add button         | slides 24px down and fades out while the page scrolls down; comes back when it scrolls up (`base`) |
 | Sidebar folding             | its width changes (`base`) while the labels fade; instant with reduced motion |
 | Skeleton                    | gentle pulse, 1.5s per cycle                                           |
 | Toast                       | sonner's slide and fade                                                |
@@ -922,7 +922,7 @@ Every change I make gets visible feedback. There is **no vibration and no sound*
 
 ### 7.2 Toasts
 
-- At the top of the screen, so a toast never covers Save, the keyboard or the tab bar (Section 5.3).
+- At the top of the screen, so a toast never covers Save, the keyboard or the dark part (Section 5.3).
 - One toast at a time; a new one replaces the old one.
 - Short, past-tense messages naming the thing: "Electricity paid", not "Operation successful" (Section 9).
 - 4 seconds, or 6 seconds when it has an action; hovering or touching it pauses the timer.
@@ -986,7 +986,7 @@ shadcn/ui's components (built on Radix) handle most of the focus and keyboard be
 | ---------------------------- | ------------------------------------------------------- |
 | Home greeting                | "Hi Save"                                               |
 | First run                    | "Let's track your first expense"                        |
-| Transactions, empty          | "Nothing here yet. Tap + to add your first expense."    |
+| Transactions, empty          | "Nothing here yet. Your expenses will show up here."     |
 | Search, no results           | "No matches. Try a different search."                   |
 | Bills tab, empty             | "No bills yet. Add one and we'll remind you before it's due." |
 | Goals tab, empty             | "Saving for something? Add a goal to track it."         |

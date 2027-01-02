@@ -32,7 +32,8 @@ function focusRing(page: Page) {
     if (control === null || control === document.body) return "ring";
     const probe = document.createElement("i");
     probe.style.color = "var(--primary)";
-    document.body.append(probe);
+    // Beside the control, because the dark part has its own violet.
+    control.after(probe);
     const primary = getComputedStyle(probe).color;
     probe.remove();
     const own = getComputedStyle(control);
@@ -129,17 +130,17 @@ test("[FR-3.4] every page has one heading, large tap areas, and room for big tex
       expect(small).toEqual([]);
       await page.addStyleTag({ content: "html { font-size: 200% }" });
       const sideways = await page.evaluate(() => {
-        const nav = document.querySelector("nav")?.getBoundingClientRect();
         const main = document.querySelector("main");
-        const tabs = [...document.querySelectorAll("nav a")];
-        const cutOff = tabs.filter((tab) => tab.getBoundingClientRect().right > innerWidth + 1);
+        const controls = [
+          ...document.querySelectorAll("nav a, section[aria-label=Actions] button"),
+        ];
+        const cutOff = controls.filter((el) => el.getBoundingClientRect().right > innerWidth + 1);
         return {
           main: (main?.scrollWidth ?? 0) - (main?.clientWidth ?? 0),
           cutOff: cutOff.length,
-          nav: nav !== undefined,
         };
       });
-      expect(sideways).toEqual({ main: 0, cutOff: 0, nav: true });
+      expect(sideways).toEqual({ main: 0, cutOff: 0 });
     });
   }
 });
@@ -157,7 +158,7 @@ test("[FR-3.4] [FR-12.6] every main page starts its title at the same height", a
   expect(new Set(tops).size, `title heights: ${tops.join(", ")}`).toBe(1);
 });
 
-test("[FR-12.1] Settings sits at the bottom of the sidebar, and labels fit a small phone", async ({
+test("[FR-12.1] Settings sits at the bottom of the sidebar, and Home's buttons fit a small phone", async ({
   page,
 }) => {
   await signIn(page);
@@ -168,19 +169,28 @@ test("[FR-12.1] Settings sits at the bottom of the sidebar, and labels fit a sma
   expect((settings?.y ?? 0) + (settings?.height ?? 0)).toBeGreaterThan(690);
 
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(page.getByRole("button", { name: "Add transaction" })).toBeVisible();
-  const labels = await nav.getByRole("link").evaluateAll((links) =>
-    links.map((link) => {
-      const range = document.createRange();
-      range.selectNodeContents(link.lastElementChild ?? link);
-      const { left, right } = range.getBoundingClientRect();
-      return { left, right };
-    }),
-  );
-  const ends = [0, ...labels.map((label) => label.right)];
-  const overlaps = labels.filter((label, i) => label.left < (ends[i] ?? 0));
-  expect(overlaps).toEqual([]);
-  expect(ends.at(-1)).toBeLessThanOrEqual(320);
+  await visit(page, "/");
+  for (const name of ["History", "Reports", "Plan", "Settings"]) {
+    await expect(nav.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.getByRole("button", { name: "Add expense" })).toBeInViewport({ ratio: 1 });
+});
+
+test("[FR-12.1] on a phone, Back retraces my steps, and Plan's tabs aren't steps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await visit(page, "/");
+  await page.getByRole("link", { name: "Plan" }).click();
+  await page.getByRole("tab", { name: "Lending" }).click();
+  await expect(page).toHaveURL(/\/plan\/lending$/);
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await visit(page, "/transactions/trash");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("[FR-12.7] the focus ring's gap has the page's colour in the dark theme", async ({ page }) => {
@@ -227,18 +237,19 @@ test("[FR-3.8] offline, the page title stays visible and opening the app says wh
   await expect(title).toBeVisible();
 });
 
-test("[FR-12.2] on a phone held sideways, the Add button covers nothing", async ({ page }) => {
+test("[FR-12.2] on a phone held sideways, the bottom part leaves the page readable", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 740, height: 360 });
   await signIn(page);
-  for (const path of ["/", "/transactions", "/reports", "/plan/lending", "/settings"]) {
+  for (const path of ["/", "/transactions", "/reports", "/plan/lending"]) {
     await visit(page, path);
-    const add = await page.getByRole("button", { name: "Add transaction" }).boundingBox();
-    const contentRight = await page.evaluate(() => {
-      const items = [...document.querySelectorAll("main h1, main a, main button, main p, main li")];
-      return Math.max(...items.map((el) => el.getBoundingClientRect().right));
-    });
-    expect(contentRight, path).toBeLessThanOrEqual(add?.x ?? 0);
+    const actions = page.getByRole("region", { name: "Actions" });
+    await expect(actions, path).toBeInViewport({ ratio: 1 });
+    expect((await actions.boundingBox())?.height, path).toBeLessThanOrEqual(90);
   }
+  await visit(page, "/settings");
+  await expect(page.getByRole("region", { name: "Actions" })).toHaveCount(0);
 });
 
 test("[FR-6.12] deleting a goal goes to the list without asking for the goal again", async ({
@@ -287,7 +298,7 @@ test("[FR-3.4] a dialog has no line around it (UI.md 4.5)", async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 720 });
   await signIn(page);
   await visit(page, "/transactions");
-  await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+  await page.getByRole("button", { name: "Add expense" }).click();
   const dialog = page.getByRole("dialog", { name: "Add transaction" });
   await expect(dialog).toHaveCSS("border-top-width", "0px");
 });

@@ -94,20 +94,6 @@ export const pageRise: MotionProps = {
   transition: { duration: duration.base, ease: easing.enter },
 };
 
-/** The floating Add button stepping aside while the page scrolls down (UI.md 6.3). */
-export const stepAside: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-    transition: { duration: duration.base * 0.75, ease: easing.exit },
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: duration.base, ease: easing.enter },
-  },
-};
-
 /** The laptop's sidebar folding to a strip of icons and back (UI.md 6.3). */
 export const sidebarFold: Variants = {
   open: { width: "15rem", transition: { duration: duration.base, ease: easing.enter } },

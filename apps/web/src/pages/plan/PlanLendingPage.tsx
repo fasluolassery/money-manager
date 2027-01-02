@@ -58,7 +58,7 @@ function Filters({
 
 /**
  * Plan → Lending (UI.md 3.5, FR-12.6, FR-8.16): one list of records, filtered by direction and
- * by open (overdue included) or settled. ＋ New opens the record form; the floating button still
+ * by open (overdue included) or settled. ＋ New opens the record form; Add still
  * adds a transaction (Spec Rule 4).
  */
 export default function PlanLendingPage() {

@@ -1,12 +1,11 @@
 import { DEFAULT_TIMEZONE, type TrashedTransactionResponse, todayIn } from "@money-manager/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { TransactionRow } from "@/components/TransactionRow.js";
 import { Button } from "@/components/ui/button.js";
 import { Card } from "@/components/ui/card.js";
@@ -20,7 +19,6 @@ import {
 import { trashedLine } from "@/features/transactions/trash-copy.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
 import { ApiError } from "@/lib/api-client.js";
-import { SINGLE_COLUMN_CLASS } from "@/lib/card-list.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
 import { queryKeys } from "@/lib/query-keys.js";
 import { useDelayedLoading } from "@/lib/use-delayed-loading.js";
@@ -92,15 +90,7 @@ export default function TransactionsTrashPage() {
   const items = trash.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <div className={`flex flex-col gap-4 ${SINGLE_COLUMN_CLASS}`}>
-      <div className="-ml-3 flex items-center gap-1">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/transactions" aria-label="Back to Transactions">
-            <ChevronLeft aria-hidden className="icon-content" />
-          </Link>
-        </Button>
-        <h1 className="text-title text-text">Trash</h1>
-      </div>
+    <PageFrame title="Trash" back="always" narrow>
       <p className="text-caption text-text-muted">Items are deleted for good after 30 days.</p>
       {trash.isError ? (
         <ErrorState
@@ -136,6 +126,6 @@ export default function TransactionsTrashPage() {
           if (confirming !== null) actions.remove(confirming);
         }}
       />
-    </div>
+    </PageFrame>
   );
 }

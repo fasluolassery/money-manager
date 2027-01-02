@@ -1,8 +1,9 @@
 import type { ReportsSummaryResponse } from "@money-manager/shared";
 import { lazy, Suspense, useEffect, useId } from "react";
+import { AddButton } from "@/components/AddButton.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
-import { PageHeader } from "@/components/PageHeader.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { SectionCard } from "@/components/SectionCard.js";
 import { Card } from "@/components/ui/card.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
@@ -105,9 +106,11 @@ export default function ReportsPage() {
   }, [outOfRange, month, thisMonth, setMonth]);
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      <PageHeader title="Reports">
-        <div className="flex min-w-0 max-w-full grow flex-wrap items-center justify-between gap-x-6 md:grow-0">
+    <PageFrame
+      title="Reports"
+      actions={<AddButton size="wide" />}
+      corner={
+        <div className="flex min-w-0 max-w-full grow flex-wrap items-center justify-between gap-x-4 md:grow-0 md:gap-x-6">
           {summary.data && (
             <MonthPicker
               month={month}
@@ -118,7 +121,8 @@ export default function ReportsPage() {
           )}
           <LendingToggle checked={includeLending} onChange={setIncludeLending} />
         </div>
-      </PageHeader>
+      }
+    >
       {/* Wide: the list fills the right column, a little wider so category names fit. The last row
           stretches, so a long list opens no gaps. */}
       <div className="grid grid-cols-1 gap-4 md:gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,4fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start">
@@ -134,6 +138,6 @@ export default function ReportsPage() {
         )}
         <TrendSection />
       </div>
-    </div>
+    </PageFrame>
   );
 }

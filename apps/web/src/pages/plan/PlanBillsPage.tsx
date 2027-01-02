@@ -17,7 +17,7 @@ import { usePageTitle } from "@/lib/use-page-title.js";
 
 /**
  * Plan → Bills (UI.md 3.5, FR-12.6): every bill, next due first, with overdue, upcoming and
- * paused in words. ＋ New opens the bill form; the floating button still adds a transaction.
+ * paused in words. ＋ New opens the bill form; Add still adds a transaction.
  */
 export default function PlanBillsPage() {
   usePageTitle("Bills");

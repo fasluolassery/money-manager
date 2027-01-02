@@ -9,9 +9,10 @@ import {
 import { Trash2 } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { AddButton } from "@/components/AddButton.js";
 import { EmptyState } from "@/components/EmptyState.js";
 import { ErrorState } from "@/components/ErrorState.js";
-import { PageHeader } from "@/components/PageHeader.js";
+import { PageFrame } from "@/components/PageFrame.js";
 import { Button } from "@/components/ui/button.js";
 import { Skeleton } from "@/components/ui/skeleton.js";
 import { useTransactionPages } from "@/features/transactions/api.js";
@@ -33,15 +34,13 @@ import { useLoadMore } from "@/lib/use-load-more.js";
 import { usePageTitle } from "@/lib/use-page-title.js";
 import { useWideLayout } from "@/lib/use-wide-layout.js";
 
-function TransactionsHeader() {
+function TrashLink() {
   return (
-    <PageHeader title="Transactions">
-      <Button asChild variant="ghost" size="icon" className="max-[559px]:-mr-3 md:-mr-3">
-        <Link to="/transactions/trash" aria-label="Trash">
-          <Trash2 aria-hidden className="icon-content" />
-        </Link>
-      </Button>
-    </PageHeader>
+    <Button asChild variant="ghost" size="icon" className="bg-surface">
+      <Link to="/transactions/trash" aria-label="Trash">
+        <Trash2 aria-hidden className="icon-content" />
+      </Link>
+    </Button>
   );
 }
 
@@ -56,7 +55,7 @@ function EmptyList({ filtered, onClear }: { filtered: boolean; onClear: () => vo
     />
   ) : (
     <EmptyState
-      message="Nothing here yet. Tap + to add your first expense."
+      message="Nothing here yet. Your expenses will show up here."
       actionLabel="Add your first expense"
       onAction={openAdd}
     />
@@ -105,7 +104,7 @@ function LoadedTransactions({ days, pages, today, onOpen }: LoadedTransactionsPr
  * sheet, or a read-only one for bills and lending.
  */
 export default function TransactionsPage() {
-  usePageTitle("Transactions");
+  usePageTitle("History");
   const filterState = useTransactionFilters();
   const pages = useTransactionPages(filterState.filters);
   const { data: me } = useMe();
@@ -134,11 +133,10 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <TransactionsHeader />
+    <PageFrame title="History" corner={<TrashLink />} actions={<AddButton size="wide" />}>
       <TransactionFiltersBar state={filterState} today={toLocalDate(today)} />
       {body}
       <TransactionSheet transaction={open} onClose={() => setOpen(null)} />
-    </div>
+    </PageFrame>
   );
 }

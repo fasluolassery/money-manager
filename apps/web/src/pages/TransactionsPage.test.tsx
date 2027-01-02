@@ -104,7 +104,7 @@ describe("TransactionsPage: the list", () => {
     renderPage();
 
     expect(
-      await screen.findByText("Nothing here yet. Tap + to add your first expense."),
+      await screen.findByText("Nothing here yet. Your expenses will show up here."),
     ).toBeTruthy();
   });
 });

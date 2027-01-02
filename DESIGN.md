@@ -871,7 +871,7 @@ apps/web/src/
 ├── app/
 │   ├── router.tsx            all routes and route guards
 │   ├── providers.tsx         QueryClient, theme
-│   └── layout/               app shell: bottom tabs / sidebar, Add button, offline banner
+│   └── layout/               app shell: sidebar, section buttons, offline banner
 ├── features/                 one folder per feature, mirroring the API modules
 │   └── transactions/
 │       ├── api.ts            TanStack Query hooks: useTransactions, useCreateTransaction...
@@ -930,7 +930,8 @@ apps/web/src/
 
 ### 8.6 Layout and theme
 
-- **Responsive:** below Tailwind's `md` breakpoint, a bottom tab bar and a floating Add button; from `md` up, a sidebar and an Add button in the top bar (Spec Rule 12).
+- **Responsive:** below Tailwind's `md` breakpoint, Home links to the other sections, other pages have Back, and each page draws its main actions into the shell's slot under the scrolling page (`BottomPanel`, through a portal); from `md` up, a sidebar with Add, and those actions beside the title (Spec Rule 12).
+- **Back** (`useGoBack`) steps back in the app's history, or goes to Home when this is the first page opened. React Router counts the steps in `history.state.idx`. Plan's tabs replace the page, so they aren't steps.
 - **Add transaction** opens from any screen as a page of its own below the `md` breakpoint and a centred dialog from `md` up (UI.md 4.8, 5.3).
 - **Forms and the keyboard:** on a phone, `useAboveKeyboard` ends a form's page where the keyboard starts, worked out from `visualViewport` each time it changes. Chrome's keyboard covers the page without resizing it, so without this the form's actions would be behind it.
 - **Going back with something open:** `useCloseOnBack`, used by `ResponsiveDrawer`, `ConfirmDialog` and `Popover`, closes it. Android's back button arrives through `CloseWatcher` (Chrome), which works even on the first page of the installed app; other browsers are covered by one React Router blocker in the app shell.
@@ -954,7 +955,7 @@ The Vite dev server proxies `/api` to the local Express server, so development a
 
 - **Build target:** a `browserslist` config of the last 2 versions of Chrome, Edge, Firefox and Safari (desktop and mobile). Brave uses Chrome's engine, so it is covered by the Chrome target. Vite builds for this target.
 - **Primary test devices:** an Android phone with Chrome, and a laptop (Spec Rule 3). Every UI issue is checked on these.
-- **Safe areas:** the viewport uses `viewport-fit=cover`, and the tab bar, floating button and forms add `env(safe-area-inset-*)` padding, so nothing sits under Android gesture bars or the iPhone home indicator.
+- **Safe areas:** the viewport uses `viewport-fit=cover`, and the dark part and forms add `env(safe-area-inset-*)` padding, so nothing sits under Android gesture bars or the iPhone home indicator.
 - **iPhone:** the app works in Safari. Installing to the home screen is best effort: iOS has no install prompt, and sign-in redirects inside an installed iOS app are not guaranteed.
 
 ### 8.10 Code splitting

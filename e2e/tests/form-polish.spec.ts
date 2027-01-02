@@ -54,7 +54,7 @@ test("[FR-9.8] the chosen day stays readable while the calendar shows another mo
   await page.clock.setFixedTime(new Date("2027-01-01T06:00:00Z"));
   await signIn(page);
   await page.goto("/transactions");
-  await page.getByRole("button", { name: /^Add( transaction)?$/ }).click();
+  await page.getByRole("button", { name: "Add expense" }).click();
   const form = page.getByRole("dialog", { name: "Add transaction" });
   await form.getByRole("button", { name: /^More/ }).click();
   await form.getByRole("button", { name: "Pick a date" }).click();
