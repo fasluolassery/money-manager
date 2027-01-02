@@ -8,7 +8,7 @@ import {
 import { useState } from "react";
 import { DateField } from "@/components/DateField.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
-import { Button } from "@/components/ui/button.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { useMe } from "@/features/users/api.js";
 
 interface ResumeBillSheetProps {
@@ -46,9 +46,9 @@ export function ResumeBillSheet({
         }}
       >
         <DateField label="Next due date" value={date} onChange={setDate} today={today} />
-        <Button type="submit" size="lg" busy={busy} disabled={date === undefined}>
+        <SheetSubmit busy={busy} disabled={date === undefined}>
           Resume bill
-        </Button>
+        </SheetSubmit>
       </form>
     </ResponsiveDrawer>
   );

@@ -11,9 +11,9 @@ import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextArea } from "@/components/TextArea.js";
 import { TextField } from "@/components/TextField.js";
-import { Button } from "@/components/ui/button.js";
 import { useCategories } from "@/features/categories/api.js";
 import { useMe } from "@/features/users/api.js";
 import { useBillForm } from "../use-bill-form.js";
@@ -133,9 +133,7 @@ function BillForm({ bill, onSaved }: { bill: BillResponse | null; onSaved: () =>
         )}
       />
       <ScheduleFields form={form} isSaving={isSaving} />
-      <Button type="submit" size="lg" busy={isSaving}>
-        Save
-      </Button>
+      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
     </form>
   );
 }

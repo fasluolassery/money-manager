@@ -6,6 +6,7 @@ import { CategoryPicker } from "@/components/CategoryPicker.js";
 import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextArea } from "@/components/TextArea.js";
 import { Button } from "@/components/ui/button.js";
 import { useCategories } from "@/features/categories/api.js";
@@ -112,7 +113,7 @@ interface AddTransactionFormProps {
  * category, so one of the new type must be picked (FR-4.4).
  */
 export function AddTransactionForm({ onSaved, transaction, onDelete }: AddTransactionFormProps) {
-  const { form, today, submit, changeType, canSave, isSaving } = useAddTransactionForm({
+  const { form, today, submit, changeType, missing, isSaving } = useAddTransactionForm({
     onSaved,
     transaction,
   });
@@ -162,9 +163,9 @@ export function AddTransactionForm({ onSaved, transaction, onDelete }: AddTransa
       />
       <MoreToggle open={moreOpen} onToggle={() => setMoreOpen((open) => !open)} />
       {moreOpen && <MoreFields form={form} today={today} disabled={isSaving} />}
-      <Button type="submit" size="lg" busy={isSaving} disabled={!canSave}>
+      <SheetSubmit busy={isSaving} disabled={missing !== ""} hint={missing}>
         Save
-      </Button>
+      </SheetSubmit>
       {editing && onDelete !== undefined && (
         <Button type="button" variant="danger-ghost" onClick={onDelete} disabled={isSaving}>
           Delete

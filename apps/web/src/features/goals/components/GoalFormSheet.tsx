@@ -12,8 +12,8 @@ import { DeadlineField } from "@/components/DeadlineField.js";
 import { IconField } from "@/components/IconField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextField } from "@/components/TextField.js";
-import { Button } from "@/components/ui/button.js";
 import { useMe } from "@/features/users/api.js";
 import { useGoalForm } from "../use-goal-form.js";
 
@@ -85,9 +85,7 @@ function GoalForm({ goal, onSaved }: { goal: GoalResponse | null; onSaved: () =>
         )}
       />
       <TargetAndDeadline form={form} isSaving={isSaving} />
-      <Button type="submit" size="lg" busy={isSaving}>
-        Save
-      </Button>
+      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
     </form>
   );
 }

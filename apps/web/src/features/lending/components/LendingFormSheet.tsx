@@ -13,8 +13,8 @@ import { DeadlineField } from "@/components/DeadlineField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
 import { SegmentedControl } from "@/components/SegmentedControl.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { TextArea } from "@/components/TextArea.js";
-import { Button } from "@/components/ui/button.js";
 import { useMe } from "@/features/users/api.js";
 import { useLendingForm } from "../use-lending-form.js";
 import { PersonField } from "./PersonField.js";
@@ -163,9 +163,7 @@ function LendingForm({ record, onSaved }: { record: LendingResponse | null; onSa
           />
         )}
       />
-      <Button type="submit" size="lg" busy={isSaving}>
-        Save
-      </Button>
+      <SheetSubmit busy={isSaving}>Save</SheetSubmit>
     </form>
   );
 }

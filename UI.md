@@ -75,7 +75,7 @@ Each flow lists the steps on a phone. Laptop flows are the same, with dialogs in
 
 - At the top of the sheet, a segmented control switches **Expense | Income**. Expense is selected by default.
 - The category grid shows icon tiles, 4 per row, recently used first (Spec Rule 4). Only categories of the selected type appear.
-- **Save** is disabled until the amount is valid and a category is selected. Pressing Enter on the keypad saves too, once a category is selected.
+- **Save** is disabled until the amount is valid and a category is selected; a line above it says what is missing ("Enter an amount and pick a category", "Pick a category to save", "Enter an amount to save"). Pressing Enter on the keypad saves too, once a category is selected.
 - **More** expands payee, note and date (default today). Most saves never open it.
 - **Undo** in the toast moves the new transaction to the Trash.
 
@@ -745,7 +745,7 @@ A spinner is used **only** inside a busy button. Everything else uses skeletons.
 
 **Containers**
 
-- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it.
+- **`ResponsiveDrawer`**: shadcn/ui **Drawer** (built on vaul; drag to dismiss) below the `md` breakpoint, centred **Dialog** from `md` up (Section 4.8). Every create and edit form uses it (Section 1.6). A form taller than the screen scrolls under its title, and closing returns focus to the control that opened it. On a phone, the sheet sits on top of the keyboard, the form's main button (`SheetSubmit`) stays in sight at the bottom while the fields scroll, and nothing sits under the gesture bar. **Going back** (Android's back button, or the browser's) closes what is open on top, such as a calendar, a sheet or a confirmation, and never leaves the page under it.
 - **`PageHeader`**: the top of every main page: the title on the left and the page's own actions on the right, always at the same height. An action never takes a row of its own while there's room beside the title or the tabs. On the Plan lists, **`PlanHeader`** adds the tabs under it.
 - **`SectionCard`**: a card with its heading, and an optional action, inside it, so cards side by side start at the same height.
 - **`GroupCard`**: a small title over a card of rows with dividers, for Settings and Categories. Rows reach the card's edges.

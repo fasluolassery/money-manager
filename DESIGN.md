@@ -932,6 +932,8 @@ apps/web/src/
 
 - **Responsive:** below Tailwind's `md` breakpoint, a bottom tab bar and a floating Add button; from `md` up, a sidebar and an Add button in the top bar (Spec Rule 12).
 - **Add transaction** opens from any screen as a bottom sheet below the `md` breakpoint and a centred dialog from `md` up (UI.md 4.8, 5.3).
+- **Sheets and the keyboard:** `useAboveKeyboard` places a sheet from `visualViewport` each time it changes. vaul's own handling (`repositionInputs`) is off: it guesses whether the keyboard is open and leaves the sheet out of place when the keyboard moves in steps.
+- **Going back with something open:** `useCloseOnBack`, used by `ResponsiveDrawer`, `ConfirmDialog` and `Popover`, closes it. Android's back button arrives through `CloseWatcher` (Chrome), which works even on the first page of the installed app; other browsers are covered by one React Router blocker in the app shell.
 - **Theme:** light, dark or follow device, chosen in Settings and stored in the device's `localStorage` (it isn't sensitive). Light until one is chosen, whatever the device is set to. Implemented with shadcn/ui's CSS variables and a `dark` class on `<html>`, set before first paint by `theme-init.js` (Section 7.6).
 - **Accessibility:** shadcn/ui components are built on accessible primitives; every input has a label.
 

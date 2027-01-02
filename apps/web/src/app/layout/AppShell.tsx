@@ -4,6 +4,7 @@ import { useLocation, useMatches, useOutlet } from "react-router";
 import { OfflineBanner } from "@/components/OfflineBanner.js";
 import { preloadAddTransactionForm } from "@/features/transactions/components/TransactionFormOnDemand.js";
 import { AddTransactionContext } from "@/lib/add-transaction.js";
+import { useBackClosesTopLayer } from "@/lib/close-on-back.js";
 import { detailSlideIn, tabCrossFade } from "@/lib/motion.js";
 import { useHideOnScroll } from "@/lib/use-hide-on-scroll.js";
 import { useMediaQuery } from "@/lib/use-media-query.js";
@@ -66,6 +67,7 @@ export function AppShell() {
 function ShellLayout({ openAdd }: { openAdd: () => void }) {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const add = useHideOnScroll(useLocation().pathname);
+  useBackClosesTopLayer();
 
   if (isDesktop) {
     return (

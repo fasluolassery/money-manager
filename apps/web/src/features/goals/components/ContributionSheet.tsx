@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { DateField } from "@/components/DateField.js";
 import { MoneyInput } from "@/components/MoneyInput.js";
 import { ResponsiveDrawer } from "@/components/ResponsiveDrawer.js";
+import { SheetSubmit } from "@/components/SheetSubmit.js";
 import { Button } from "@/components/ui/button.js";
 import { saveErrorMessage, useMe } from "@/features/users/api.js";
 import { handleStaleRecord } from "@/lib/handle-stale-record.js";
@@ -105,9 +106,7 @@ function ContributionForm({ goal, contribution, onDone }: ContributionFormProps)
         disableFuture
         disabled={busy}
       />
-      <Button type="submit" size="lg" busy={busy}>
-        Save
-      </Button>
+      <SheetSubmit busy={busy}>Save</SheetSubmit>
       {contribution !== null && (
         <Button
           type="button"
