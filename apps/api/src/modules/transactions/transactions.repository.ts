@@ -30,6 +30,7 @@ import {
   earliestTransactionDate,
   type FigureScope,
   spentByCategory,
+  spentByDay,
   spentByMonth,
   totalsIn,
 } from "./figures.repository.js";
@@ -316,6 +317,7 @@ export function createTransactionsRepository({ db }: { db: Db }) {
     findPayees: (userId: string, prefix: string) => findPayees(transactions, userId, prefix),
     totalsIn: (scope: FigureScope) => totalsIn(transactions, scope),
     spentByCategory: (scope: FigureScope) => spentByCategory(transactions, scope),
+    spentByDay: (scope: FigureScope) => spentByDay(transactions, scope),
     spentByMonth: (scope: FigureScope) => spentByMonth(transactions, scope),
     earliestTransactionDate: (userId: string) => earliestTransactionDate(transactions, userId),
     balanceTotals: (userId: string, openingDate: CalendarDate) =>

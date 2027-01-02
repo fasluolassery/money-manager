@@ -139,6 +139,24 @@ export function dayOfMonth(date: CalendarDate): number {
   return Number(date.slice(8, 10));
 }
 
+const DAYS_PER_WEEK = 7;
+
+/** The Monday and the Sunday of the week a date falls in (FR-14.7). */
+export function weekBounds(date: CalendarDate): { first: CalendarDate; last: CalendarDate } {
+  const daysSinceMonday = (new Date(utcDay(date)).getUTCDay() + 6) % DAYS_PER_WEEK;
+  const first = addDays(date, -daysSinceMonday);
+  return { first, last: addDays(first, DAYS_PER_WEEK - 1) };
+}
+
+/** A month in blocks: days 1–7, 8–14, 15–21, 22–28, and 29 to the end if it has one (FR-14.7). */
+export function monthBlocks(month: Month): { first: CalendarDate; last: CalendarDate }[] {
+  const { first, last } = monthBounds(month);
+  return Array.from({ length: Math.ceil(dayOfMonth(last) / DAYS_PER_WEEK) }, (_, index) => {
+    const start = addDays(first, index * DAYS_PER_WEEK);
+    return { first: start, last: dayInMonth(month, dayOfMonth(start) + DAYS_PER_WEEK - 1) };
+  });
+}
+
 /** A day of a month, or the month's last day if the month is shorter (Spec Rule 5). */
 export function dayInMonth(month: Month, day: number): CalendarDate {
   const lastDay = dayOfMonth(monthBounds(month).last);
