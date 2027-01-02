@@ -6,7 +6,7 @@ const row = (page: Page, payee: string) => page.getByRole("button", { name: new 
 /** The `background` and `text` tokens (UI.md 4.1), as the browser reports them. */
 const PAGE_COLOURS = {
   dark: { background: "rgb(23, 23, 28)", text: "rgb(244, 243, 247)" },
-  light: { background: "rgb(250, 249, 252)", text: "rgb(28, 26, 34)" },
+  light: { background: "rgb(243, 241, 248)", text: "rgb(28, 26, 34)" },
 } as const;
 
 async function expectPageColours(page: Page, theme: keyof typeof PAGE_COLOURS) {

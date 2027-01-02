@@ -940,7 +940,7 @@ apps/web/src/
 ### 8.7 PWA
 
 - `vite-plugin-pwa` generates the manifest, icons and service worker. The service worker is registered from an external script file, never inline (Section 7.6).
-- **Manifest:** `name` "Outgo", `short_name` "Outgo", `theme_color` and `background_color` `#FAF9FC` (UI.md 4.11).
+- **Manifest:** `name` "Outgo", `short_name` "Outgo", `theme_color` and `background_color` `#F3F1F8` (UI.md 4.11).
 - **Browser bar colour:** a `<meta name="theme-color">` tag that `theme-init.js` sets before first paint and the theme switch updates, so the bar matches the app background in the chosen theme.
 - **Tab titles:** each route sets `document.title` as UI.md 4.11 describes.
 - The service worker caches only the app's own files (HTML, JS, CSS, icons). It **never caches `/api` responses**, so the app never shows stale money data (Spec Rule 3). It also leaves page visits under `/api/` to the server: Google's sign-in comes back to one.

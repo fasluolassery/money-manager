@@ -18,8 +18,8 @@ describe.skipIf(nothingBuilt)("the built app", () => {
     const manifest = JSON.parse(readBuilt("manifest.webmanifest")) as Record<string, unknown>;
     expect(manifest.name).toBe("Outgo");
     expect(manifest.short_name).toBe("Outgo");
-    expect(manifest.theme_color).toBe("#FAF9FC");
-    expect(manifest.background_color).toBe("#FAF9FC");
+    expect(manifest.theme_color).toBe("#F3F1F8");
+    expect(manifest.background_color).toBe("#F3F1F8");
     expect(manifest.display).toBe("standalone");
     const icons = manifest.icons as Array<{ purpose?: string; sizes: string }>;
     expect(icons.length).toBeGreaterThanOrEqual(3);

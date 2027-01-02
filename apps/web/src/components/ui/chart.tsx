@@ -33,7 +33,7 @@ export function ChartTooltipContent({
   const item = payload?.[0];
   if (!active || item === undefined) return null;
   return (
-    <div className="rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 shadow-card">
+    <div className="rounded-[var(--radius-sm)] border border-border bg-surface px-3 py-2 shadow-float">
       <p className="text-caption text-text-muted">{item.name ?? label}</p>
       <p className="text-label text-text tabular-nums">
         {formatRupees(Number(item.value) as Paise)}
